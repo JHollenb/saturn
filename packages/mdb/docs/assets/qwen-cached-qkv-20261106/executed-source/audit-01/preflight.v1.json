@@ -1,0 +1,20 @@
+{
+  "hashed_roots": [
+    "audit_qwen_cached_qkv.py",
+    "audit_qwen_row_sign.py",
+    "audit_qwen_sign_shortcut.py",
+    "audit_flux_raw_to_image.py",
+    "audit_flux_functional_qwen_prefix.py",
+    "audit_flux_functional_pass.py",
+    "retrieve_reader_evidence.py",
+    "stage_qwen_cached_qkv_saved_audit.py",
+    "stage_saved_flux_mask_pair_audit.py",
+    "preflight.v1.json"
+  ],
+  "path_token_allowlist": [
+    "/data/a/mdb/research/job-585e40c9614b/qwen-cached-qkv-result",
+    "/data/a/mdb/research",
+    "binding-minimal-result"
+  ],
+  "schema_version": "mrun-preflight-config-v1"
+}
