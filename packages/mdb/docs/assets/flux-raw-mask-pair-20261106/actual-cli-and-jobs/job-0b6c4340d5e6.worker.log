@@ -1,0 +1,99 @@
+<frozen runpy>:130: RuntimeWarning: 'mrun.os_limit' found in sys.modules after import of package 'mrun', but prior to execution of 'mrun.os_limit'; this may result in unpredictable behaviour
+Installed 65 packages in 1.10s
+MDB_EXECUTION_ENVIRONMENT={"cuda_driver": "NVIDIA GeForce RTX 4080, 580.159.03", "packages": {"Jinja2": "3.1.6", "MarkupSafe": "3.0.4", "PyYAML": "6.0.3", "Pygments": "2.21.0", "accelerate": "1.14.0", "annotated-doc": "0.0.5", "anyio": "4.15.1", "certifi": "2026.10.23", "charset-normalizer": "3.5.2", "click": "8.5.0", "cuda-bindings": "13.4.4", "cuda-pathfinder": "1.8.5", "cuda-toolkit": "13.0.3.0", "diffusers": "0.39.0", "filelock": "4.2.5", "fsspec": "2026.9.0", "h11": "0.16.0", "hf-xet": "1.8.0", "httpcore": "1.0.9", "httpx": "0.28.1", "huggingface_hub": "1.33.0", "idna": "3.20", "importlib_metadata": "10.1.0", "markdown-it-py": "4.2.0", "mdb-runtime": "0.1.0", "mdurl": "0.1.2", "mpmath": "1.3.0", "mrun-pub": "0.1.2", "networkx": "3.7", "numpy": "2.5.4", "nvidia-cublas": "13.1.1.3", "nvidia-cuda-cupti": "13.0.85", "nvidia-cuda-nvrtc": "13.0.88", "nvidia-cuda-runtime": "13.0.96", "nvidia-cudnn-cu13": "9.20.0.48", "nvidia-cufft": "12.0.0.61", "nvidia-cufile": "1.15.1.6", "nvidia-curand": "10.4.0.35", "nvidia-cusolver": "12.0.4.66", "nvidia-cusparse": "12.6.3.3", "nvidia-cusparselt-cu13": "0.8.1", "nvidia-nccl-cu13": "2.29.7", "nvidia-nvjitlink": "13.4.92", "nvidia-nvshmem-cu13": "3.4.5", "nvidia-nvtx": "13.0.85", "packaging": "26.3", "pillow": "13.0.0", "pip": "26.1.2", "psutil": "7.2.2", "regex": "2026.9.29", "requests": "2.34.2", "rich": "15.0.0", "safetensors": "0.8.0", "saturn-pub": "0.4.1", "setuptools": "84.2.1", "shellingham": "1.5.4", "sympy": "1.14.0", "tokenizers": "0.22.2", "torch": "2.13.0", "tqdm": "4.70.1", "transformers": "5.14.1", "triton": "3.7.1", "typer": "0.27.3", "typing_extensions": "4.16.0", "urllib3": "2.8.0", "zipp": "4.1.2"}, "python": "3.14.6", "resolved": {"LLM_MODELS_EXTRA_ROOT": "/data/a/llm-models", "TORCH_HOME": "/data/b/mdb/torch", "UV_CACHE_DIR": "/data/b/mdb/uv-cache", "UV_LINK_MODE": "symlink"}, "uv": "uv 0.12.6 (x86_64-unknown-linux-gnu)"}
+MDB_RAW_MASK_PAIR_BOOTSTRAP
+Timeout (0:02:00)!
+Thread 0x000075a51c226740 [python] (most recent call first):
+  File "flux_source_receiver.py", line 126 in load
+  File "flux_raw_to_image.py", line 264 in _load_transformer
+  File "flux_raw_mask_pair.py", line 344 in run
+  File "flux_raw_mask_pair.py", line 529 in worker
+  File "flux_raw_mask_pair.py", line 539 in main
+  File "flux_raw_mask_pair.py", line 543 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 98 in _run_module_code
+  File "<frozen runpy>", line 294 in run_path
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/mdb/worker_bootstrap.py", line 67 in main
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/mdb/worker_bootstrap.py", line 73 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+MDB_RAW_MASK_PAIR_PHASE {"component": "qwen", "direction": "cuda", "kind": "component_placement", "seconds": 135.89314361009747}
+MDB_RAW_MASK_PAIR_PHASE {"case": "short", "component": "qwen", "kind": "phase_entry", "lane": "forecast", "native_module_entries": 0, "seconds": 135.8942871238105}
+MDB_RAW_MASK_PAIR_PHASE {"case": "long", "component": "qwen", "kind": "phase_entry", "lane": "forecast", "native_module_entries": 0, "seconds": 142.56454328913242}
+MDB_RAW_MASK_PAIR_PHASE {"component": "qwen", "direction": "cpu", "kind": "component_placement", "seconds": 157.80712290899828}
+MDB_RAW_MASK_PAIR_PHASE {"component": "flux", "direction": "cuda", "kind": "component_placement", "seconds": 166.26322967093438}
+MDB_RAW_MASK_PAIR_PHASE {"case": "short", "component": "flux", "kind": "phase_entry", "lane": "forecast", "native_module_entries": 0, "seconds": 166.26396371005103}
+MDB_RAW_MASK_PAIR_PHASE {"case": "long", "component": "flux", "kind": "phase_entry", "lane": "forecast", "native_module_entries": 0, "seconds": 185.82035706099123}
+Timeout (0:02:00)!
+Thread 0x000075a51c226740 [python] (most recent call first):
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1369 in convert
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/torch/nn/modules/module.py", line 964 in _apply
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1383 in to
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/diffusers/models/modeling_utils.py", line 1562 in to
+  File "flux_raw_mask_pair.py", line 365 in place
+  File "flux_raw_mask_pair.py", line 184 in orchestrate
+  File "flux_raw_mask_pair.py", line 484 in run
+  File "flux_raw_mask_pair.py", line 529 in worker
+  File "flux_raw_mask_pair.py", line 539 in main
+  File "flux_raw_mask_pair.py", line 543 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 98 in _run_module_code
+  File "<frozen runpy>", line 294 in run_path
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/mdb/worker_bootstrap.py", line 67 in main
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/mdb/worker_bootstrap.py", line 73 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+MDB_RAW_MASK_PAIR_PHASE {"component": "flux", "direction": "cpu", "kind": "component_placement", "seconds": 226.7843491421081}
+MDB_RAW_MASK_PAIR_PHASE {"component": "vae", "direction": "cuda", "kind": "component_placement", "seconds": 226.9940724647604}
+MDB_RAW_MASK_PAIR_PHASE {"case": "short", "component": "vae", "kind": "phase_entry", "lane": "forecast", "native_module_entries": 0, "seconds": 226.99460988817737}
+MDB_RAW_MASK_PAIR_PHASE {"case": "short", "component": "vae", "kind": "phase_completed", "lane": "forecast", "seconds": 233.7668052110821}
+MDB_RAW_MASK_PAIR_PHASE {"case": "long", "component": "vae", "kind": "phase_entry", "lane": "forecast", "native_module_entries": 0, "seconds": 233.76698360405862}
+MDB_RAW_MASK_PAIR_PHASE {"case": "long", "component": "vae", "kind": "phase_completed", "lane": "forecast", "seconds": 236.87715643411502}
+MDB_RAW_MASK_PAIR_PHASE {"component": "vae", "direction": "cpu", "kind": "component_placement", "seconds": 236.97687702113762}
+MDB_RAW_MASK_PAIR_PHASE {"case_count": 2, "kind": "forecast_globally_sealed", "native_module_entries": 0, "seal_sha256": "836d44bc4dc24b4413473813eb0682efc1ef2c1a143f8b10f98dd6724697c594", "seconds": 255.67064416781068}
+MDB_RAW_MASK_PAIR_PHASE {"forecast_seal": "836d44bc4dc24b4413473813eb0682efc1ef2c1a143f8b10f98dd6724697c594", "kind": "native_targets_released", "seconds": 255.70688345795497}
+MDB_RAW_MASK_PAIR_PHASE {"component": "qwen", "direction": "cuda", "kind": "component_placement", "seconds": 268.8452006969601}
+MDB_RAW_MASK_PAIR_PHASE {"case": "short", "component": "qwen", "kind": "phase_entry", "lane": "native", "native_module_entries": 0, "seconds": 268.8459922140464}
+MDB_RAW_MASK_PAIR_PHASE {"case": "long", "component": "qwen", "kind": "phase_entry", "lane": "native", "native_module_entries": 546, "seconds": 269.723377881106}
+MDB_RAW_MASK_PAIR_PHASE {"component": "qwen", "direction": "cpu", "kind": "component_placement", "seconds": 285.19050275394693}
+MDB_RAW_MASK_PAIR_PHASE {"component": "flux", "direction": "cuda", "kind": "component_placement", "seconds": 298.1833340758458}
+MDB_RAW_MASK_PAIR_PHASE {"case": "short", "component": "flux", "kind": "phase_entry", "lane": "native", "native_module_entries": 1092, "seconds": 298.1841123988852}
+MDB_RAW_MASK_PAIR_PHASE {"case": "long", "component": "flux", "kind": "phase_entry", "lane": "native", "native_module_entries": 2488, "seconds": 318.6208763369359}
+Timeout (0:02:00)!
+Thread 0x000075a51c226740 [python] (most recent call first):
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/saturn_pub/values.py", line 63 in describe
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/saturn_pub/values.py", line 75 in describe
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/saturn_pub/core.py", line 266 in manifest
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/saturn_pub/store.py", line 250 in save
+  File "flux_raw_to_image.py", line 499 in _save_cut
+  File "flux_raw_to_image.py", line 541 in _trajectory
+  File "flux_raw_mask_pair.py", line 434 in stage
+  File "flux_raw_mask_pair.py", line 383 in native
+  File "flux_raw_mask_pair.py", line 193 in native_targets
+  File "flux_raw_mask_pair.py", line 479 in <lambda>
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/mdb/forecast_transaction.py", line 661 in execute
+  File "flux_raw_mask_pair.py", line 479 in execute
+  File "flux_raw_mask_pair.py", line 198 in orchestrate
+  File "flux_raw_mask_pair.py", line 484 in run
+  File "flux_raw_mask_pair.py", line 529 in worker
+  File "flux_raw_mask_pair.py", line 539 in main
+  File "flux_raw_mask_pair.py", line 543 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 98 in _run_module_code
+  File "<frozen runpy>", line 294 in run_path
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/mdb/worker_bootstrap.py", line 67 in main
+  File "/data/b/mdb/uv-cache/archive-v0/yH0SJCP85ntVenlg/lib/python3.14/site-packages/mdb/worker_bootstrap.py", line 73 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+MDB_RAW_MASK_PAIR_PHASE {"component": "flux", "direction": "cpu", "kind": "component_placement", "seconds": 356.82004142785445}
+MDB_RAW_MASK_PAIR_PHASE {"component": "vae", "direction": "cuda", "kind": "component_placement", "seconds": 357.0325393388048}
+MDB_RAW_MASK_PAIR_PHASE {"case": "short", "component": "vae", "kind": "phase_entry", "lane": "native", "native_module_entries": 3884, "seconds": 357.0335414088331}
+MDB_RAW_MASK_PAIR_PHASE {"case": "short", "component": "vae", "kind": "phase_completed", "lane": "native", "seconds": 357.4117613490671}
+MDB_RAW_MASK_PAIR_PHASE {"case": "long", "component": "vae", "kind": "phase_entry", "lane": "native", "native_module_entries": 4160, "seconds": 357.4119246727787}
+MDB_RAW_MASK_PAIR_PHASE {"case": "long", "component": "vae", "kind": "phase_completed", "lane": "native", "seconds": 357.6931303157471}
+MDB_RAW_MASK_PAIR_PHASE {"component": "vae", "direction": "cpu", "kind": "component_placement", "seconds": 357.7944190199487}
+MDB_DIRECTORY_READY {"expanded_bytes": 5208398881, "file_count": 2632, "files_manifest_sha256": "89dafe939e0143596edf88b42e073f97cc5c945c893b5b8cf9897eff809c7154", "job_id": "job-0b6c4340d5e6", "output_root": "/data/a/mdb/research/job-0b6c4340d5e6/raw-mask-pair-result", "request_sha256": "783e8dc0c0a731c458eed739c5d8b68c932bf622ef5f426d7f484596a8c011dd", "summary_sha256": "cf0e7ec891fd67a53a6decf119536f4f6c65ca32af79eeb3dc7fb98903932371"}
