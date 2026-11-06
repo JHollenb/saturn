@@ -1,0 +1,43 @@
+{
+  "hashed_roots": [
+    "qwen_error_consumer_campaign.py",
+    "stage_qwen_error_consumer.py",
+    "stage_qwen_sign_shortcut.py",
+    "qwen_component_experiment_v2.py",
+    "qwen_component_experiment.py",
+    "qwen_row_sign_campaign.py",
+    "qwen_sign_shortcut.py",
+    "qwen_h18_state_history.py",
+    "flux_functional_qwen_prefix.py",
+    "flux_functional_qwen_prefix_worker.py",
+    "flux_source_receiver.py",
+    "flux_image_tail_microscope.py",
+    "qwen_sign_shortcut_campaign.py",
+    "qwen_row_sign_shortcut.py",
+    "selection-protocol.json",
+    "qwen-parameter-manifest.json",
+    "parent-parameter-manifest.json",
+    "qwen-config.json",
+    "qwen-source-binding.json",
+    "retrieval-script.py",
+    "world-files.json",
+    "world-seal.json",
+    "world-request.json",
+    "world-forecast.json",
+    "world-shortcut.json",
+    "context-files.json",
+    "context-seal.json",
+    "context-request.json",
+    "count-contract.json",
+    "resource-basis.json",
+    "preflight.v1.json"
+  ],
+  "path_token_allowlist": [
+    "/data/a/mdb/research/job-74efe5506ecf/qwen-row-sign-result",
+    "/data/a/mdb/research/job-8c949b1c0278/qwen-sign-shortcut-result",
+    "/data/a/llm-models/FLUX.2-klein-4B/text_encoder",
+    "/data/a/mdb/research",
+    "qwen-error-consumer-result"
+  ],
+  "schema": "mrun-preflight-config-v1"
+}
