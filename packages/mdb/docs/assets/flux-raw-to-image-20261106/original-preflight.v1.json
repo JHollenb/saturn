@@ -1,0 +1,37 @@
+{
+  "hashed_roots": [
+    "flux_raw_to_image.py",
+    "flux_functional_qwen_prefix.py",
+    "flux_functional_qwen_prefix_worker.py",
+    "flux_functional_denoiser.py",
+    "flux_functional_decoder.py",
+    "flux_functional_vae.py",
+    "flux_source_receiver.py",
+    "flux_image_tail_microscope.py",
+    "qwen-config.json",
+    "qwen-source-binding.json",
+    "scheduler-config.json",
+    "vae-config.json",
+    "model_index.json",
+    "flux-parameter-artifacts.json",
+    "qwen-parameter-artifacts.json",
+    "retrieve_flux_weights.py",
+    "vae-parameter-artifacts.json",
+    "retrieve_qwen_weights.py",
+    "flux-transformer-config.json",
+    "retrieve_vae_weights.py",
+    "source-metadata-receipt-v1.json",
+    "plan.json",
+    "count-contract.json"
+  ],
+  "no_native_targets_before_global_forecast_seal": true,
+  "no_persistent_parameter_payload_exports": true,
+  "path_token_allowlist": [
+    "/data/a/llm-models/FLUX.2-klein-4B/text_encoder",
+    "/data/a/llm-models/FLUX.2-klein-4B",
+    "/data/a/llm-models/FLUX.2-klein-4B/vae",
+    "/data/a/mdb/research",
+    "raw-to-image-result"
+  ],
+  "schema": "mrun-preflight-config-v1"
+}

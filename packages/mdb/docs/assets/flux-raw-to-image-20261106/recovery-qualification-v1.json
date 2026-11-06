@@ -1,0 +1,46 @@
+{
+  "auditor_sha256": "e8075dfe29401b39678b479b7f13681fd5f2ce56a44ff9e5761a2f74b4431835",
+  "canonical_ruff": {
+    "command": [
+      "rtk",
+      "proxy",
+      "uvx",
+      "ruff",
+      "check",
+      "--select",
+      "F,I",
+      "qualification/recover_flux_raw_to_image.py",
+      "tests/test_recover_flux_raw_to_image.py"
+    ],
+    "cwd": "/Users/user/domains/saturn-pub/packages/mdb",
+    "returncode": 0,
+    "stdout": "All checks passed!"
+  },
+  "command": [
+    "/Users/user/.cache/mdb/qualification/flux-initial-noise-corrected-20261105/bin/python",
+    "-I",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_recover_flux_raw_to_image.py",
+    "--tb=short"
+  ],
+  "cwd": "/Users/user/domains/artifacts/mdb-flux-raw-to-image-20261106/recovery-qualification-v1/attempt-04/cohort",
+  "finalizer_sha256": "385c5701832b3b56e5cdb16cc370b0f25660bfca7cb3a9396a17cfe63e32d926",
+  "prior_attempts": [
+    "attempt-01:fixture frontier declaration error before any recovery/model call",
+    "attempt-02:9 checks passed before actual-CLI check added",
+    "attempt-03:10 checks passed before same-inode alias fix"
+  ],
+  "returncode": 0,
+  "schema": "mdb-raw-packaging-recovery-qualification-v1",
+  "scope": "Synthetic saved evidence only; real frozen finalizer, actual CLI and unchanged saved auditor; no original-data numerical audit or neural/model calls.",
+  "seconds": 7.95855737500824,
+  "sources": {
+    "saturn-pub/packages/mdb/qualification/recover_flux_raw_to_image.py": "cae2d07825be0e01ad83c4b8f18535ec4b482f7fe62661f8cc1e16a0908a4b6e",
+    "saturn-pub/packages/mdb/tests/test_recover_flux_raw_to_image.py": "b70b3f3997246fb3799a1110fe3117423a81048baf7897b4bd7a8122e64ffef5"
+  },
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "8c307619df048a5a9ba03bd0845135c17d725f8b81ae1c6bfce9ee80bb2ac6fe"
+}
