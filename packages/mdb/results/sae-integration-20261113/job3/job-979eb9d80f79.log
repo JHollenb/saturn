@@ -1,0 +1,114 @@
+mrun: job-979eb9d80f79 -> queued
+<frozen runpy>:130: RuntimeWarning: 'mrun.os_limit' found in sys.modules after import of package 'mrun', but prior to execution of 'mrun.os_limit'; this may result in unpredictable behaviour
+== revision 3670655d941af69f14e5d9ae3dd75996f59f0697 npairs 16
+mrun: job-979eb9d80f79 -> running
+(mdb) sae {"action": "load", "name": "qs", "path": "/data/a/llm-models/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50", "cache": 28}  [0.05s]
+sae qs: /data/a/llm-models/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50  site L<l>.h_out  k 50  layers 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27  revision ce1a79d9c5163932d65c417380e53230e1086370  cache 28
+19 entries, 16 pairs; load 6.1s
+===== pair Paris (France) <- Rome (Italy)
+(mdb) features {"address": "L*.h_out", "consumer": "M[9625,15344]"}  [6.49s]
+features profile  SAE qs  consumer t7.M[9625,15344] = 8.25 [measured P19]
+  layer  direct(skip path)  features   bias      ERROR     error/direct  |error| share  ||e||/||x||  closure
+  L0.h_out    0.014748    0.011297 0.0032158 0.00023537    0.015959   0.0039576     0.39986  0
+  L1.h_out     0.02817    0.018843 0.0073884 0.0019389    0.068827    0.021779      0.3587  0
+  L2.h_out    0.023126    0.013653  0.012141 -0.0026679    -0.11537    0.028426     0.39949  0
+  L3.h_out     0.00483   0.0024654   0.01369 -0.011325     -2.3447     0.10949     0.37903  0
+  L4.h_out    0.012289  -0.0038609  0.014231 0.0019192     0.15617    0.017309     0.31524  0
+  L5.h_out   -0.035253   -0.045513  0.015062 -0.0048018     0.13621    0.030913     0.35823  0
+  L6.h_out     -0.0201   -0.049406  0.024656 0.0046508    -0.23139    0.027486     0.38669  0
+  L7.h_out    0.020399    0.012864  0.023906  -0.01637    -0.80245    0.095394     0.42808  0
+  L8.h_out    0.056696   0.0002012   0.01745  0.039045     0.68866     0.15814     0.47837  0
+  L9.h_out    0.065831    0.055281  0.017913 -0.0073634    -0.11185    0.029313     0.43398  0
+  L10.h_out   0.072099    0.075079  0.010022 -0.013002    -0.18033     0.03967     0.41377  0
+  L11.h_out   0.084137    0.028014  0.015747  0.040376     0.47988      0.1262     0.43006  0
+  L12.h_out   0.034356    0.067009  0.012976 -0.045629     -1.3281     0.11621     0.42332  0
+  L13.h_out   0.091774      0.1108  0.010517 -0.029542     -0.3219    0.075186     0.42406  0
+  L14.h_out    0.14196     0.16435 0.0080607 -0.030447    -0.21448    0.068824     0.46404  -1.7764e-15
+  L15.h_out    0.13277     0.22707 0.0085621  -0.10286    -0.77476      0.1619     0.45743  0
+  L16.h_out     0.2349     0.17234  0.010483  0.052079     0.22171    0.082664     0.41751  0
+  L17.h_out    0.35042     0.36143   0.01013 -0.021139   -0.060326    0.028738     0.38854  0
+  L18.h_out    0.59234     0.20657  0.036829   0.34894     0.58908     0.25959     0.41042  0
+  L19.h_out    0.71454     0.26688  0.082431   0.36523     0.51114     0.23884     0.39125  -1.7764e-15
+  L20.h_out     3.1739      2.9965   0.14604  0.031348   0.0098768   0.0070412     0.38231  1.7764e-15
+  L21.h_out      4.026       3.603   0.13384   0.28915     0.07182    0.054942     0.40997  -1.7764e-15
+  L22.h_out     6.7991      5.8281   0.10922    0.8617     0.12674     0.09719     0.37628  3.5527e-15
+  L23.h_out     11.852      11.158   0.10139    0.5922    0.049967     0.04442     0.34421  3.5527e-15
+  L24.h_out     11.417      10.533   0.19645   0.68795    0.060256    0.050131     0.34773  1.0658e-14
+  L25.h_out     11.221      10.705   0.24712   0.26922    0.023992    0.021698     0.30594  -8.8818e-15
+  L26.h_out     10.789      11.017   0.52532   -0.7536   -0.069851    0.057542     0.26297  0
+  L27.h_out     8.3353      8.7958   0.46403  -0.92452    -0.11092    0.081582     0.27063  1.5987e-14
+  [derived-exact P19 except native (measured) and remainder (measured)]
+(mdb) whatif {"target": "L8.h_out", "value": "error*-1", "op": "add", "consumer": "M[9625,15344]"}  [3.95s]
+whatif t7.L8.h_out add tensor f910735ec1c3 from error*-1 (SAE qs L8) -> t7.M[9625,15344]  (mode rewind, record e3f832aeb69c46c0)
+  sealed  linear ΔM = 0.10254 [derived-local P14]   exact ΔM = 0.46378 [derived-exact]
+  native  ΔM = 0.375 [measured]   (base 8.25 [measured] -> edited 8.625 [measured])
+  error split (P20): linear 0.10254 [derived-local P14] + nonlinear 0.36124 [derived-exact P20] + realisation -0.00047494 [derived-exact P20] + rounding -0.088307 [measured P20]
+  verdict (P20): no effect above the noise floor  native ΔM 0.375 [measured P20], exact ΔM 0.46331 [derived-exact P20], residual -0.088307 [measured P20]; floor 0.5 [measured P20] = max(|residual|, 2 x spacing 0.25 [measured P20])
+  session unchanged at t7.logits  (5 moves, restored)
+(mdb) whatif {"target": "L14.h_out", "value": "error*-1", "op": "add", "consumer": "M[9625,15344]"}  [2.88s]
+whatif t7.L14.h_out add tensor 916748cb43dc from error*-1 (SAE qs L14) -> t7.M[9625,15344]  (mode rewind, record b4c48af202a7a19b)
+  sealed  linear ΔM = 1.7406 [derived-local P14]   exact ΔM = 1.7223 [derived-exact]
+  native  ΔM = 1.875 [measured]   (base 8.25 [measured] -> edited 10.125 [measured])
+  error split (P20): linear 1.7406 [derived-local P14] + nonlinear -0.018288 [derived-exact P20] + realisation -9.802e-05 [derived-exact P20] + rounding 0.1528 [measured P20]
+  verdict (P20): effect  native ΔM 1.875 [measured P20], exact ΔM 1.7222 [derived-exact P20], residual 0.1528 [measured P20]; floor 0.5 [measured P20] = max(|residual|, 2 x spacing 0.25 [measured P20])
+  session unchanged at t7.logits  (5 moves, restored)
+(mdb) whatif {"target": "L18.h_out", "value": "error*-1", "op": "add", "consumer": "M[9625,15344]"}  [2.33s]
+whatif t7.L18.h_out add tensor 9cec764039b1 from error*-1 (SAE qs L18) -> t7.M[9625,15344]  (mode rewind, record f09cdfb0b0d9b6b0)
+  sealed  linear ΔM = 0.011452 [derived-local P14]   exact ΔM = -0.61493 [derived-exact]
+  native  ΔM = -0.5 [measured]   (base 8.25 [measured] -> edited 7.75 [measured])
+  error split (P20): linear 0.011452 [derived-local P14] + nonlinear -0.62638 [derived-exact P20] + realisation -0.00086959 [derived-exact P20] + rounding 0.1158 [measured P20]
+  verdict (P20): unresolved  native ΔM -0.5 [measured P20], exact ΔM -0.6158 [derived-exact P20], residual 0.1158 [measured P20]; floor 0.5 [measured P20] = max(|residual|, 2 x spacing 0.25 [measured P20])  [native Δ -0.5 is within the floor 0.5 but the exact Δ -0.6158 is not]
+  session unchanged at t7.logits  (5 moves, restored)
+state: unresolved
+(mdb) whatif {"target": "L20.h_out", "value": "error*-1", "op": "add", "consumer": "M[9625,15344]"}  [2.05s]
+whatif t7.L20.h_out add tensor 694d155de21f from error*-1 (SAE qs L20) -> t7.M[9625,15344]  (mode rewind, record e385c7cb2b0a8399)
+  sealed  linear ΔM = 0.76644 [derived-local P14]   exact ΔM = 0.24674 [derived-exact]
+  native  ΔM = 0.25 [measured]   (base 8.25 [measured] -> edited 8.5 [measured])
+  error split (P20): linear 0.76644 [derived-local P14] + nonlinear -0.51969 [derived-exact P20] + realisation -0.00078845 [derived-exact P20] + rounding 0.0040448 [measured P20]
+  verdict (P20): no effect above the noise floor  native ΔM 0.25 [measured P20], exact ΔM 0.24596 [derived-exact P20], residual 0.0040448 [measured P20]; floor 0.5 [measured P20] = max(|residual|, 2 x spacing 0.25 [measured P20])
+  session unchanged at t7.logits  (5 moves, restored)
+(mdb) whatif {"target": "L22.h_out", "value": "error*-1", "op": "add", "consumer": "M[9625,15344]"}  [1.78s]
+whatif t7.L22.h_out add tensor 836ff143dde1 from error*-1 (SAE qs L22) -> t7.M[9625,15344]  (mode rewind, record 08141da425e22438)
+  sealed  linear ΔM = 1.0108 [derived-local P14]   exact ΔM = 0.90906 [derived-exact]
+  native  ΔM = 1 [measured]   (base 8.25 [measured] -> edited 9.25 [measured])
+  error split (P20): linear 1.0108 [derived-local P14] + nonlinear -0.10175 [derived-exact P20] + realisation -0.0014048 [derived-exact P20] + rounding 0.092347 [measured P20]
+  verdict (P20): effect  native ΔM 1 [measured P20], exact ΔM 0.90765 [derived-exact P20], residual 0.092347 [measured P20]; floor 0.5 [measured P20] = max(|residual|, 2 x spacing 0.25 [measured P20])
+  session unchanged at t7.logits  (5 moves, restored)
+(mdb) whatif {"target": "L24.h_out", "value": "error*-1", "op": "add", "consumer": "M[9625,15344]"}  [1.51s]
+whatif t7.L24.h_out add tensor af2e86215246 from error*-1 (SAE qs L24) -> t7.M[9625,15344]  (mode rewind, record b99f974b3e042c6f)
+  sealed  linear ΔM = 0.29512 [derived-local P14]   exact ΔM = -0.097896 [derived-exact]
+  native  ΔM = -0.25 [measured]   (base 8.25 [measured] -> edited 8 [measured])
+  error split (P20): linear 0.29512 [derived-local P14] + nonlinear -0.39302 [derived-exact P20] + realisation 0.0014873 [derived-exact P20] + rounding -0.15359 [measured P20]
+  verdict (P20): no effect above the noise floor  native ΔM -0.25 [measured P20], exact ΔM -0.096409 [derived-exact P20], residual -0.15359 [measured P20]; floor 0.5 [measured P20] = max(|residual|, 2 x spacing 0.25 [measured P20])
+  session unchanged at t7.logits  (5 moves, restored)
+(mdb) whatif {"target": "L20.h_out", "value": "recon@T-recon", "op": "add", "consumer": "M[9625,15344]"}  [0.00s]
+error (refused): no run named T-recon (info runs)
+(mdb) whatif {"target": "L20.h_out", "value": "error@T-error", "op": "add", "consumer": "M[9625,15344]"}  [0.00s]
+error (refused): no run named T-error (info runs)
+(mdb) features {"address": "L20.h_out", "consumer": "M[9625,15344]", "top": 8, "lens": 4}  [0.15s]
+features t7.L20.h_out  SAE qs L20 (L20.h_out, k 50, 50 active)  ||x|| 930.26 [measured]
+  f25654  act 171.02 [derived-exact]  ||d|| 1  effect 2.1633 [derived-exact P19]  promotes "\u6cd5\u56fd" " French" " France" "French" [derived-local]
+  f27749  act 79.7 [derived-exact]  ||d|| 1  effect 0.26276 [derived-exact P19]  promotes " whom" "ships" " who" "who" [derived-local]
+  f23469  act 29.621 [derived-exact]  ||d|| 1  effect 0.24653 [derived-exact P19]  promotes " d\u00e9" "R\u00e9" " sous" " suiv" [derived-local]
+  f29239  act 147.32 [derived-exact]  ||d|| 1  effect 0.15148 [derived-exact P19]  promotes " ____" "____" " ______" " __" [derived-local]
+  f14546  act 35.306 [derived-exact]  ||d|| 1  effect 0.13371 [derived-exact P19]  promotes "\u5317\u4eac\u5e02" "\u5317\u4eac" "\u5728\u5317\u4eac" "\u6d77\u6dc0\u533a" [derived-local]
+  f20296  act 122.55 [derived-exact]  ||d|| 1  effect -0.11441 [derived-exact P19]  promotes "\u9996\u90fd" " bordered" "\u4eba\u53e3" "\u4e2d\u90e8" [derived-local]
+  f6371   act 40.477 [derived-exact]  ||d|| 1  effect -0.076086 [derived-exact P19]  promotes " \u20ac" "\u4e07\u6b27\u5143" "\u6b27\u76df" " Spain" [derived-local]
+  f9102   act 27.76 [derived-exact]  ||d|| 1  effect 0.064563 [derived-exact P19]  promotes " royal" " palace" " monarchy" " monarch" [derived-local]
+  +42 more  act Σ 1994.8  effect Σ 0.16474 [derived-exact P19]
+  b_dec    ||b|| 579.38  effect 0.14604 [derived-exact P19]
+  ERROR    ||e|| 355.65 [derived-exact]  ||e||/||x|| 0.38231  energy 0.14616  effect 0.031348 [derived-exact P19]
+  identity x = b_dec + Σ a_f d_f + e closes to 1.7764e-15 [derived-exact]
+  t7.M[9625,15344] 8.25 [measured P19] = direct 3.1739 [derived-exact P19] (features 2.9965 + bias 0.14604 + error 0.031348) + later layers 5.1611 [derived-exact P19] + head bias 0 + remainder -0.085027 [measured P19]
+  error/direct 0.0098768  |error| share 0.0070412  closure 1.7764e-15 [derived-exact P19]
+ROW {"pair": "Paris->Rome", "consumer": "M[9625,15344]", "cf_margin": -8.25, "cf_argmax": 15344, "argmax": 9625, "base": 8.25, "argmax_text": " France", "splice": {"8": {"native": 0.375, "error_direct": 0.039044592919675256}, "14": {"native": 1.875, "error_direct": -0.030447005032090017}, "18": {"native": -0.5, "error_direct": 0.34893709122193983}, "20": {"native": 0.25, "error_direct": 0.031348202350020296}, "22": {"native": 1.0, "error_direct": 0.8617000856967092}, "24": {"native": -0.25, "error_direct": 0.6879506738738301}}, "cell": {"12": 0.125, "14": 0.0, "16": 0.0, "17": -0.125, "18": -0.125, "19": 0.125, "20": -8.25, "21": -0.75, "22": -0.875, "23": 0.0, "24": 0.0, "26": 0.125}, "cell_k": {"20": 0.0}, "best_cell_layer": 20, "reader": {"delta": -8.25, "phi": null, "E": null}, "source": {"4": {"null": 0.0, "full": 0.0, "phi": null, "E": null}, "10": {"null": 0.0, "full": 0.0, "phi": null, "E": null}, "16": {"null": 0.0, "full": 0.0, "phi": null, "E": null}}, "all_cells": -15.875, "seconds": 35.68122683399997}
+T 41.8s
+===== pair Rome (Italy) <- Berlin (Germany)
+ROW {"pair": "Rome->Berlin", "consumer": "M[15344,9856]", "cf_margin": -12.125, "cf_argmax": 9856, "argmax": 15344, "base": 9.0, "argmax_text": " Italy", "splice": {"8": {"native": -0.5, "error_direct": 0.0732663516099409}, "14": {"native": 0.5, "error_direct": 0.1553955414097848}, "18": {"native": -0.375, "error_direct": 0.5386317843040226}, "20": {"native": -0.875, "error_direct": 0.5871081561050825}, "22": {"native": 0.875, "error_direct": 0.8977137725368012}, "24": {"native": 1.0, "error_direct": -0.5441934561809462}}, "cell": {"12": 0.0, "14": 0.0, "16": 0.0, "17": 0.125, "18": 0.0, "19": 0.0, "20": -14.375, "21": -1.125, "22": -1.125, "23": 0.375, "24": 0.0, "26": 1.75}, "cell_k": {"20": -0.125}, "best_cell_layer": 20, "reader": {"delta": -14.375, "phi": null, "E": null}, "source": {"4": {"null": 0.0, "full": 0.0, "phi": null, "E": null}, "10": {"null": 0.0, "full": 0.0, "phi": null, "E": null}, "16": {"null": 0.0, "full": 0.0, "phi": null, "E": null}}, "all_cells": -19.875, "seconds": 12.734772261996113}
+T 54.5s
+===== pair Berlin (Germany) <- Moscow (Russia)
+mrun: job-979eb9d80f79 -> cancelled
+mrun: job-979eb9d80f79 finished: cancelled result={'status': 'cancelled', 'returncode': -9, 'elapsed_s': 56.41, 'peak_rss_mb': 16769.9, 'peak_vram_mb': 3744.0}
+mrun: failure diagnostics: kind=cancelled phase=process.finalize message=cancelled by server order returncode=-9
+mrun: failure class=cancelled retry=do-not-retry
+mrun: failure log tail available via `mrun why job-979eb9d80f79`
