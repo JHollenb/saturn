@@ -1,0 +1,135 @@
+<frozen runpy>:130: RuntimeWarning: 'mrun.os_limit' found in sys.modules after import of package 'mrun', but prior to execution of 'mrun.os_limit'; this may result in unpredictable behaviour
+== revision 477afe3ddb4c079b5c5d6d13d1bd1f341339e008 script capture.py args /data/a/llm-models/Qwen2.5-0.5B /data/c/cache/gpuhost/scale/Qwen2.5-0.5B 0-128 
+load 3.3s
+C {"id": "currency:afghani", "s": 1.99}
+C {"id": "currency:dollar", "s": 0.83}
+C {"id": "currency:pound sterling", "s": 1.19}
+C {"id": "currency:lev", "s": 0.97}
+C {"id": "currency:renminbi", "s": 1.61}
+C {"id": "currency:koruna", "s": 1.21}
+C {"id": "currency:forint", "s": 1.2}
+C {"id": "currency:rupiah", "s": 1.61}
+C {"id": "currency:rial", "s": 1.2}
+C {"id": "currency:shekel", "s": 1.21}
+C {"id": "currency:yen", "s": 0.81}
+C {"id": "currency:shilling", "s": 1.19}
+C {"id": "person:Mozart", "s": 0.82}
+C {"id": "person:Charles Dickens", "s": 1.19}
+C {"id": "person:Pablo Neruda", "s": 1.6}
+C {"id": "person:Confucius", "s": 1.75}
+C {"id": "person:Fidel Castro", "s": 1.58}
+C {"id": "person:Antonin Dvorak", "s": 2.39}
+C {"id": "person:Hans Christian Andersen", "s": 1.6}
+C {"id": "person:Jean Sibelius", "s": 2.0}
+C {"id": "person:Goethe", "s": 1.2}
+C {"id": "person:Plato", "s": 0.82}
+C {"id": "person:Franz Liszt", "s": 1.75}
+C {"id": "person:James Joyce", "s": 1.21}
+C {"id": "landmark:Mount Rushmore", "s": 1.59}
+C {"id": "landmark:Uluru", "s": 1.2}
+C {"id": "landmark:Schonbrunn Palace", "s": 2.38}
+C {"id": "landmark:Stonehenge", "s": 1.59}
+C {"id": "landmark:Niagara Falls", "s": 1.2}
+C {"id": "landmark:the Forbidden City", "s": 1.6}
+C {"id": "landmark:the Sphinx", "s": 1.2}
+C {"id": "landmark:Neuschwanstein Castle", "s": 2.54}
+C {"id": "landmark:the Acropolis", "s": 1.61}
+C {"id": "landmark:Borobudur", "s": 1.97}
+C {"id": "landmark:Persepolis", "s": 1.98}
+C {"id": "landmark:Babylon", "s": 0.82}
+C {"id": "city:Chicago", "s": 0.81}
+C {"id": "city:Melbourne", "s": 0.83}
+C {"id": "city:Salzburg", "s": 1.2}
+C {"id": "city:Antwerp", "s": 1.42}
+C {"id": "city:Liverpool", "s": 0.82}
+C {"id": "city:Plovdiv", "s": 1.61}
+C {"id": "city:Toronto", "s": 0.81}
+C {"id": "city:Valparaiso", "s": 1.99}
+C {"id": "city:Shanghai", "s": 0.82}
+C {"id": "city:Brno", "s": 1.19}
+C {"id": "city:Aarhus", "s": 1.2}
+C {"id": "city:Alexandria", "s": 0.81}
+C {"id": "d2:Vienna", "s": 0.83}
+C {"id": "d2:London", "s": 0.83}
+C {"id": "d2:Prague", "s": 0.81}
+C {"id": "d2:Copenhagen", "s": 0.81}
+C {"id": "d2:Cairo", "s": 0.82}
+C {"id": "d2:Helsinki", "s": 0.82}
+C {"id": "d2:Paris", "s": 0.83}
+C {"id": "d2:Berlin", "s": 0.8}
+C {"id": "d2:Athens", "s": 0.81}
+C {"id": "d2:Budapest", "s": 0.98}
+C {"id": "d2:Rome", "s": 0.81}
+C {"id": "d2:Tokyo", "s": 0.81}
+C {"id": "d2:Seoul", "s": 0.81}
+C {"id": "d2:Amsterdam", "s": 0.81}
+C {"id": "d3-lm:Schonbrunn Palace", "s": 2.39}
+C {"id": "d3-lm:Big Ben", "s": 1.23}
+C {"id": "d3-lm:the Astronomical Clock of the Old Town", "s": 4.15}
+C {"id": "d3-lm:Tivoli Gardens", "s": 2.01}
+C {"id": "d3-lm:the Khan el-Khalili bazaar", "s": 3.6}
+C {"id": "d3-lm:Suomenlinna fortress", "s": 2.4}
+C {"id": "d3-lm:Notre-Dame Cathedral", "s": 2.16}
+C {"id": "d3-lm:the Brandenburg Gate", "s": 2.0}
+C {"id": "d3-lm:the Acropolis", "s": 1.6}
+C {"id": "d3-lm:Fisherman's Bastion", "s": 2.4}
+C {"id": "d3-lm:the Colosseum", "s": 2.41}
+C {"id": "d3-lm:Shibuya Crossing", "s": 1.77}
+C {"id": "d3-lm:Gyeongbokgung Palace", "s": 3.63}
+C {"id": "d3-lm:the Anne Frank House", "s": 2.0}
+C {"id": "d3-per:Franz Schubert", "s": 2.01}
+C {"id": "d3-per:Charlie Chaplin", "s": 1.77}
+C {"id": "d3-per:Franz Kafka", "s": 1.2}
+C {"id": "d3-per:Niels Bohr", "s": 2.03}
+C {"id": "d3-per:Naguib Mahfouz", "s": 2.79}
+C {"id": "d3-per:Claude Monet", "s": 1.61}
+C {"id": "d3-per:Alexander von Humboldt", "s": 2.04}
+C {"id": "d3-per:Pericles", "s": 1.22}
+C {"id": "d3-per:Erno Rubik", "s": 2.16}
+C {"id": "d3-per:Ennio Morricone", "s": 2.38}
+C {"id": "d3-per:Hokusai", "s": 1.61}
+C {"id": "d3-per:Baruch Spinoza", "s": 2.41}
+C {"id": "d3-per:Marie Curie", "s": 1.61}
+C {"id": "d3-per:Fernando Pessoa", "s": 1.38}
+C {"id": "d4-work:The Blue Danube waltz", "s": 3.18}
+C {"id": "d4-work:the film The Great Dictator", "s": 2.8}
+C {"id": "d4-work:The Metamorphosis", "s": 2.42}
+C {"id": "d4-work:the book Either/Or", "s": 2.56}
+C {"id": "d4-work:the novel Palace Walk", "s": 2.0}
+C {"id": "d4-work:Candide", "s": 1.23}
+C {"id": "d4-work:The Arcades Project", "s": 2.02}
+C {"id": "d4-work:The Republic", "s": 1.21}
+C {"id": "d4-work:the Rubik's Cube", "s": 2.44}
+C {"id": "d4-work:the Commentaries on the Gallic War", "s": 3.77}
+C {"id": "d4-work:The Great Wave off Kanagawa", "s": 3.23}
+C {"id": "d4-work:The Book of Disquiet", "s": 2.61}
+C {"id": "d4-work:Eugene Onegin", "s": 1.6}
+C {"id": "d4-work:the play Fuenteovejuna", "s": 3.21}
+C {"id": "dist-city:Chicago", "s": 5.38}
+C {"id": "dist-city:Melbourne", "s": 5.41}
+C {"id": "dist-city:Salzburg", "s": 6.14}
+C {"id": "dist-city:Antwerp", "s": 6.19}
+C {"id": "dist-city:Liverpool", "s": 6.63}
+C {"id": "dist-city:Plovdiv", "s": 7.09}
+C {"id": "dist-city:Toronto", "s": 5.47}
+C {"id": "dist-city:Valparaiso", "s": 7.51}
+C {"id": "dist-city:Shanghai", "s": 6.67}
+C {"id": "dist-city:Brno", "s": 6.27}
+C {"id": "dist-city:Aarhus", "s": 6.62}
+C {"id": "dist-city:Alexandria", "s": 5.49}
+C {"id": "obsc-city:Perth", "s": 0.83}
+C {"id": "obsc-city:Graz", "s": 0.81}
+C {"id": "obsc-city:Ghent", "s": 1.22}
+C {"id": "obsc-city:Leeds", "s": 0.97}
+C {"id": "obsc-city:Varna", "s": 1.19}
+C {"id": "obsc-city:Calgary", "s": 0.81}
+C {"id": "obsc-city:Wuhan", "s": 1.2}
+C {"id": "obsc-city:Ostrava", "s": 1.62}
+C {"id": "obsc-city:Odense", "s": 1.23}
+C {"id": "obsc-city:Luxor", "s": 1.24}
+C {"id": "obsc-city:Turku", "s": 1.21}
+C {"id": "obsc-city:Dortmund", "s": 0.82}
+TOTAL 263.3s peak 992 MB
+DRIVER_RC 0
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:24.76
+	Maximum resident set size (kbytes): 2186684
