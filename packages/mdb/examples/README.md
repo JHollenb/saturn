@@ -16,6 +16,12 @@ Examples load no model on import; real-model examples run inside an admitted mru
 | `pass_indexed_baseline.py` | The pass-indexed-baseline R0 drift recipe as BenchSession primitives. |
 | `collect_session.py` | Collecting an exported session. |
 | [`01-sae-census-qwen3-1.7b/`](01-sae-census-qwen3-1.7b/) | First SAELens x mdb experiment: SAE variable census on Qwen3-1.7B-Base with Qwen-Scope SAEs (features vs error term, error splice, steering). Notebook, script, Gpuhost launcher. |
+| [`02-tl-reparametrisation-floor/`](02-tl-reparametrisation-floor/) | 2026-11-14, owner-approved (showcase exp6). TransformerLens processed/unprocessed bridges as a second realisation of the same forward, judged against mdb's floor: an effect-size table (above ~4 floors 0/214 verdicts change). `names.tl_hook`, selectors, Branches, supplied-forecast judging. Qwen3-0.6B-Base and Qwen2.5-0.5B. |
+| [`03-composer-neurons-sealed-forecasts/`](03-composer-neurons-sealed-forecasts/) | 2026-11-14, owner-approved (showcase exp5). nnsight gradients nominate composer neurons, mdb seals the forecasts and measures the knock-outs natively on held-out items (26/26, large effect). Pools (leave-one-out mean), f-port selectors, Branches nulls, custody. |
+| [`04-watch-edit-continue-country-feature/`](04-watch-edit-continue-country-feature/) | 2026-11-14, owner-approved (showcase exp1). The debugger loop: FeatureCondition watch on the carrier's SAE country feature (false alarms shown), break, Branches with a one-component repair, a pool donor and a matched-norm null, continue. |
+| [`05-sae-component-binding-carrier/`](05-sae-component-binding-carrier/) | 2026-11-14, owner-approved (showcase exp2). SAE features as component bindings of the carrier value cell: the named country component moves 0.59 of the cell, a random one 0.0. `Binding.component`, symbol table, Branches over layers. |
+| [`06-interchange-subspace-pyvene/`](06-interchange-subspace-pyvene/) | 2026-11-14, owner-approved (showcase exp7). Interchange at the carrier cell: pyvene and mdb agree on flip verdicts; `SubspaceBinding` for the training-free SAE subspace (an honest negative) and readout spans, with the audited DAS comparison. |
+| [`07-frozen-gradient-brackets-transcoders/`](07-frozen-gradient-brackets-transcoders/) | 2026-11-14, owner-approved (showcase exp4; presented on above-floor nodes). Transcoder nodes, nnsight frozen-gradient edge, mdb holds (pattern, norm scales) as Branches arms; the edge explains 0.92-0.97 of native, direct-edge overstatement ~1.6x. |
 | [`read_weight_transport_demo.py`](read_weight_transport_demo.py) | Framework-free six-head toy algebra for normalized read-weight transport; [worked docs and measured Qwen result](../docs/READ-WEIGHT-TRANSPORT.md). |
 | [`read_weight_taylor_demo.py`](read_weight_taylor_demo.py) | Evaluate a measured, sealed second-order six-head program without loading a model; [math and scope](../docs/READ-WEIGHT-TAYLOR.md). |
 | [`read_weight_centered_demo.py`](read_weight_centered_demo.py) | Replay measured midpoint coefficients and their zero residual without a framework; [native-profile state/KV closure and measured costs](../docs/READ-WEIGHT-CLOSURE.md). |
@@ -98,5 +104,7 @@ plain script; the notebook is generated from it, cell for cell), `run.sh` (the p
 ### Hardware
 
 One CUDA GPU with about 8 GB free and about 12 GB of host RAM. The first example measured a 3.7 GB
-VRAM peak (bf16 1.7B model, eager attention) and runs in under 10 minutes. The models are read
+VRAM peak (bf16 1.7B model, eager attention) and runs in under 10 minutes. Examples 02-07 each
+validated in one Gpuhost job under 10 minutes; peaks are in each `expected_outputs.md` (the largest,
+03, measured 6.9 GB VRAM; 07 about 9.6 GB host RAM). The models are read
 from local disk only (`local_files_only`); nothing is downloaded.
