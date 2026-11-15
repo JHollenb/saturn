@@ -1,22 +1,14 @@
 # Expected outputs: SAE census on Qwen3-1.7B-Base
 
-What the original experiment measured (MEASURED, single seed, not audited). Model Qwen3-1.7B-Base,
-bf16, eager attention, CUDA on Gpuhost; SAE Qwen-Scope `SAE-Res-Qwen3-1.7B-Base-W32K-L0_50`
-(k = 50, revision `ce1a79d9c5163932d65c417380e53230e1086370`). Evidence:
-`results/sae-integration-20261113/` (`job3/census.txt`, `job2/job-702270785e57.log`). Write-up:
-`obsidian/blog/2026-11-13-211248-saes-meet-a-native-debugger-the-variable-is-in-the-features-the-computation-is-not.md`;
-tracker entry 2 in `obsidian/research/2026-11-13-211248-mdb-experiment-tracker.md`.
+What the original experiment measured (single seed, not independently audited). Model
+Qwen3-1.7B-Base, bf16, eager attention, one CUDA GPU; SAE Qwen-Scope
+`SAE-Res-Qwen3-1.7B-Base-W32K-L0_50` (k = 50, revision `ce1a79d9c5163932d65c417380e53230e1086370`).
 
-## Jobs
+The original run had four parts: the census over the 18 pairs (run as two halves of 9), an error
+splice / steering / unit matching / full replacement chain on one prompt pair, and entity-feature
+swaps (not reproduced by this example).
 
-| Job | What |
-|---|---|
-| job-6aa7bc89a6ed | census, 9 of the 18 pairs |
-| job-204c4cf5bfab | census, the other 9 pairs |
-| job-702270785e57 | error splice, steering, unit matching, full replacement chain (one prompt pair) |
-| job-63034ebe0134 | entity-feature swaps (prelude; not reproduced by this example) |
-
-## 1. Variable census, reader side, 18 city pairs (`job3/census.txt`)
+## 1. Variable census, reader side, 18 city pairs
 
 `base` is the margin `logit(country_X) - logit(country_Y)` on X's prompt; `cell` the native change from
 transplanting Y's value cell at the entity row (layer `L*`); `Delta` the whole-residual patch at
@@ -42,18 +34,18 @@ Cairo->Seoul            14.50  -9.75 -24.125  20  -16.75  0.375  -16.75  -16.25 
 Seoul->Copenhagen        9.12 -14.00 -21.750  20  -13.75 -0.125  -13.75  -12.25    -2.0   0.89   0.15
 Copenhagen->Stockholm    6.12  -7.25 -12.500  20    -9.0 -0.125    -9.0    -5.5    -2.0   0.61   0.22
 Stockholm->Brussels     13.88 -12.00 -25.750  20  -18.25    0.0  -18.25 -17.875  -0.375   0.98   0.02
-P-A1 |Delta - cell| <= 0.5: 18/18;  median sigma_Phi 0.970, median sigma_E 0.046 over 18 pairs with |Delta| >= 1
+check |Delta - cell| <= 0.5: 18/18;  median sigma_Phi 0.970, median sigma_E 0.046 over 18 pairs with |Delta| >= 1
 ```
 
 Headline: median feature share 0.970, median error share 0.046 over 18 pairs (worst reader-side
-pair Copenhagen->Stockholm, 0.61 / 0.22). `|Delta - cell| <= 0.5` on 18/18 pairs. The owner's
-prediction P-A2 (error share >= 0.25) failed.
+pair Copenhagen->Stockholm, 0.61 / 0.22). `|Delta - cell| <= 0.5` on 18/18 pairs. The
+pre-stated prediction that the error share would be at least 0.25 failed.
 
 This example runs the first `MDB_NPAIRS` (default 6) of these pairs, in this order; per-pair
 `base`, `Delta`, `Phi` and `E` should agree within **0.5 logits** (the bf16 floor the study used),
 and `L*` should be 20 on every pair. Medians over 6 pairs differ from the 18-pair medians.
 
-## 2. Causal error splice, 18 pairs (`job3/census.txt`)
+## 2. Causal error splice, 18 pairs
 
 ```
 (B) causal error splice vs direct error share (A = native / -direct)
@@ -69,7 +61,7 @@ A = native change / minus the error's direct effect. The example splices at L8, 
 and, with 6 pairs, the medians will move; the pattern to check is that the L14 splice moves the
 margin the most (median |native| 1.25 over 18 pairs).
 
-## 3. One prompt pair: recall prompt `The Eiffel Tower is located in the city of` (job-702270785e57)
+## 3. One prompt pair: recall prompt `The Eiffel Tower is located in the city of` 
 
 Consumer `M[" Paris", " Rome"]` = `M[12095,21718]`, base margin 9.5.
 
@@ -82,28 +74,29 @@ Consumer `M[" Paris", " Rome"]` = `M[12095,21718]`, base margin 9.5.
 | splice error at L14 on this prompt, native | -0.5 (linear -0.169, exact -0.527) | 0.5 |
 | replace every layer by its reconstruction (27 splices), margin | -3.2344, top token `-wide` | 0.5, token equal |
 
-The follow-up prompt (`... Paris, It is the capital of`, margin 8.25) and the dose curves,
-swap handles and unit matching in job-702270785e57 / job-63034ebe0134 are not run by this example.
+The follow-up prompt (`... Paris, It is the capital of`, margin 8.25) and the dose curves, swap
+handles and unit matching in the original run are not run by this example.
 
-## 4. SAELens and the first-row caveat (not part of the original job)
+## 4. SAELens and the first-row caveat (not part of the original run)
 
 Added by this example; no original number. `to_saelens()` loads strictly; at L20 the SAELens active
 set must equal mdb's (`FeatureBasis.select`) on rows 3 and 0 of `The city of Paris is the capital of`,
 and row 0 (the attention-sink row, filtered from Qwen-Scope's training) must have the larger
-relative error `||e|| / ||x||`. TP1 measured the t0 relative error at 1.26 at L4, 0.87 at L8 and 0.83
+relative error `||e|| / ||x||`. The original run measured the row-0 relative error at 1.26 at L4, 0.87 at L8 and 0.83
 at L14, against 0.27 to 0.41 for other rows.
 
 ## Validation run of this example
 
-One mrun job, `job-6df33e74e5cb` (Gpuhost, bf16 eager, `MDB_NPAIRS=6`, priority 70): succeeded in 149 s wall,
-peak VRAM 4580 MB, peak RSS 6359 MB. Log: `validation-job-6df33e74e5cb.log`. 21 of 21 checks passed:
+One job on one CUDA GPU (RTX 4080) through our job scheduler (bf16 eager, `MDB_NPAIRS=6`): succeeded
+in 149 s wall, peak VRAM 4580 MB, peak RSS 6359 MB. Validation log: `validation-job-6df33e74e5cb.log`
+in this directory. 21 of 21 checks passed:
 
 - The six census pairs equal the original rows (base, Delta, Phi, E within 0.5; in practice exact), L* = 20, `|Delta - cell| <= 0.5` on 6/6.
 - Source side (L4, L10, L16, full / Phi / E minus null) for the same six pairs is within 0.5 of the original on every cell.
 - Recall prompt: base 9.5; top direct feature f1077; ablating it -1.75 native; error splice at L14 -0.5;
   replacement model -3.2344, top token `-wide`.
 - SAELens (strict `to_saelens()`, sae-lens 6.55.5): the active set equals mdb's on rows 3 and 0 at L20; the relative
-  error is 0.310 on row 3 and 0.454 on row 0 (the t0 caveat holds, with a smaller gap than TP1's L4 value of 1.26).
+  error is 0.310 on row 3 and 0.454 on row 0 (the t0 caveat holds, with a smaller gap than the original run's L4 value of 1.26).
 
-An earlier run, `job-4898fc946910` (before the source arm and the einops path fix), matched the same reader and recall numbers
+An earlier run (before the source arm and the einops path fix) matched the same reader and recall numbers
 and skipped the SAELens check.
