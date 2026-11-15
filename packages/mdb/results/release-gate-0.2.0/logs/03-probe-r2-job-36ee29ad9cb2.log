@@ -1,0 +1,85 @@
+mrun: job-36ee29ad9cb2 -> running
+<frozen runpy>:130: RuntimeWarning: 'mrun.os_limit' found in sys.modules after import of package 'mrun', but prior to execution of 'mrun.os_limit'; this may result in unpredictable behaviour
+== revision 5a4ce542ea029eab92b84b72b5a458a973337790  MRUN_JOB_ID=job-36ee29ad9cb2
+CUSTODY_JSON {"MRUN_JOB_ID": "job-36ee29ad9cb2", "run_tag": "job-36ee29ad9cb2-20261114T202249-pid518443", "tag_has_job_id": true, "dir_sink": "/data/a/mrun-scratch/job-36ee29ad9cb2/out/custody-probe/own-dir/records-job-36ee29ad9cb2-20261114T202249-pid518443.jsonl", "run_sink": "/data/a/mrun-scratch/job-36ee29ad9cb2/out/custody-probe/named-job-36ee29ad9cb2-20261114T202249-pid518443.jsonl", "dir_sink_count": 1, "path_to_new_dir_becomes": "file", "path_to_new_dir_sink": "/data/a/mrun-scratch/job-36ee29ad9cb2/out/custody-probe/fresh-dir-as-path", "shards": [{"shard": 0, "path": "/data/a/mrun-scratch/job-36ee29ad9cb2/out/custody-probe/shared-dir/records-job-36ee29ad9cb2-20261114T202249-pid518444.jsonl", "count": 5}, {"shard": 1, "path": "/data/a/mrun-scratch/job-36ee29ad9cb2/out/custody-probe/shared-dir/records-job-36ee29ad9cb2-20261114T202250-pid518445.jsonl", "count": 5}], "shard_paths_distinct": true, "shared_dir_files": ["records-job-36ee29ad9cb2-20261114T202249-pid518444.jsonl", "records-job-36ee29ad9cb2-20261114T202250-pid518445.jsonl"], "shared_dir_records": 10, "foreign_refused": true, "foreign_msg": "record sink /data/a/mrun-scratch/job-36ee29ad9cb2/out/custody-probe/foreign.jsonl already holds records this process did not write; pass append=True to add to it, or give a directory / a name with {r", "append_lines": 2, "same_path_twice_lines": 2, "env_sink": "{\"env_sinks\": [\"/data/a/mrun-scratch/job-36ee29ad9cb2/out/custody-probe/env-dir/records-job-36ee29ad9cb2-20261114T202250-pid518446.jsonl\"]}"}
+CUSTODY_RC 0
+[   4.8s] loaded; nnsight 0.8.2; script sha256 3ae723b32ecd; prereg sha256 8ef92b2d26d3
+[   5.6s] grads: 8 length groups, 64 items
+[ 125.7s] pools: 8 x 64 items; f nnsight vs mdb stepped: {'elements': 3145728, 'differ': 2955261, 'max_abs': 56.0, 'max_bf16_spacings': 506.0}; mean_for pointer: rule 'leave-one-out mean', n 63, excluded 'city:Barcelona'
+[ 125.7s] panels A 38 B 26 (same as showcase: True); named sets in 19 countries, identical to the showcase's in 19; a pool-forecast nomination would swap 9 of 1216 neurons (8 countries)
+[ 126.6s] sealed 260 forecasts on 4 B items (sink holds 268 records)
+[ 127.7s] nnsight batch Spain: 1 items x 66 arms, 67 traces, 1.1s
+[ 129.9s] nnsight batch Japan: 3 items x 66 arms, 134 traces, 2.1s
+PROBE03 exp5:city:Seville recheck=band set         stepped -4.7500 batched -4.8750 diff -0.1250 recheck_done False (above the band: 4.33 floors > k=4 (stable; no kernel-path difference measured above k floors))
+PROBE03 exp5:city:Seville recheck=band top         stepped -2.1250 batched -2.1250 diff +0.0000 recheck_done True (in the kernel-sensitive band: 1/k <= 1.89 floors <= k=4)
+PROBE03 exp5:city:Seville recheck=band random_set  stepped +0.0000 batched -0.2500 diff -0.2500 recheck_done False (clearly null: 0.222 floors < 1/k=0.25; verdict cannot flip)
+PROBE03 exp5:city:Seville recheck=band random      stepped +1.7500 batched +1.6250 diff -0.1250 recheck_done True (in the kernel-sensitive band: 1/k <= 1.44 floors <= k=4)
+PROBE03 exp5:city:Seville recheck=band self        stepped +0.0000 batched -0.1250 diff -0.1250 recheck_done False (clearly null: 0.111 floors < 1/k=0.25; verdict cannot flip)
+PROBE03 exp5:city:Seville recheck=band answer      stepped -54.4688 batched -54.4688 diff +0.0000 recheck_done False (above the band: 48.4 floors > k=4 (stable; no kernel-path difference measured above k floors))
+PROBE03 exp5:city:Seville recheck=all set         stepped -4.7500 batched -4.8750 diff -0.1250 recheck_done True (recheck='all')
+PROBE03 exp5:city:Seville recheck=all top         stepped -2.1250 batched -2.1250 diff +0.0000 recheck_done True (recheck='all')
+PROBE03 exp5:city:Seville recheck=all random_set  stepped +0.0000 batched -0.2500 diff -0.2500 recheck_done True (recheck='all')
+PROBE03 exp5:city:Seville recheck=all random      stepped +1.7500 batched +1.6250 diff -0.1250 recheck_done True (recheck='all')
+PROBE03 exp5:city:Seville recheck=all self        stepped +0.0000 batched -0.1250 diff -0.1250 recheck_done True (recheck='all')
+PROBE03 exp5:city:Seville recheck=all answer      stepped -54.4688 batched -54.4688 diff +0.0000 recheck_done True (recheck='all')
+[ 132.7s] city:Seville                 set: batched -4.625 stepped -4.750 | random_set +0.000 random +1.750 self +0.000 answer -54.469 | 2.8s
+PROBE03 exp5:currency:yen recheck=band set         stepped -3.7500 batched -3.7500 diff +0.0000 recheck_done False (above the band: 5 floors > k=4 (stable; no kernel-path difference measured above k floors))
+PROBE03 exp5:currency:yen recheck=band top         stepped -2.1250 batched -2.1250 diff +0.0000 recheck_done True (in the kernel-sensitive band: 1/k <= 2.83 floors <= k=4)
+PROBE03 exp5:currency:yen recheck=band random_set  stepped +0.0000 batched +0.0000 diff +0.0000 recheck_done False (clearly null: 0 floors < 1/k=0.25; verdict cannot flip)
+PROBE03 exp5:currency:yen recheck=band random      stepped -0.1250 batched -0.2500 diff -0.1250 recheck_done True (in the kernel-sensitive band: 1/k <= 0.333 floors <= k=4)
+PROBE03 exp5:currency:yen recheck=band self        stepped +0.0000 batched +0.0000 diff +0.0000 recheck_done False (clearly null: 0 floors < 1/k=0.25; verdict cannot flip)
+PROBE03 exp5:currency:yen recheck=band answer      stepped -47.3281 batched -47.0625 diff +0.2656 recheck_done False (above the band: 62.8 floors > k=4 (stable; no kernel-path difference measured above k floors))
+[ 134.5s] currency:yen                 set: batched -3.750 stepped -3.750 | random_set +0.000 random -0.125 self +0.000 answer -47.328 | 1.8s
+PROBE03 exp5:person:Akira Kurosawa recheck=band set         stepped -4.8750 batched -5.0000 diff -0.1250 recheck_done False (above the band: 6.67 floors > k=4 (stable; no kernel-path difference measured above k floors))
+PROBE03 exp5:person:Akira Kurosawa recheck=band top         stepped -2.1250 batched -2.2500 diff -0.1250 recheck_done True (in the kernel-sensitive band: 1/k <= 3 floors <= k=4)
+PROBE03 exp5:person:Akira Kurosawa recheck=band random_set  stepped -0.1250 batched +0.0000 diff +0.1250 recheck_done False (clearly null: 0 floors < 1/k=0.25; verdict cannot flip)
+PROBE03 exp5:person:Akira Kurosawa recheck=band random      stepped +0.2500 batched +0.2500 diff +0.0000 recheck_done True (in the kernel-sensitive band: 1/k <= 0.333 floors <= k=4)
+PROBE03 exp5:person:Akira Kurosawa recheck=band self        stepped +0.0000 batched -0.2500 diff -0.2500 recheck_done True (in the kernel-sensitive band: 1/k <= 0.333 floors <= k=4)
+PROBE03 exp5:person:Akira Kurosawa recheck=band answer      stepped -61.4199 batched -61.3086 diff +0.1113 recheck_done False (above the band: 81.7 floors > k=4 (stable; no kernel-path difference measured above k floors))
+[ 136.5s] person:Akira Kurosawa        set: batched -4.625 stepped -4.875 | random_set -0.125 random +0.250 self +0.000 answer -61.420 | 2.0s
+PROBE03 exp5:person:Hokusai recheck=band set         stepped -3.6250 batched -3.6250 diff +0.0000 recheck_done True (in the kernel-sensitive band: 1/k <= 3.62 floors <= k=4)
+PROBE03 exp5:person:Hokusai recheck=band top         stepped -2.1250 batched -1.8750 diff +0.2500 recheck_done True (in the kernel-sensitive band: 1/k <= 1.88 floors <= k=4)
+PROBE03 exp5:person:Hokusai recheck=band random_set  stepped +0.0000 batched +0.0000 diff +0.0000 recheck_done False (clearly null: 0 floors < 1/k=0.25; verdict cannot flip)
+PROBE03 exp5:person:Hokusai recheck=band random      stepped +0.6250 batched +0.8750 diff +0.2500 recheck_done True (in the kernel-sensitive band: 1/k <= 0.875 floors <= k=4)
+PROBE03 exp5:person:Hokusai recheck=band self        stepped +0.0000 batched +0.1250 diff +0.1250 recheck_done False (clearly null: 0.125 floors < 1/k=0.25; verdict cannot flip)
+PROBE03 exp5:person:Hokusai recheck=band answer      stepped -48.4375 batched -48.8125 diff -0.3750 recheck_done False (above the band: 48.8 floors > k=4 (stable; no kernel-path difference measured above k floors))
+[ 138.5s] person:Hokusai               set: batched -3.625 stepped -3.625 | random_set +0.000 random +0.625 self +0.000 answer -48.438 | 2.0s
+
+== showcase (job-09feeeb61cbe) vs now, same 4 B items
+  N1 set beats random set by 0.5 (batched)   showcase                      4   now                      4
+  median dM named set (batched)              showcase                 -4.125   now                -4.1875
+  median dM random set (batched)             showcase                 0.0625   now                 0.0625
+  N2 neurons above floor                     showcase                     10   now                     10
+  N2 Spearman forecast vs native             showcase      0.859772080979937   now     0.8414790579803638
+  N2 median forecast/native                  showcase     0.8205115226155613   now     0.8417139027090299
+  N4 batched-stepped within 2 spacings       showcase                      7   now                      8
+  N4 max |batched - stepped|                 showcase                  0.375   now                   0.25
+  N3 median ratio by layer   showcase {20: 0.8, 21: 0.694, 22: 0.894, 23: 0.812, 24: 0.829}
+                             now      {20: 0.812, 21: 0.532, 22: 0.851, 23: 0.86, 24: 0.842}
+  showcase answer-token neuron null median +0.312 (not rerun; replaced by mdb's answer-direction null)
+
+== mdb stepped arms (Branches), now
+  set_beats_random_set_by_0.5        4
+  set_beats_random_change_by_0.5     4
+  set_beats_answer_direction         0
+  self_patch_zero                    4
+  median                             {'set': -4.25, 'top': -2.125, 'random_set': 0.0, 'random': 0.438, 'self': 0.0, 'answer': -51.453}
+  set_stable_over_4_floors           4
+  set_over_answer_direction_median   0.07930285591220926
+  set forecast sign agrees (stepped)  4/4; median set forecast / stepped dM 1.158
+
+== per item, showcase then now: batched dM of the named set and the random set, stepped dM of the set, the sealed set forecast, the top single neuron
+  city:Seville                 set  -4.625  -4.625  random_set +0.125 +0.125  stepped set  -4.750  -4.750  forecast  -5.187  -5.270  top L22.n4186=
+  currency:yen                 set  -3.750  -3.750  random_set +0.000 +0.000  stepped set  -3.750  -3.750  forecast  -4.353  -4.422  top L21.n5987=
+  person:Akira Kurosawa        set  -4.500  -4.625  random_set +0.125 +0.125  stepped set  -4.875  -4.875  forecast  -5.684  -5.770  top L23.n2947=
+  person:Hokusai               set  -3.500  -3.625  random_set -0.125 +0.000  stepped set  -3.625  -3.625  forecast  -4.056  -4.118  top L23.n2947=
+records verified: {'pool': 8, 'supplied-forecast': 260, 'branches': 4}
+done in 138.6s; wrote out/composer_neurons_results.json
+RESULT_JSON {"model": "/data/a/llm-models/Qwen3-1.7B-Base", "countries": ["Spain", "Japan"], "f_nnsight_vs_mdb": {"elements": 3145728, "differ": 2955261, "max_abs": 56.0, "max_bf16_spacings": 506.0}, "nomination": {"same_panels": true, "countries": 19, "identical_to_showcase": 19, "differ": [], "pool_forecast_would_swap": {"Spain": 0, "Korea": 0, "Poland": 1, "Sweden": 0, "Germany": 1, "Japan": 1, "Italy": 0, "Netherlands": 1, "Russia": 1, "China": 0, "Britain": 0, "Iran": 0, "Indonesia": 1, "Israel": 0, "Austria": 1, "Greece": 0, "Egypt": 2, "Norway": 0, "Denmark": 0}}, "now": {"n_B": 4, "N1_set_beats_random_set_by_0.5": 4, "median_dM_set": -4.1875, "median_dM_random_set": 0.0625, "N2_neurons_above_floor": 10, "N2_spearman": 0.8414790579803638, "N2_median_ratio": 0.8417139027090299, "N3_median_ratio_by_layer": {"20": 0.8123042596080315, "21": 0.5316292577319675, "22": 0.8509814758149405, "23": 0.8599310996485692, "24": 0.8417139027090299}, "N4_within_2_spacings": 8, "N4_arms": 8, "N4_max_abs": 0.25, "stepped": {"set_beats_random_set_by_0.5": 4, "set_beats_random_change_by_0.5": 4, "set_beats_answer_direction": 0, "self_patch_zero": 4, "median": {"set": -4.25, "top": -2.125, "random_set": 0.0, "random": 0.4375, "self": 0.0, "answer": -51.453125}, "set_stable_over_4_floors": 4, "set_over_answer_direction_median": 0.07930285591220926}, "set_forecast_sign_agrees_stepped": 4, "set_forecast_over_stepped_median": 1.1575861584431486}, "showcase_same_items": {"n_B": 4, "N1_set_beats_random_set_by_0.5": 4, "median_dM_set": -4.125, "median_dM_random_set": 0.0625, "N2_neurons_above_floor": 10, "N2_spearman": 0.859772080979937, "N2_median_ratio": 0.8205115226155613, "N3_median_ratio_by_layer": {"20": 0.7999761899312338, "21": 0.6944856280460954, "22": 0.8935029357671738, "23": 0.811979663092643, "24": 0.8291916043439415}, "N4_within_2_spacings": 7, "N4_arms": 8, "N4_max_abs": 0.375, "median_dM_answer_token_null": 0.3125}, "items": 4, "records": 272, "record_kinds": {"pool": 8, "supplied-forecast": 260, "branches": 4}, "seconds": 138.6}
+PROBE03_JSON {"n_items": 4, "n_arms": 24, "max_abs_batched_minus_stepped": 0.375, "n_errors": 0, "first_error": null}
+SCRIPT_RC 0
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:19.51
+	Maximum resident set size (kbytes): 4436644
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+mrun: job-36ee29ad9cb2 -> succeeded
+mrun: job-36ee29ad9cb2 finished: succeeded result={'status': 'ok', 'returncode': 0, 'elapsed_s': 139.98, 'peak_rss_mb': 3441.6, 'peak_vram_mb': 6890.0}
