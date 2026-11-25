@@ -1,0 +1,47 @@
+{
+  "job_id": "job-c629e471ca93",
+  "config": {
+    "backend": "hf",
+    "dtype": "float32",
+    "device": "cuda",
+    "seq_len": 128,
+    "batch_size": 1,
+    "physical_batch_size": 1,
+    "backend_options": {
+      "physical_batch_size": 1,
+      "full_prefill_logits": false
+    },
+    "source_sha256": {
+      "bootstrap.py": "0756fc20abbeb609b29945d8c06c228d2510d2d11d5c2deb0a2426b97cd03d2f",
+      "worker.py": "a72549e3b1603d3b682880a4c5fb3d7980a45204ff020aa95728bc145d04d379",
+      "retrieve_weights.py": "9f5d2f1f2d6b36cd7fa7e66a721efeafb8289f5b11193824239b779d6f734698",
+      "saturn_pub-0.4.3-py3-none-any.whl": "a1eedc8360d41251ed8010fdbb76e2c3aa230f6474385a36f19879b590f0d4db",
+      "mdb_runtime-0.2.4.dev0-py3-none-any.whl": "fdb1d584acea2bf3c6e1425e6a8a721980019e2065c4bee08577e27ba3a57d25",
+      "PROTOCOL.md": "57527d4e411277d642e5c3a1415da8b9bbcdce7ddbfa5461252307b8924bb615"
+    },
+    "scheduler": {
+      "strict_preflight": true,
+      "retry_on_kill": false
+    },
+    "scheduling_contract": {
+      "execution_model": "finite_local_program",
+      "model_loads": 1,
+      "max_mrun_submissions": 1,
+      "branch_execution": "in_process",
+      "per_branch_mrun_submissions": 0,
+      "per_transition_mrun_submissions": 0,
+      "mrun_retry_policy": "none_for_finite_lease",
+      "collection_policy": "direct_job_only",
+      "logical_branches": 96
+    },
+    "compact_disk": {
+      "byte_headroom_required": 16000000,
+      "prior_mdb_lane": "job-cab0f410fa80",
+      "reservation": {
+        "ram_mb": 11220,
+        "vram_mb": 6245,
+        "disk_gb": 0.0
+      }
+    }
+  }
+}

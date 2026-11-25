@@ -1,0 +1,155 @@
+{
+  "mode": "7b",
+  "dtype": "torch.bfloat16",
+  "responses": {
+    "capital.L22": {
+      "n": 200,
+      "countries": 20,
+      "country_centroid_rank": 19,
+      "native_selected_answer": 171,
+      "ranks": {
+        "0": {
+          "cross_median": 0.0,
+          "cross_mean": 0.011640625,
+          "same_median": 0.0,
+          "paired_median": 0.0,
+          "paired_positive": 95,
+          "new_donor_winners": 0,
+          "kernel_leakage_median": 0.0,
+          "kernel_leakage_max": 0.0
+        },
+        "3": {
+          "cross_median": 0.0,
+          "cross_mean": 0.00703125,
+          "same_median": 0.0,
+          "paired_median": 0.0,
+          "paired_positive": 94,
+          "new_donor_winners": 0,
+          "kernel_leakage_median": 0.0008341880506483026,
+          "kernel_leakage_max": 0.0047776996913753075
+        },
+        "6": {
+          "cross_median": 0.0,
+          "cross_mean": -0.005625,
+          "same_median": 0.0,
+          "paired_median": 0.0,
+          "paired_positive": 83,
+          "new_donor_winners": 0,
+          "kernel_leakage_median": 0.0013777168792929496,
+          "kernel_leakage_max": 0.005816562576796165
+        },
+        "12": {
+          "cross_median": 0.0,
+          "cross_mean": -0.0021875,
+          "same_median": 0.0,
+          "paired_median": 0.0,
+          "paired_positive": 77,
+          "new_donor_winners": 0,
+          "kernel_leakage_median": 0.001953615742049673,
+          "kernel_leakage_max": 0.004852795902306894
+        },
+        "19": {
+          "cross_median": 0.0,
+          "cross_mean": 0.01015625,
+          "same_median": 0.0,
+          "paired_median": 0.0,
+          "paired_positive": 84,
+          "new_donor_winners": 0,
+          "kernel_leakage_median": 0.00249803248009954,
+          "kernel_leakage_max": 0.007295872831352665
+        },
+        "24": {
+          "cross_median": 0.0,
+          "cross_mean": 0.00453125,
+          "same_median": 0.0,
+          "paired_median": 0.0,
+          "paired_positive": 96,
+          "new_donor_winners": 0,
+          "kernel_leakage_median": 0.002646448856285501,
+          "kernel_leakage_max": 0.007536031868156076
+        },
+        "32": {
+          "cross_median": 0.0,
+          "cross_mean": 0.0046875,
+          "same_median": 0.0,
+          "paired_median": 0.0,
+          "paired_positive": 87,
+          "new_donor_winners": 0,
+          "kernel_leakage_median": 0.0031074175991309422,
+          "kernel_leakage_max": 0.009080281897471934
+        },
+        "48": {
+          "cross_median": 0.0,
+          "cross_mean": 0.0053125,
+          "same_median": 0.0,
+          "paired_median": 0.0,
+          "paired_positive": 81,
+          "new_donor_winners": 0,
+          "kernel_leakage_median": 0.003760435111779684,
+          "kernel_leakage_max": 0.009629547475698138
+        },
+        "96": {
+          "cross_median": 0.0,
+          "cross_mean": -0.0021875,
+          "same_median": 0.0,
+          "paired_median": 0.0,
+          "paired_positive": 89,
+          "new_donor_winners": 0,
+          "kernel_leakage_median": 0.004987670400324605,
+          "kernel_leakage_max": 0.011246616641472421
+        },
+        "128": {
+          "cross_median": 0.0,
+          "cross_mean": 0.0,
+          "same_median": 0.0,
+          "paired_median": 0.0,
+          "paired_positive": 0,
+          "new_donor_winners": 0,
+          "kernel_leakage_median": 0.0,
+          "kernel_leakage_max": 0.0
+        }
+      }
+    }
+  },
+  "city": {
+    "paraphrase": {
+      "n": 200,
+      "unchanged_final_token": 200,
+      "correct": {
+        "3": 22,
+        "12": 22,
+        "19": 22,
+        "24": 20,
+        "19:24": 22,
+        "32": 19,
+        "19:32": 23,
+        "48": 21,
+        "19:48": 24,
+        "96": 21,
+        "19:96": 25,
+        "128": 23,
+        "19:128": 26
+      }
+    },
+    "alternate-name": {
+      "n": 200,
+      "unchanged_final_token": 0,
+      "correct": {
+        "3": 22,
+        "12": 23,
+        "19": 24,
+        "24": 21,
+        "19:24": 20,
+        "32": 21,
+        "19:32": 20,
+        "48": 24,
+        "19:48": 25,
+        "96": 24,
+        "19:96": 25,
+        "128": 24,
+        "19:128": 25
+      }
+    }
+  },
+  "chance": 0.1
+}

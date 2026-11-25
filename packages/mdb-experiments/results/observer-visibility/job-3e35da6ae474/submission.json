@@ -1,0 +1,41 @@
+{
+  "job_id": "job-3e35da6ae474",
+  "config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "device": "cuda",
+    "seq_len": 64,
+    "batch_size": 8,
+    "physical_batch_size": 8,
+    "source_sha256": {
+      "bootstrap.py": "0756fc20abbeb609b29945d8c06c228d2510d2d11d5c2deb0a2426b97cd03d2f",
+      "worker.py": "eab6ce9cf9f8c4f77a03bd60d981657040c88c566b3f4120524648517c459a95",
+      "retrieve_weights.py": "9f5d2f1f2d6b36cd7fa7e66a721efeafb8289f5b11193824239b779d6f734698",
+      "saturn_pub-0.4.3-py3-none-any.whl": "a1eedc8360d41251ed8010fdbb76e2c3aa230f6474385a36f19879b590f0d4db",
+      "prepare_generality.py": "2541eb9d92e60b23c1bb2c4ef761d4c5d378f9420b2e1584aedfe887a7be699d",
+      "generality-panel.json": "c17907a333ddff71adfeadeeca811899bc87186ba9084882c05ea7ab0d9c532b",
+      "strong_worker.py": "4f025972c9bd8fff37b03b9c061eeaa5a15f9345fec53dd66e5fb209b8f041a7",
+      "mdb_runtime-0.2.4.dev0-py3-none-any.whl": "fdb1d584acea2bf3c6e1425e6a8a721980019e2065c4bee08577e27ba3a57d25"
+    },
+    "backend_options": {
+      "physical_batch_size": 8,
+      "full_prefill_logits": false
+    },
+    "scheduler": {
+      "strict_preflight": true,
+      "retry_on_kill": false
+    },
+    "scheduling_contract": {
+      "execution_model": "finite_local_program",
+      "model_loads": 1,
+      "max_mrun_submissions": 1,
+      "branch_execution": "in_process",
+      "per_branch_mrun_submissions": 0,
+      "per_transition_mrun_submissions": 0,
+      "mrun_retry_policy": "none_for_finite_lease",
+      "collection_policy": "direct_job_only",
+      "logical_branches": 6500
+    },
+    "weight_placement": "BF16, host-offloaded embeddings and first five blocks"
+  }
+}

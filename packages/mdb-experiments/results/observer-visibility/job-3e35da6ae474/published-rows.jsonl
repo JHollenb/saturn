@@ -1,0 +1,2 @@
+{"bytes": 57776, "job_id": "job-3e35da6ae474", "name": "generality-report.json.gz", "schema": "mrun.outbox-ledger-v1", "seq": 0, "sha256": "622876890f8c9eaa3e64411dfe6c5f11444b8d6e2bbe2b4647028dd8a23078c8", "ts": 1795589114.5802658, "type": "blob"}
+{"bytes": 166783, "job_id": "job-3e35da6ae474", "name": "parameter-artifacts.json", "schema": "mrun.outbox-ledger-v1", "seq": 1, "sha256": "e2a259ed5f0c1e485d8bc457ac3d1b0bb3fcc274a538749312692852a7ba5784", "ts": 1795589126.6715941, "type": "blob"}

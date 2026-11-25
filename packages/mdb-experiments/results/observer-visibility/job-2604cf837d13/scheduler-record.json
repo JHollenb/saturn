@@ -1,0 +1,440 @@
+{
+  "job_id": "job-2604cf837d13",
+  "client_run_id": "6919f5c05bb97ee2",
+  "experiment": "mdb-country-generality-7b-address",
+  "state": "succeeded",
+  "payload_kind": "shipped",
+  "env_alias": "mrun",
+  "timeout_s": 810.0,
+  "priority": 50,
+  "assigned_host": "gpuhost",
+  "lease_expires_ts": 1795589874.9643464,
+  "kill_requested": 0,
+  "created_ts": 1795589647.5242178,
+  "started_ts": 1795589647.7794237,
+  "finished_ts": 1795589815.4069576,
+  "status_detail": null,
+  "external_rss_mb": null,
+  "external_vram_mb": null,
+  "blocked_since_ts": 0.0,
+  "needs": {
+    "cuda": true,
+    "prefer_host": "gpuhost",
+    "payload_custody_v2": true
+  },
+  "reservation": {
+    "ram_mb": 22000.0,
+    "vram_mb": 12900.0,
+    "cpu_threads": 4,
+    "disk_gb": 1.0,
+    "est_wall_s": null,
+    "source": "declared-pinned"
+  },
+  "cmd": [
+    "uv",
+    "run",
+    "--offline",
+    "--no-sync",
+    "--project",
+    "{env}",
+    "python",
+    "bootstrap.py"
+  ],
+  "config": {
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "device": "cuda",
+    "seq_len": 64,
+    "batch_size": 12,
+    "physical_batch_size": 12,
+    "source_sha256": {
+      "bootstrap.py": "0756fc20abbeb609b29945d8c06c228d2510d2d11d5c2deb0a2426b97cd03d2f",
+      "worker.py": "913f88147f46ed2b0e568f254ebe99f00a3b7ba35adb9b105dba1f098011c22d",
+      "retrieve_weights.py": "9f5d2f1f2d6b36cd7fa7e66a721efeafb8289f5b11193824239b779d6f734698",
+      "saturn_pub-0.4.3-py3-none-any.whl": "a1eedc8360d41251ed8010fdbb76e2c3aa230f6474385a36f19879b590f0d4db",
+      "prepare_generality.py": "2541eb9d92e60b23c1bb2c4ef761d4c5d378f9420b2e1584aedfe887a7be699d",
+      "generality-panel.json": "c17907a333ddff71adfeadeeca811899bc87186ba9084882c05ea7ab0d9c532b",
+      "parameter-artifacts.json": "e2a259ed5f0c1e485d8bc457ac3d1b0bb3fcc274a538749312692852a7ba5784",
+      "strong_worker.py": "4f025972c9bd8fff37b03b9c061eeaa5a15f9345fec53dd66e5fb209b8f041a7",
+      "mdb_runtime-0.2.4.dev0-py3-none-any.whl": "fdb1d584acea2bf3c6e1425e6a8a721980019e2065c4bee08577e27ba3a57d25",
+      "generality.py": "eab6ce9cf9f8c4f77a03bd60d981657040c88c566b3f4120524648517c459a95"
+    },
+    "backend_options": {
+      "physical_batch_size": 12,
+      "full_prefill_logits": false
+    },
+    "scheduler": {
+      "strict_preflight": true,
+      "retry_on_kill": false
+    },
+    "scheduling_contract": {
+      "execution_model": "finite_local_program",
+      "model_loads": 1,
+      "max_mrun_submissions": 1,
+      "branch_execution": "in_process",
+      "per_branch_mrun_submissions": 0,
+      "per_transition_mrun_submissions": 0,
+      "mrun_retry_policy": "none_for_finite_lease",
+      "collection_policy": "direct_job_only",
+      "logical_branches": 6500
+    },
+    "weight_placement": "BF16, host-offloaded embeddings and first five blocks",
+    "retry_on_kill": false,
+    "model": "qwen2.5-7b",
+    "task_family": "decode",
+    "mrun_guarded_request_sha256": "31ba2dd39948d1a0a8acc4cd93094a8d6498c359ab14ad51ee9b578c7e01ed34"
+  },
+  "result": {
+    "status": "ok",
+    "returncode": 0,
+    "elapsed_s": 167.73,
+    "peak_rss_mb": 5658.6,
+    "peak_vram_mb": 12830.0,
+    "cgroup_memory_peak_mb": 1545.6,
+    "rss_hwm_mb": 12312.3,
+    "executed_payload": {
+      "sha256": "6bc288c2683dd17eb88f519a5f5fe8962fcc3ea859e6487d6266076862bb6ffd",
+      "size_bytes": 1428170,
+      "host": "gpuhost"
+    },
+    "os_memory_limit_backend": "linux-cgroup-v2",
+    "payload_sandbox_backend": "off",
+    "payload_sandbox": {
+      "requested": false
+    },
+    "diagnostics": {
+      "phase": "finished",
+      "phases": [
+        {
+          "name": "payload.prepare",
+          "ts": 1795589647.7080152
+        },
+        {
+          "name": "dispatch.vram_guard",
+          "ts": 1795589647.7418401
+        },
+        {
+          "name": "process.launch",
+          "ts": 1795589647.7689383
+        },
+        {
+          "name": "process.monitor",
+          "ts": 1795589647.7953641
+        },
+        {
+          "name": "process.finalize",
+          "ts": 1795589815.097046
+        },
+        {
+          "name": "finished",
+          "ts": 1795589815.1082828
+        }
+      ],
+      "command": [
+        "uv",
+        "run",
+        "--offline",
+        "--no-sync",
+        "--project",
+        "/home/user/domains/mrun",
+        "python",
+        "bootstrap.py"
+      ],
+      "cwd": "/data/a/mrun-scratch/job-2604cf837d13",
+      "log_path": "/data/a/mrun-scratch/job-2604cf837d13/job.log"
+    },
+    "failure": null,
+    "source": {
+      "mrun_commit": "e7474d03715ca7b0d5a757f8bf09beb1aaf4e56e",
+      "engine_source_digest": "afe1d73fe355c6c56c37146f5218800ac97e0b7ab167c016665d6f5688c827bd"
+    },
+    "artifacts": {
+      "schema": "mrun.run-artifacts-v1",
+      "job_id": "job-2604cf837d13",
+      "job_status": "ok",
+      "store": {
+        "endpoint": "http://192.0.2.10:9014",
+        "bucket": "mrun",
+        "cas_prefix": "cas/",
+        "runs_prefix": "runs/"
+      },
+      "runs_prefix": "s3://mrun/runs/job-2604cf837d13/",
+      "rows": 4,
+      "objects": 2,
+      "objects_uploaded": 1,
+      "objects_already_remote": 1,
+      "objects_pending": 0,
+      "bytes_sent": 34814,
+      "ledger": {
+        "sha256": "aff95638a6d1fa24ba588e1f9c5bf2fa47d2f0c95b30b7dbb168056498f02244",
+        "bytes": 886
+      },
+      "job_log": {
+        "sha256": "1be0a19a2cb8b6538676c7654c873c279412b624fda316fa7cb26f85055877d1",
+        "bytes": 1572,
+        "store": {
+          "endpoint": "http://192.0.2.10:9010",
+          "bucket": "mrun-logs",
+          "cas_prefix": "cas/",
+          "runs_prefix": "runs/"
+        }
+      },
+      "status": "complete",
+      "errors": []
+    }
+  },
+  "plans": {
+    "gpuhost": {
+      "model": "qwen2.5-7b",
+      "backend": "hf",
+      "dtype": "bfloat16",
+      "device": "cpu",
+      "max_batch": 12,
+      "threads": 4,
+      "ram_limit_mb": 26590.8,
+      "est_ram_mb": 20332.8,
+      "est_vram_mb": 0.0,
+      "est_wall_s": null,
+      "weights_gb": 15.2,
+      "engine_options": {
+        "physical_batch_size": 12,
+        "full_prefill_logits": false
+      },
+      "reasons": [
+        "host=gpuhost ram=66513MB cuda=True mps=False ane=False task=decode",
+        "dtype=bfloat16 (explicit opt-in \u2014 not the canonical path)",
+        "model_config={'path': '/data/a/llm-models/Qwen2.5-7B/config.json', 'sha256': '267ce68584c5f24c3b267d934db2de68dd21d1ca677fb78ed809eb60067f7642', 'dimensions': {'hidden': 3584, 'layers': 28, 'heads': 28, 'kv_heads': 4, 'head_dim': 128, 'vocab': 152064}}",
+        "device=cuda (explicit)",
+        "TF32 forced OFF on cuda (breaches 4-decimal stats)",
+        "physical_batch_size=12 (declared HF worker geometry)",
+        "task=decode rss factor x1.3",
+        "backend=hf (explicit)",
+        "explicit HF backend retained; device cuda->cpu because resident weights exceed the host VRAM budget",
+        "resident HF estimate was 15352MB = weights 15231+act 122MB against 13920MB (85% of 16376MB)",
+        "max_batch=12 threads=4 ram_limit=26591MB (est x 1.3)",
+        "artifact bound: artifact:inventory-sha256:cd1a8751c26cea78cc047bba5799f4321645f522418235ed97968ceac1e4a9fb",
+        "science runtime envelope: hf"
+      ],
+      "engine_profile": "hf-reference",
+      "artifact_id": "artifact:inventory-sha256:cd1a8751c26cea78cc047bba5799f4321645f522418235ed97968ceac1e4a9fb",
+      "artifact_kind": "hf-weights",
+      "artifact_mount": "/data/a",
+      "artifact_locator": {
+        "host": "gpuhost",
+        "mount": "/data/a",
+        "path": "/data/a/llm-models/Qwen2.5-7B"
+      },
+      "paged_cache_mb": 0.0,
+      "paged_working_set_mb": 0.0,
+      "paged_cache_format": "",
+      "paged_budget_exact": false
+    }
+  },
+  "plan": {
+    "model": "qwen2.5-7b",
+    "backend": "hf",
+    "dtype": "bfloat16",
+    "device": "cpu",
+    "max_batch": 12,
+    "threads": 4,
+    "ram_limit_mb": 26590.8,
+    "est_ram_mb": 20332.8,
+    "est_vram_mb": 0.0,
+    "est_wall_s": null,
+    "weights_gb": 15.2,
+    "engine_options": {
+      "physical_batch_size": 12,
+      "full_prefill_logits": false
+    },
+    "reasons": [
+      "host=gpuhost ram=66513MB cuda=True mps=False ane=False task=decode",
+      "dtype=bfloat16 (explicit opt-in \u2014 not the canonical path)",
+      "model_config={'path': '/data/a/llm-models/Qwen2.5-7B/config.json', 'sha256': '267ce68584c5f24c3b267d934db2de68dd21d1ca677fb78ed809eb60067f7642', 'dimensions': {'hidden': 3584, 'layers': 28, 'heads': 28, 'kv_heads': 4, 'head_dim': 128, 'vocab': 152064}}",
+      "device=cuda (explicit)",
+      "TF32 forced OFF on cuda (breaches 4-decimal stats)",
+      "physical_batch_size=12 (declared HF worker geometry)",
+      "task=decode rss factor x1.3",
+      "backend=hf (explicit)",
+      "explicit HF backend retained; device cuda->cpu because resident weights exceed the host VRAM budget",
+      "resident HF estimate was 15352MB = weights 15231+act 122MB against 13920MB (85% of 16376MB)",
+      "max_batch=12 threads=4 ram_limit=26591MB (est x 1.3)",
+      "artifact bound: artifact:inventory-sha256:cd1a8751c26cea78cc047bba5799f4321645f522418235ed97968ceac1e4a9fb",
+      "science runtime envelope: hf"
+    ],
+    "engine_profile": "hf-reference",
+    "artifact_id": "artifact:inventory-sha256:cd1a8751c26cea78cc047bba5799f4321645f522418235ed97968ceac1e4a9fb",
+    "artifact_kind": "hf-weights",
+    "artifact_mount": "/data/a",
+    "artifact_locator": {
+      "host": "gpuhost",
+      "mount": "/data/a",
+      "path": "/data/a/llm-models/Qwen2.5-7B"
+    },
+    "paged_cache_mb": 0.0,
+    "paged_working_set_mb": 0.0,
+    "paged_cache_format": "",
+    "paged_budget_exact": false
+  },
+  "meta": {
+    "queue_note": "Screen 64 7B layer/group addresses on 20 discovery prefixes, seal the selected address, then test its rank ladder on 40 reserved prefixes with matched controls.",
+    "observed_peak_rss_mb": 5642.4,
+    "observed_peak_rss_ts": 1795589814.964599,
+    "observed_peak_vram_mb": 12660.0,
+    "observed_peak_vram_ts": 1795589794.672099
+  },
+  "admission": {
+    "claim_key": "mrun:31ba2dd39948d1a0a8acc4cd93094a8d6498c359ab14ad51ee9b578c7e01ed34",
+    "fencing_epoch": 1,
+    "idempotency_key": "mrun:31ba2dd39948d1a0a8acc4cd93094a8d6498c359ab14ad51ee9b578c7e01ed34",
+    "scope_sha256": "cd6e10f0a15f333afa092a1dab5b403b1b14938b529a2dadc90763e20c4baf3c"
+  },
+  "submitted_request": {
+    "client_estimate": {
+      "cpu_threads": 4,
+      "ram_mb": 24655.9,
+      "source": "estimated",
+      "vram_mb": 0.0
+    },
+    "client_run_id": "6919f5c05bb97ee2",
+    "cmd": [
+      "uv",
+      "run",
+      "--offline",
+      "--no-sync",
+      "--project",
+      "{env}",
+      "python",
+      "bootstrap.py"
+    ],
+    "config": {
+      "backend": "hf",
+      "backend_options": {
+        "full_prefill_logits": false,
+        "physical_batch_size": 12
+      },
+      "batch_size": 12,
+      "device": "cuda",
+      "dtype": "bfloat16",
+      "model": "qwen2.5-7b",
+      "mrun_guarded_request_sha256": "31ba2dd39948d1a0a8acc4cd93094a8d6498c359ab14ad51ee9b578c7e01ed34",
+      "physical_batch_size": 12,
+      "retry_on_kill": false,
+      "scheduler": {
+        "retry_on_kill": false,
+        "strict_preflight": true
+      },
+      "scheduling_contract": {
+        "branch_execution": "in_process",
+        "collection_policy": "direct_job_only",
+        "execution_model": "finite_local_program",
+        "logical_branches": 6500,
+        "max_mrun_submissions": 1,
+        "model_loads": 1,
+        "mrun_retry_policy": "none_for_finite_lease",
+        "per_branch_mrun_submissions": 0,
+        "per_transition_mrun_submissions": 0
+      },
+      "seq_len": 64,
+      "source_sha256": {
+        "bootstrap.py": "0756fc20abbeb609b29945d8c06c228d2510d2d11d5c2deb0a2426b97cd03d2f",
+        "generality-panel.json": "c17907a333ddff71adfeadeeca811899bc87186ba9084882c05ea7ab0d9c532b",
+        "generality.py": "eab6ce9cf9f8c4f77a03bd60d981657040c88c566b3f4120524648517c459a95",
+        "mdb_runtime-0.2.4.dev0-py3-none-any.whl": "fdb1d584acea2bf3c6e1425e6a8a721980019e2065c4bee08577e27ba3a57d25",
+        "parameter-artifacts.json": "e2a259ed5f0c1e485d8bc457ac3d1b0bb3fcc274a538749312692852a7ba5784",
+        "prepare_generality.py": "2541eb9d92e60b23c1bb2c4ef761d4c5d378f9420b2e1584aedfe887a7be699d",
+        "retrieve_weights.py": "9f5d2f1f2d6b36cd7fa7e66a721efeafb8289f5b11193824239b779d6f734698",
+        "saturn_pub-0.4.3-py3-none-any.whl": "a1eedc8360d41251ed8010fdbb76e2c3aa230f6474385a36f19879b590f0d4db",
+        "strong_worker.py": "4f025972c9bd8fff37b03b9c061eeaa5a15f9345fec53dd66e5fb209b8f041a7",
+        "worker.py": "913f88147f46ed2b0e568f254ebe99f00a3b7ba35adb9b105dba1f098011c22d"
+      },
+      "task_family": "decode",
+      "weight_placement": "BF16, host-offloaded embeddings and first five blocks"
+    },
+    "env_alias": "mrun",
+    "experiment": "mdb-country-generality-7b-address",
+    "needs": {
+      "cuda": true,
+      "payload_custody_v2": true,
+      "prefer_host": "gpuhost"
+    },
+    "payload": {
+      "sha256": "6bc288c2683dd17eb88f519a5f5fe8962fcc3ea859e6487d6266076862bb6ffd",
+      "size_bytes": 1428170
+    },
+    "payload_kind": "shipped",
+    "plans": {
+      "gpuhost": {
+        "artifact_id": "artifact:inventory-sha256:cd1a8751c26cea78cc047bba5799f4321645f522418235ed97968ceac1e4a9fb",
+        "artifact_kind": "hf-weights",
+        "artifact_locator": {
+          "host": "gpuhost",
+          "mount": "/data/a",
+          "path": "/data/a/llm-models/Qwen2.5-7B"
+        },
+        "artifact_mount": "/data/a",
+        "backend": "hf",
+        "device": "cpu",
+        "dtype": "bfloat16",
+        "engine_options": {
+          "full_prefill_logits": false,
+          "physical_batch_size": 12
+        },
+        "engine_profile": "hf-reference",
+        "est_ram_mb": 20332.8,
+        "est_vram_mb": 0.0,
+        "est_wall_s": null,
+        "max_batch": 12,
+        "model": "qwen2.5-7b",
+        "paged_budget_exact": false,
+        "paged_cache_format": "",
+        "paged_cache_mb": 0.0,
+        "paged_working_set_mb": 0.0,
+        "ram_limit_mb": 26590.8,
+        "reasons": [
+          "host=gpuhost ram=66513MB cuda=True mps=False ane=False task=decode",
+          "dtype=bfloat16 (explicit opt-in \u2014 not the canonical path)",
+          "model_config={'path': '/data/a/llm-models/Qwen2.5-7B/config.json', 'sha256': '267ce68584c5f24c3b267d934db2de68dd21d1ca677fb78ed809eb60067f7642', 'dimensions': {'hidden': 3584, 'layers': 28, 'heads': 28, 'kv_heads': 4, 'head_dim': 128, 'vocab': 152064}}",
+          "device=cuda (explicit)",
+          "TF32 forced OFF on cuda (breaches 4-decimal stats)",
+          "physical_batch_size=12 (declared HF worker geometry)",
+          "task=decode rss factor x1.3",
+          "backend=hf (explicit)",
+          "explicit HF backend retained; device cuda->cpu because resident weights exceed the host VRAM budget",
+          "resident HF estimate was 15352MB = weights 15231+act 122MB against 13920MB (85% of 16376MB)",
+          "max_batch=12 threads=4 ram_limit=26591MB (est x 1.3)",
+          "artifact bound: artifact:inventory-sha256:cd1a8751c26cea78cc047bba5799f4321645f522418235ed97968ceac1e4a9fb",
+          "science runtime envelope: hf"
+        ],
+        "threads": 4,
+        "weights_gb": 15.2
+      }
+    },
+    "priority": 50,
+    "reservation": {
+      "pin": true,
+      "ram_mb": 22000.0,
+      "vram_mb": 12900.0
+    },
+    "schema": "mrun.normalized-job-request.v2",
+    "timeout_s": 810.0
+  },
+  "submitted_request_sha256": "03898930ca53741fa1327e329a9e85c99b489160e64f07a355dbdb3da8778cab",
+  "payload_custody": {
+    "required": true,
+    "declared": {
+      "sha256": "6bc288c2683dd17eb88f519a5f5fe8962fcc3ea859e6487d6266076862bb6ffd",
+      "size_bytes": 1428170
+    },
+    "sealed": {
+      "sha256": "6bc288c2683dd17eb88f519a5f5fe8962fcc3ea859e6487d6266076862bb6ffd",
+      "size_bytes": 1428170,
+      "sealed_ts": 1795589647.6211112
+    },
+    "executed": {
+      "sha256": "6bc288c2683dd17eb88f519a5f5fe8962fcc3ea859e6487d6266076862bb6ffd",
+      "size_bytes": 1428170,
+      "reported_ts": 1795589647.7205086,
+      "host": "gpuhost"
+    }
+  }
+}

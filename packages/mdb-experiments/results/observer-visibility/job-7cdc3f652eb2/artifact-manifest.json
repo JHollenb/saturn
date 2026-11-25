@@ -1,0 +1,34 @@
+{
+  "bytes_sent": 330302,
+  "errors": [],
+  "job_id": "job-7cdc3f652eb2",
+  "job_log": {
+    "bytes": 1063,
+    "sha256": "2b58e5eb500ce2621b072b8e9c6ab722fd0e531d4b755a20ccd21158df4b359c",
+    "store": {
+      "bucket": "mrun-logs",
+      "cas_prefix": "cas/",
+      "endpoint": "http://192.0.2.10:9010",
+      "runs_prefix": "runs/"
+    }
+  },
+  "job_status": "ok",
+  "ledger": {
+    "bytes": 710,
+    "sha256": "788f1a29d6283b99173c85337e08da98d9c651da5826d0efc432f2b046bf1730"
+  },
+  "objects": 2,
+  "objects_already_remote": 1,
+  "objects_pending": 0,
+  "objects_uploaded": 1,
+  "rows": 3,
+  "runs_prefix": "s3://mrun/runs/job-7cdc3f652eb2/",
+  "schema": "mrun.run-artifacts-v1",
+  "status": "complete",
+  "store": {
+    "bucket": "mrun",
+    "cas_prefix": "cas/",
+    "endpoint": "http://192.0.2.10:9014",
+    "runs_prefix": "runs/"
+  }
+}
