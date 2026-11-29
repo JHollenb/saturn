@@ -360,3 +360,20 @@ def test_a_paged_circuit_tests_without_a_size_refusal():
     assert comp["complement"]["value"] == comp["from_groups"]["value"] > 0
     found = _margins(result)
     assert found["full"] == found["ref"]
+
+
+def test_layer_call_counting_keeps_the_cache_by_reference(tiny, monkeypatch):
+    """The hooks that count layer calls are mdb's own: every layer transition of the test fills
+    the native cache by reference (``_foreign_hooks`` False), not by copy."""
+    from saturn_pub.adapters.decoder import DecoderAdapter
+
+    checked = []
+    foreign = DecoderAdapter._foreign_hooks
+    monkeypatch.setattr(DecoderAdapter, "_foreign_hooks",
+                        lambda self, index: checked.append(foreign(self, index)) or checked[-1])
+    ctx = _ctx(tiny)
+    built = dispatch(ctx, "circuit", {**MARGIN, "top": 3, "depth": 2})
+    checked.clear()
+    result = _test(ctx, built["id"])
+    assert checked and not any(checked)
+    assert result["cost"]["per_pass"]["ko"]["calls"]["completed"]["value"] > 0

@@ -391,7 +391,8 @@ def patches(run: Any, ports: list[Port], which: str, reference: Reference) -> li
 class _Calls:
     """Native decoder-layer calls counted by hooks on the layer modules while it is open:
     ``entered`` (every call, stop-probes that halt at the layer input included) and
-    ``completed`` (calls that ran the whole layer)."""
+    ``completed`` (calls that ran the whole layer). The hooks only count, so they are marked
+    ``own_hook``: a foreign hook would switch the native K/V cache to its copying path."""
 
     def __init__(self, adapter: Any):
         self.modules = [layer_module(adapter, i) for i in range(adapter.layers)]
@@ -399,9 +400,13 @@ class _Calls:
         self.handles: list[Any] = []
 
     def __enter__(self) -> _Calls:
+        from saturn_pub.core import own_hook
+
+        @own_hook
         def pre(*_):
             self.entered += 1
 
+        @own_hook
         def post(*_):
             self.completed += 1
 
