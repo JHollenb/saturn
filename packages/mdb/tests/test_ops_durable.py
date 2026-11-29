@@ -19,7 +19,7 @@ def test_checkpoint_op_stores_and_restart_op_restores_without_a_live_run(tmp_pat
     run.set("L1.u", torch.full(run.port_shape("u"), 0.125), "add")
     ctx = first.ops(run)
     made = dispatch(ctx, "checkpoint", {"name": "pre"})
-    assert made["durable"]["blobs"] == 1 and made["where"] == run.where
+    assert made["durable"]["edit_blobs"] == 1 and made["where"] == run.where
     cut = run.checkpoint()["cut"]
 
     # A later process: same model, same project, no run yet.
@@ -30,6 +30,29 @@ def test_checkpoint_op_stores_and_restart_op_restores_without_a_live_run(tmp_pat
     assert [edit["port"] for edit in later.run.edits] == ["u"]
     with pytest.raises(Refused, match="no durable checkpoint 'nope'"):
         dispatch(later, "restart", {"name": "nope"})
+
+
+def test_a_later_process_lists_a_project_checkpoint_and_starts_from_its_name(tmp_path):
+    from mdb.repl.render import render
+
+    first = mdb.attach(tiny_model("qwen2", "fp32"), project=tmp_path / "p")
+    run = first.run(TOKENS)
+    run.until("L1.o")
+    made = dispatch(first.ops(run), "checkpoint", {"name": "mid"})
+    record = made["durable"]["record"]
+    assert made["durable"]["edit_blobs"] == 0      # no edits: the state's tensors are its own
+    assert f"stored in the project as record {record[:16]}" in render(made)
+
+    second = mdb.attach(tiny_model("qwen2", "fp32"), project=tmp_path / "p")
+    later = second.ops(None)
+    listed = dispatch(later, "checkpoints", {})["checkpoints"]
+    assert listed == [{"name": "mid", "where": run.where, "record": record}]
+    assert dispatch(later, "info", {"subject": "checkpoints"})["checkpoints"] == listed
+    assert f"record {record[:16]}" in render(dispatch(later, "checkpoints", {}))
+    assert dispatch(later, "start", {"from": "mid"})["where"] == run.where
+    assert later.run.core["record"] == record
+    with pytest.raises(ValueError, match="nor a checkpoint name of the project"):
+        dispatch(later, "start", {"from": "nope"})
 
 
 def test_without_a_project_checkpoints_stay_in_memory():
@@ -49,7 +72,7 @@ def test_a_checkpoint_name_is_at_most_64_characters(tmp_path):
     with pytest.raises(Refused, match="at most 64 characters .this one has 65"):
         dispatch(ctx, "checkpoint", {"name": "n" * 65})
     assert ctx.checkpoints == {} and dbg.checkpoints() == []  # nothing stored
-    assert dispatch(ctx, "checkpoint", {"name": "n" * 64})["durable"]["blobs"] == 0
+    assert dispatch(ctx, "checkpoint", {"name": "n" * 64})["durable"]["edit_blobs"] == 0
 
 
 @pytest.mark.parametrize("where", ["save", "record", "state"])

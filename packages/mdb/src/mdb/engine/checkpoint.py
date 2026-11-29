@@ -1206,7 +1206,8 @@ def find_named(project: Any, name: str | None, *, session_id: str | None = None,
 
 
 def load(ref: Any, *, project: Any = None, store: Any = None) -> Any:
-    """A checkpoint from a path, a record id (with ``project``) or a loaded object. A record id
+    """A checkpoint from a path, a record id or checkpoint name (with ``project``: the newest
+    ``checkpoint-state`` of that name) or a loaded object. A record id
     the project does not hold is fetched from ``store`` (else ``[storage]
     checkpoint_store``) into the project, or into the local cache project when none is
     attached (``mdb.core.checkpoint_store.cache_project``)."""
@@ -1234,10 +1235,13 @@ def load(ref: Any, *, project: Any = None, store: Any = None) -> Any:
         try:
             record = find_record(project, ref)
         except ValueError as error:
-            if remote is not None and "no checkpoint record" in str(error):
+            if not is_file:   # a checkpoint name of the project (`dbg.checkpoint(run, NAME)`)
+                record = find_named(project, ref.strip())
+            if record is None and remote is not None and "no checkpoint record" in str(error):
                 record = fetch(project, ref, remote)
-            elif not is_file:
-                raise
+            elif record is None and not is_file:
+                raise ValueError(f"{error}, nor a checkpoint name of the project (the REPL's "
+                                 "`checkpoints` lists names and record ids)") from error
     if is_file and record is not None:
         raise ValueError(f"{ref!r} names both a file and checkpoint record {record['id'][:16]} "
                          "of the project: pass Path(...) for the file, or the record itself (the dict "

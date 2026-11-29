@@ -346,10 +346,19 @@ class Debugger:
                 "blobs": len(recipes.tensor_pointers(recipe)), "state": state["id"]}
 
     def checkpoints(self) -> list[dict[str, Any]]:
-        """This session's durable checkpoints, oldest first: name, where, cut, recipe."""
+        """This session's durable checkpoints, oldest first: name, where, cut, recipe and
+        ``state``, the record id ``run_from`` takes (None for a checkpoint stored before
+        checkpoints held state: ``restart`` replays it)."""
         project = self._project("listing durable checkpoints")
+        from mdb.engine import checkpoint as states
+
+        def state(body):
+            found = states.find_named(project, body["name"], session_id=self.session_id,
+                                      cut=body["cut"])
+            return None if found is None else found["id"]
+
         return [{"name": r["body"]["name"], "where": r["body"]["where"], "cut": r["body"]["cut"],
-                 "recipe": r["body"]["recipe"]}
+                 "recipe": r["body"]["recipe"], "state": state(r["body"])}
                 for r in recipes.checkpoints(project, self.session_id)]
 
     def restart(self, name: str, *, replay: bool = False, verify: bool | str = False) -> Run:

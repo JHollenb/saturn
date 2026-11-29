@@ -4,6 +4,15 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
 
 ## [Unreleased]
 
+### Fixed
+
+- REPL with a project attached: `checkpoints` / `info checkpoints` list the project's durable
+  checkpoints (name, cursor, record id) in a later process, not only this process's in-memory
+  ones; `checkpoint NAME` prints the record id of the stored state; `start from=NAME` resolves
+  a checkpoint name of the project. The `checkpoint` op's `durable.blobs` is renamed
+  `durable.edit_blobs` (it counted the recipe's edit tensors, not the state's blobs) and
+  `durable.record` is added.
+
 ## [0.3.0] — 2026-11-29
 
 The `mdb.analysis` layout and the research split below break 0.2 import paths.

@@ -409,8 +409,15 @@ def _more(result: dict[str, Any]) -> list[str]:
 def _checkpoints(items: list[dict[str, Any]]) -> list[str]:
     if not items:
         return ["no checkpoints"]
-    return [f"{c['name']:<10}{c['where']}  staged {c['staged']}, committed {c['committed']}"
-            for c in items]
+    lines = []
+    for c in items:
+        text = f"{c['name']:<10}{c['where']}"
+        text += (f"  staged {c['staged']}, committed {c['committed']}" if "staged" in c
+                 else "  (in the project)")
+        if c.get("record"):
+            text += f"  record {c['record'][:16]}"
+        lines.append(text)
+    return lines
 
 
 def _frame(stop: dict[str, Any]) -> str:
@@ -550,7 +557,10 @@ def _render(result: dict[str, Any]) -> str:
             lines.append(f"  realised as {result['realised_as']}")
         return "\n".join(lines)
     if name == "checkpoint":
-        return f"checkpoint {result['name']} at {result['where']} ({result['bytes']} bytes)"
+        text = f"checkpoint {result['name']} at {result['where']} ({result['bytes']} bytes)"
+        if result.get("durable"):
+            text += f"; stored in the project as record {result['durable']['record'][:16]}"
+        return text
     if name == "checkpoints":
         return "\n".join(_checkpoints(result["checkpoints"]) + _more(result))
     if name == "info":

@@ -701,8 +701,9 @@ def _started(ctx) -> dict[str, Any]:
 
 
 _FROM = Arg("from", "str", positional=False,
-            help="a checkpoint to start from instead of a prompt: a file path or a record id "
-                 "(prefix) of the project; rehydrated at its cursor with no prefix recompute, "
+            help="a checkpoint to start from instead of a prompt: a file path, or a record id "
+                 "(prefix) or checkpoint name of the project (`checkpoints` lists both); "
+                 "rehydrated at its cursor with no prefix recompute, "
                  "its values labelled `from checkpoint ID, path unverified`")
 _VERIFY = Arg("verify", "choice", choices=("false", "true", "report"), positional=False,
               help="with from=: replay the checkpoint's recipe from its root first (true: "
@@ -711,11 +712,11 @@ _VERIFY = Arg("verify", "choice", choices=("false", "true", "report"), positiona
 
 
 @op("start", "Prefill a prompt and stop at the first stepped row's first port (L0.h), or "
-    "start from a checkpoint (from=ID|PATH) at its cursor",
+    "start from a checkpoint (from=ID|NAME|PATH) at its cursor",
     _PROMPT, _NAME, _PREFILL, _LOOKAHEAD, _RETAIN, _FROM, _VERIFY, effect="native",
     needs_live=False,
     usage="start [name=NAME] [prefill=K] [lookahead=none|layer|auto] [retain_rows=N] "
-          "[TEXT | ID ID ...] | start from=ID|PATH [name=NAME] [verify=true|report] "
+          "[TEXT | ID ID ...] | start from=ID|NAME|PATH [name=NAME] [verify=true|report] "
           "[lookahead=MODE]")
 def _op_start(ctx, prompt, name, prefill, lookahead, retain_rows, **given):
     source = given.get("from")
@@ -1857,11 +1858,14 @@ def _op_info(ctx, subject, offset, limit):
 
 
 def _checkpoint_list(ctx) -> list[dict[str, Any]]:
-    return [
-        {"name": name, "where": cp["where"], "staged": len(cp["edits"]),
-         "committed": len(cp["path_edits"])}
-        for name, cp in ctx.checkpoints.items()
-    ]
+    rows = {name: {"name": name, "where": cp["where"], "staged": len(cp["edits"]),
+                   "committed": len(cp["path_edits"])}
+            for name, cp in ctx.checkpoints.items()}
+    if project_of(ctx) is not None:  # the project's, this process's or an earlier one's
+        for cp in ctx.debugger.checkpoints():   # oldest first: the latest of a name wins
+            row = rows.setdefault(cp["name"], {"name": cp["name"], "where": cp["where"]})
+            row["record"] = cp["state"]
+    return list(rows.values())
 
 
 @op("checkpoint", "Name the cursor position (about 1 KB of plain data)",
@@ -1880,7 +1884,10 @@ def _op_checkpoint(ctx, name):
         # Durable first: an interrupt leaves no checkpoint, or a durable one `restart` finds;
         # never an in-memory checkpoint that the project does not hold.
         stored = ctx.debugger.checkpoint(ctx.run, name)
-        result["durable"] = {"recipe": stored["recipe"], "blobs": stored["blobs"]}
+        # record: the stored state, what `start from=` takes; edit_blobs: the recipe's edit
+        # tensors (the state's own tensors are blobs of that record)
+        result["durable"] = {"record": stored["state"], "recipe": stored["recipe"],
+                             "edit_blobs": stored["blobs"]}
     ctx.checkpoints[name] = checkpoint
     return result
 

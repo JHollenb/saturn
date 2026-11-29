@@ -1088,7 +1088,10 @@ fingerprints, edits and cursor (`restart(name, verify=True)` also replays the re
 records that it reaches the same fingerprint; `replay=True` replays instead). Projects written
 before checkpoints held state replay as before. See
 [Checkpoints](docs/BRANCHES-POOLS-HOLDS.md#checkpoints-enginecheckpointpy-core-files).
-The REPL's `checkpoint NAME` / `restart NAME` do the same when a project is attached;
+The REPL's `checkpoint NAME` / `restart NAME` do the same when a project is attached:
+`checkpoint NAME` prints the record id of the stored state, `checkpoints` (or `info
+checkpoints`) lists the project's checkpoints with their record ids in any later process, and
+`start from=NAME` (or `from=ID`) starts a new run there;
 `mdb.resolve(pointer, project=..., session=dbg)` turns an occurrence pointer into a tensor.
 
 ## Branches, pools, holds, checkpoints, custody
