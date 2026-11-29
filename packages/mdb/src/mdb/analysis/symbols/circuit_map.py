@@ -41,7 +41,7 @@ from typing import Any
 from ..numerics import summary as summ
 from ..numerics.labels import f64
 from ..predict.consumers import Refusal
-from .table import Binding, Candidates, declare, declared
+from .binding import Binding, Candidates, declare, declared
 
 ROLES = ("carrier", "descriptor", "reader", "composer", "consumer")
 ROW_RULES = ("gt", "R_argmax", "R_last", "R_first", "rest")

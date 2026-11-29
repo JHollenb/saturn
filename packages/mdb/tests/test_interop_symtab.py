@@ -41,6 +41,7 @@ def test_cell_and_read_names_index_the_same_values_in_tl_and_nnsight(family):
     pytest.importorskip("nnsight")
     import mdb
     from mdb.analysis.predict.consumers import Margin
+    from mdb.analysis.symbols import binding
     from mdb.analysis.symbols import table as symbols
     from mdb.engine.models import tiny_model
     from mdb.interop import names, nn, tl
@@ -49,7 +50,7 @@ def test_cell_and_read_names_index_the_same_values_in_tl_and_nnsight(family):
     model = tiny_model(family, "fp32", layers=2)
     run = mdb.attach(model).run(TOKENS)
     run.until("t5.logits")
-    symbols.declare(run, "cell", ["cache.L1.v[kv0,row=2]"])
+    binding.declare(run, "cell", ["cache.L1.v[kv0,row=2]"])
     tab = symbols.table(run, consumer=Margin(5, 4, 9), foreign=True)
     ids = torch.tensor([TOKENS])
     _, cache = tl.bridge(model, _tokenizer(family)).run_with_cache(ids)

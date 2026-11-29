@@ -449,7 +449,8 @@ def lifetime_ledger(run: Any, bindings: list[Any] | None = None, *, rows: str | 
 
     from ..measure.readout import computed
     from ..measure.reads import Source, reader_rows
-    from .table import _token_rows, declared
+    from .binding import declared
+    from .table import _token_rows
 
     torch = _torch()
     if bindings is None:

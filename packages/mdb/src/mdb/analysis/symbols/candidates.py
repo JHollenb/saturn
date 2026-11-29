@@ -95,7 +95,7 @@ class CandidateSet:
 
     def candidates(self, truth: Any = None) -> Any:
         """The ``symbols.Candidates`` of this set; ``truth`` a word of the set or a token id."""
-        from .table import Candidates
+        from .binding import Candidates
 
         if isinstance(truth, str):
             truth = self.token(truth)

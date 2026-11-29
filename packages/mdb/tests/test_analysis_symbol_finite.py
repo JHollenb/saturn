@@ -21,6 +21,7 @@ pytest.importorskip("transformers")
 
 from mdb.analysis.measure.readout import readout  # noqa: E402
 from mdb.analysis.predict.consumers import Logit, Margin, Refusal  # noqa: E402
+from mdb.analysis.symbols import binding as _binding  # noqa: E402
 from mdb.analysis.symbols import symbol_finite as sf  # noqa: E402
 from mdb.analysis.symbols import symbol_runs as sr  # noqa: E402
 from mdb.analysis.symbols import table as symbols  # noqa: E402
@@ -60,7 +61,7 @@ def test_credit_closes_at_every_attention_output_and_credits_key_cells(debugger)
     reader = readout(run, M)
     donor = debugger.run([2, 7, 9, 3], name="donor")
     donor.until("t3.logits")
-    symbols.declare(run, "keys", ["t1.L0.k"])
+    _binding.declare(run, "keys", ["t1.L0.k"])
     rem = 1e-6 if _fp32(run) else 2e-2
     for binding in [symbols.declared(run)["keys"], *_bindings(run)]:
         for source in (None, donor):

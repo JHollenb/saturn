@@ -382,13 +382,14 @@ class _zero_appended_values:
 
 def _check_against_symbols(run: Any, binds: dict[str, list[int]], ids: list[int], xi: int,
                            ri: int, last: dict[str, Any]) -> float:
+    from . import binding as _binding
     from . import table as symbols
 
     row = len(run.tokens) - 1
     run.until(f"t{row}.logits")
     for name, rows in binds.items():
         if rows:
-            symbols.declare(run, name, [f"t{s}" for s in rows])
+            _binding.declare(run, name, [f"t{s}" for s in rows])
     tab = symbols.table(run, consumer=Margin(row, ids[xi], ids[ri]), limit=16)
     worst = 0.0
     for b in tab.report["bindings"]:

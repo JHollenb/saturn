@@ -189,6 +189,7 @@ from mdb.analysis import (
     edit,
     margin_floor,
 )
+from mdb.analysis.symbols import binding
 from mdb.analysis.symbols import circuit_map as cm
 from mdb.analysis.symbols import table as symbols
 
@@ -253,7 +254,7 @@ def study(item):
     rec["saelens_agrees"] = saelens_agrees(h19, enc["ids"])
     # 2-3. the declared carrier, its component binding, the symbol table
     cell = f"cache.L{CL}.v[kv{CG},row={crow}]"
-    symbols.declare(run, "carrier", [cell])
+    binding.declare(run, "carrier", [cell])
     cb = Binding.component(run, "carrier-features", cell, B19)
     table = symbols.table(run, consumer=M, sets=cands, components=[cb], limit=1, causal=True,
                           tokenizer=tok)

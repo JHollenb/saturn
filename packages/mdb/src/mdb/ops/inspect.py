@@ -110,6 +110,7 @@ def _symbol_store(ctx) -> dict[str, list[str]]:
 def _bind_declared(ctx) -> dict[str, dict[str, Any]]:
     """Declare on the current run every symbol of the debugger it does not hold yet; those that
     cannot be bound (rows not computed) are returned with the reason."""
+    from mdb.analysis.symbols import binding as _binding
     from mdb.analysis.symbols import table as symbols
 
     held = symbols.declared(ctx.run)
@@ -118,7 +119,7 @@ def _bind_declared(ctx) -> dict[str, dict[str, Any]]:
         if name in held and held[name].addresses == addresses:
             continue
         try:
-            symbols.declare(ctx.run, name, addresses)
+            _binding.declare(ctx.run, name, addresses)
         except _refusal() as error:
             pending[name] = {"addresses": addresses, "reason": str(error)}
     return pending
@@ -308,7 +309,7 @@ def _candidates(ctx, name, source=None, action="declare", rule="first", paired=N
 
 def _symbol(ctx, name, addresses=None, result=None, action="declare", role=None, readers=6,
             causal=True):
-    from mdb.analysis.symbols import table as symbols
+    from mdb.analysis.symbols import binding as _binding
 
     if action == "show":
         return named.show(ctx, name)
@@ -327,7 +328,7 @@ def _symbol(ctx, name, addresses=None, result=None, action="declare", role=None,
     parts = [part.strip() for part in addresses.split(",") if part.strip()]
     _bind_declared(ctx)
     try:
-        binding = symbols.declare(ctx.run, name, parts)
+        binding = _binding.declare(ctx.run, name, parts)
     except _refusal() as error:
         raise Refused(str(error)) from None
     _symbol_store(ctx)[name] = binding.addresses

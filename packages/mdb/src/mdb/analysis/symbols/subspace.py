@@ -34,7 +34,7 @@ from typing import Any
 
 from ..numerics.labels import EXACT, MEASURED, f64, num
 from ..predict.consumers import Refusal
-from .table import Binding
+from .binding import Binding
 
 BASIS_AUTHORITIES = ("fitted", "derived-exact", "derived-local", "supplied")
 SCHEMA = "mdb-subspace-binding-v1"

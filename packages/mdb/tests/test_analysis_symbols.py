@@ -18,6 +18,7 @@ pytest.importorskip("transformers")
 import mdb  # noqa: E402
 from mdb.analysis.measure.readout import head_mask, readout  # noqa: E402
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
+from mdb.analysis.symbols import binding  # noqa: E402
 from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.core import index  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402
@@ -78,13 +79,13 @@ def test_status_edited_live_and_a_declared_symbol(debugger):
     assert fresh["unbound"]["readout"]["state"] == "unresolved"
     run.set("t3.L0.v", 0.25, "add")
     run.until("t3.L1.h")
-    declared = symbols.declare(run, "ctx", ["t1", "cache.L0.v[row=2]"])
+    declared = binding.declare(run, "ctx", ["t1", "cache.L0.v[row=2]"])
     assert declared.addresses == ["t1", "cache.L0.v[row=2]"]
     with pytest.raises(Refusal, match="overlaps symbol ctx"):
-        symbols.declare(run, "other", ["t2.L0.v"])
-    symbols.declare(run, "keys", ["t2.L0.k"])  # k cells: no overlap with ctx's v cell
+        binding.declare(run, "other", ["t2.L0.v"])
+    binding.declare(run, "keys", ["t2.L0.k"])  # k cells: no overlap with ctx's v cell
     with pytest.raises(Refusal, match="has not been computed"):
-        symbols.declare(run, "late", ["t4"])
+        binding.declare(run, "late", ["t4"])
     table = symbols.table(run)
     _sums(table)
     rows = {b["symbol"]: b for b in table.report["bindings"]}
@@ -108,7 +109,7 @@ def test_a_symbol_over_part_of_a_row_partitions_the_cells(debugger):
     keeps exactly the other cells, nothing is counted twice, Unbound mass is 0."""
     run = debugger.run(PROMPT)
     run.until("t3.logits")
-    symbols.declare(run, "S2", ["cache.L1.v[kv0,row=2]"])
+    binding.declare(run, "S2", ["cache.L1.v[kv0,row=2]"])
     table = symbols.table(run, consumer=Margin(3, 4, 9))
     _sums(table)
     report = table.report
@@ -181,7 +182,7 @@ def test_records_round_trip_through_the_index_and_a_fresh_project(tmp_path):
 def test_content_readout_equals_a_hand_projection_of_the_bindings_write(debugger):
     run = debugger.run(PROMPT)
     run.until("t3.logits")
-    symbols.declare(run, "cell", ["cache.L1.v[kv0,row=1]"])
+    binding.declare(run, "cell", ["cache.L1.v[kv0,row=1]"])
     sets = [symbols.Candidates("small", (2, 4, 6, 8), truth=4),
             symbols.Candidates("large", (10, 11, 12))]
     table = symbols.table(run, consumer=Margin(3, 4, 9), sets=sets, content_layers=True)
@@ -376,8 +377,8 @@ def test_vectorised_grid_equals_brute_force_reads(debugger, cells):
     run = debugger.run(prompt)
     run.until("logits")
     here = len(prompt) - 1
-    symbols.declare(run, "span", cells)
-    symbols.declare(run, "late", [f"t{s}" for s in range(5, 9)])
+    binding.declare(run, "span", cells)
+    binding.declare(run, "late", [f"t{s}" for s in range(5, 9)])
     margin = Margin(here, 4, 9)
     table = symbols.table(run, consumer=margin, limit=16)
     _sums(table)
@@ -416,7 +417,7 @@ def test_a_long_symbol_seals_with_row_ranges(debugger):
     prompt = [(i * 7) % 31 + 1 for i in range(90)]
     run = debugger.run(prompt)
     run.until("logits")
-    symbols.declare(run, "chain", [f"t{s}" for s in range(3, 80)] + [f"t{s}" for s in range(82, 86)])
+    binding.declare(run, "chain", [f"t{s}" for s in range(3, 80)] + [f"t{s}" for s in range(82, 86)])
     table = symbols.table(run, consumer=Margin(89, 4, 9), limit=4)
     chain = next(b for b in table.report["bindings"] if b["symbol"] == "chain")
     assert chain["rows"] == ["3:80", "82:86"]

@@ -7,7 +7,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb.analysis.predict.consumers import Margin  # noqa: E402
-from mdb.analysis.symbols import probe, rows  # noqa: E402
+from mdb.analysis.symbols import binding, probe, rows  # noqa: E402
 from mdb.analysis.symbols import table as symbols
 from mdb.engine.breakpoints import ConditionError, TraceCondition, replay  # noqa: E402
 from mdb.ops import Refused, dispatch  # noqa: E402
@@ -142,7 +142,7 @@ def test_row_table_matches_symbols_and_stepped_ablation(dbg):
         for name, cols in binds.items():
             cols = [c for c in cols if c <= t]
             if cols:
-                symbols.declare(sub, name, [f"t{c}" for c in cols])
+                binding.declare(sub, name, [f"t{c}" for c in cols])
         tab = symbols.table(sub, consumer=Margin(t, LETTERS[1], LETTERS[2]), limit=16)
         for b in tab.report["bindings"]:
             if b["symbol"] in rec["to_consumer"]:
@@ -210,7 +210,7 @@ def test_suffix_sweep_matches_stepped_arms(dbg):
                      suffix=list(range(N_PROMPT + k, last + 1)))
         for name, cols in parts.items():
             if cols:
-                symbols.declare(sub, name, [f"t{c}" for c in cols])
+                binding.declare(sub, name, [f"t{c}" for c in cols])
         tab = symbols.table(sub, consumer=Margin(last, LETTERS[1], LETTERS[ri]), limit=16)
         for b in tab.report["bindings"]:
             if b["symbol"] in rec["to_consumer"]:
