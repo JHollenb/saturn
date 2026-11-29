@@ -1,0 +1,183 @@
+{
+ "question": "circuit test: counting hooks foreign (pre-cd4431f) vs own (current)",
+ "revision": "482f8de22029418500249c9023655d4123389ed5",
+ "torch": "2.13.0+cu130",
+ "transformers": "5.13.1",
+ "cuda": "13.0",
+ "gpu": {
+  "device": "cuda",
+  "name": "NVIDIA GeForce RTX 4080",
+  "total_mb": 15944
+ },
+ "repeats": 1,
+ "contexts": [
+  32
+ ],
+ "python": "3.14.6",
+ "models": [
+  {
+   "model": "/data/a/llm-models/Qwen2.5-0.5B",
+   "dtype": "bf16",
+   "load_s": 2.79,
+   "weights_mb": 958.3,
+   "config": {
+    "model_type": "qwen2",
+    "num_hidden_layers": 24,
+    "num_attention_heads": 14,
+    "num_key_value_heads": 2,
+    "hidden_size": 896,
+    "intermediate_size": 4864
+   },
+   "contexts": [
+    {
+     "ctx_target": 32,
+     "len_clean": 32,
+     "len_corrupt": 32,
+     "margin": [
+      12095,
+      21718
+     ],
+     "answer_tokens": [
+      " Paris",
+      " Rome"
+     ],
+     "build_s": 0.214,
+     "warmup_s": {
+      "own": 0.752,
+      "foreign": 0.667
+     },
+     "arms": {
+      "own": {
+       "n": 1,
+       "median_s": 0.6270508079905994,
+       "min_s": 0.6270508079905994,
+       "max_s": 0.6270508079905994,
+       "all_s": [
+        0.6270508079905994
+       ],
+       "peak_mb_max": 963.8,
+       "peak_mb_all": [
+        963.8
+       ],
+       "stats_identical_across_repeats": true,
+       "stats": {
+        "calls_hooks_registered": 240,
+        "calls_hooks_marked_own": 240,
+        "cache_fills": 155,
+        "cache_fill_kv_bytes": 60012544,
+        "foreign_false": 155,
+        "update_calls": 104,
+        "update_bytes": 53248
+       }
+      },
+      "foreign": {
+       "n": 1,
+       "median_s": 0.6637782450125087,
+       "min_s": 0.6637782450125087,
+       "max_s": 0.6637782450125087,
+       "all_s": [
+        0.6637782450125087
+       ],
+       "peak_mb_max": 963.8,
+       "peak_mb_all": [
+        963.8
+       ],
+       "stats_identical_across_repeats": true,
+       "stats": {
+        "calls_hooks_registered": 240,
+        "calls_hooks_marked_own": 0,
+        "cache_fills": 155,
+        "cache_fill_kv_bytes": 60012544,
+        "foreign_true": 155,
+        "update_calls": 3824,
+        "update_bytes": 60065792,
+        "fill_update_calls": 3720,
+        "fill_update_bytes": 60012544
+       }
+      }
+     },
+     "verification": {
+      "own": {
+       "foreign_hooks_true": 0,
+       "foreign_hooks_false": 334,
+       "calls_hooks_registered": 480,
+       "calls_hooks_marked_own": 480,
+       "ok": true
+      },
+      "foreign": {
+       "foreign_hooks_true": 310,
+       "foreign_hooks_false": 0,
+       "calls_hooks_registered": 480,
+       "calls_hooks_marked_own": 0,
+       "ok": true
+      }
+     },
+     "results_identical_across_arms_and_repeats": true,
+     "margins": {
+      "base": -7.875,
+      "ref": 10.1875,
+      "ko": 4.5,
+      "keep": -0.3125,
+      "full": 10.1875
+     },
+     "ratios": {
+      "faithfulness": 0.5813148788927336,
+      "knockout_share": 0.6851211072664359
+     },
+     "reading": {
+      "knockout": "measurable effect",
+      "keep_vs_base": "keep differs from base",
+      "keep_vs_ref": "keep differs from ref"
+     },
+     "full_equals_ref": true,
+     "per_pass_own_first": {
+      "base": {
+       "seconds": 0.0006190050044097006,
+       "entered": 0,
+       "completed": 0
+      },
+      "ko": {
+       "seconds": 0.059653019008692354,
+       "entered": 11,
+       "completed": 8
+      },
+      "keep": {
+       "seconds": 0.27869160001864657,
+       "entered": 72,
+       "completed": 48
+      },
+      "full": {
+       "seconds": 0.2773055139987264,
+       "entered": 72,
+       "completed": 48
+      }
+     },
+     "per_pass_foreign_first": {
+      "base": {
+       "seconds": 0.0006369890179485083,
+       "entered": 0,
+       "completed": 0
+      },
+      "ko": {
+       "seconds": 0.06298269299441017,
+       "entered": 11,
+       "completed": 8
+      },
+      "keep": {
+       "seconds": 0.29479138398892246,
+       "entered": 72,
+       "completed": 48
+      },
+      "full": {
+       "seconds": 0.2946141739957966,
+       "entered": 72,
+       "completed": 48
+      }
+     },
+     "speedup_median_foreign_over_own": 1.0585717083111708
+    }
+   ]
+  }
+ ],
+ "total_s": 7.3
+}
