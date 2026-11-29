@@ -292,7 +292,7 @@ Execution lines. A v3 record keeps the session's execution profile by sha256, so
 
 ## Not built here
 
-Not built: `each` from Python over these objects, feature lifetime strips, sealed suspect lists and verdict statistics. A checkpoint re-arms active holds from the donor values snapshotted at save time, not from a live source run. There is no REPL verb to start from a checkpoint (`run_from` is Python). Holds on the final norm act through `final_held_logits` only, not as a run-wide switch.
+Not built: feature lifetime strips, sealed suspect lists and verdict statistics. (`each` from Python is `Debugger.each(prompts, line, core=...)`, and the REPL starts from a checkpoint with `start from=ID|PATH`: see [Checkpoints](#checkpoints-enginecheckpointpy-core-files).) A checkpoint re-arms active holds from the donor values snapshotted at save time, not from a live source run. Holds on the final norm act through `final_held_logits` only, not as a run-wide switch.
 
 ## Multi-site feature watch (`analysis/features.py`, `engine/breakpoints.py`)
 
