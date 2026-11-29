@@ -1,22 +1,22 @@
 (mdb) start 1 5 9 3
 t3.L0.h  h = layer input (residual stream)  {P01}
 (mdb) forecast
-forecast 1  t3.L0.a  sealed at t3.L0.h  record a31f87eb1d221d5a
+forecast 1  t3.L0.a  sealed at t3.L0.h  record d2daeabaabedcaef
   method rms_norm P02: a = RMSNorm(h) * w_in; chain not stored (no project)
   predicted exact max_abs 2.0572 [derived-exact] norm 3.9958 [derived-exact]  sha256 96ed261df6498277   emulated max_abs 2.0625 [derived-exact] norm 4.0011 [derived-exact]  sha256 c5ae7225bc641a07
   worst-case rounding interval 0.016106 [bound] per element (information, not the verdict)
 (mdb) forecast L0.p
-forecast 2  t3.L0.p  sealed at t3.L0.h  record bccbba297ab0377c
+forecast 2  t3.L0.p  sealed at t3.L0.h  record 36d989749411e1ff
   method 7 identities t3.L0.a .. t3.L0.p (last softmax P05); chain not stored (no project)
   predicted exact max_abs 0.25152 [derived-exact] norm 0.70712 [derived-exact]  sha256 a8cee3618668d88c   emulated max_abs 0.25195 [derived-exact] norm 0.70781 [derived-exact]  sha256 936e3888bea07b92
   worst-case rounding interval 0.0026798 [bound] per element (information, not the verdict)
 (mdb) forecast M[4,9]
-forecast 3  t3.M[4,9]  sealed at t3.L0.h  record 342d3c4f2e23ca5d
+forecast 3  t3.M[4,9]  sealed at t3.L0.h  record ddaab8bf58c63a20
   method 39 identities t3.L0.a .. t3.logits (last readout_logits P19); chain not stored (no project)
   predicted exact -0.11452 [derived-exact P19]   emulated -0.11401 [derived-exact P19]
   worst-case rounding interval not informative from t3.L0.m (interval 0.00118 >= |x| 0.000373); at the consumer t3.logits the bound is 16.8 >= |value| 0.115
 (mdb) forecast L1.m
-forecast 4  t3.L1.m  sealed at t3.L0.h  record 882f78c4bdcccfc8
+forecast 4  t3.L1.m  sealed at t3.L0.h  record 5ec32668fdcb091a
   method 36 identities t3.L0.a .. t3.L1.m (last affine P10); chain not stored (no project)
   predicted exact max_abs 0.00051965 [derived-exact] norm 0.00078825 [derived-exact]  sha256 23c1870bf3e8e7a1   emulated max_abs 0.0005188 [derived-exact] norm 0.00079085 [derived-exact]  sha256 b88eff59a6cdb0d5
   worst-case rounding interval not informative from t3.L0.m (interval 0.00118 >= |x| 0.000373); at the consumer t3.L1.m the bound is 0.0213 >= |value| 0.00052

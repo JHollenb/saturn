@@ -657,22 +657,26 @@ on tiny Qwen3 bf16/fp32 and Qwen2 bf16.
 
 ```
 (mdb) forecast L0.p
-forecast 1  t3.L0.p  sealed at t3.L0.h  record 96acb5fd3797bace
+forecast 1  t3.L0.p  sealed at t3.L0.h  record 36d989749411e1ff
   method 7 identities t3.L0.a .. t3.L0.p (last softmax P05); chain not stored (no project)
-  predicted max_abs 0.25152 [derived-exact] norm 0.70712 [derived-exact]  sha256 a8cee3618668d88c  bound 0.0026798 [bound] per element
+  predicted exact max_abs 0.25152 [derived-exact] norm 0.70712 [derived-exact]  sha256 a8cee3618668d88c   emulated max_abs 0.25195 [derived-exact] norm 0.70781 [derived-exact]  sha256 936e3888bea07b92
+  worst-case rounding interval 0.0026798 [bound] per element (information, not the verdict)
 (mdb) forecast M[4,9]
-forecast 2  t3.M[4,9]  sealed at t3.L0.h  record 6d61cae9d3fa30fb
+forecast 2  t3.M[4,9]  sealed at t3.L0.h  record ddaab8bf58c63a20
   method 39 identities t3.L0.a .. t3.logits (last readout_logits P19); chain not stored (no project)
-  predicted -0.11452 [derived-exact P19]  bound 16.825 [bound]
+  predicted exact -0.11452 [derived-exact P19]   emulated -0.11401 [derived-exact P19]
+  worst-case rounding interval not informative from t3.L0.m (interval 0.00118 >= |x| 0.000373); at the consumer t3.logits the bound is 16.8 >= |value| 0.115
 (mdb) until t3.logits
 t3.logits  logits = lm_head(fn)
 (mdb) verify
 forecast 1 t3.L0.p: confirmed  native max_abs 0.25195 [measured] norm 0.70781 [measured]  residual vs emulated 0 [measured] = 0 spacings <= floor 0.0019531 [supplied P20] = 1 bfloat16 spacing (supplied)  [P20, resolved]
   rounding effect native - exact 0.00091062 [measured] = 0.466 spacings; worst-case bound 0.0026798 [bound] (holds, information)
+  stages [per-stage bound, not a chain bound]: each stage within its own rounding bound on native operands: 7/7 (worst |native - identity|/bound 0.926 at t3.L0.p)
   rounding origin (sealed): exact and emulated agree within one spacing at every stop of the chain
   order: sealed at t3.L0.h (stop 2) before the target (stop 10); cut descends through 4 receipts
 forecast 2 t3.M[4,9]: confirmed  native -0.11401 [measured]  residual vs emulated 0 [measured] = 0 spacings <= floor 0.00073242 [supplied P20] = 1 bfloat16 spacing (supplied)  [P20, resolved]
-  rounding effect native - exact 0.00050802 [measured] = 0.694 spacings; worst-case bound 16.825 [bound] (holds, information)
+  rounding effect native - exact 0.00050802 [measured] = 0.694 spacings; worst-case rounding interval not informative from t3.L0.m (interval 0.00118 >= |x| 0.000373); at the consumer t3.logits the bound is 16.8 >= |value| 0.115
+  stages [per-stage bound, not a chain bound]: each stage within its own rounding bound on native operands: 39/39 (worst |native - identity|/bound 0.946 at t3.L0.sg)
   rounding origin (sealed): t3.L0.f: exact and emulated part by 1.83 spacings at |x| 0.00723
   order: sealed at t3.L0.h (stop 2) before the target (stop 41); cut descends through 4 receipts
 ```
@@ -682,7 +686,7 @@ private branch, and restores the session (`tests/repl_golden/predict_whatif.out`
 
 ```
 (mdb) whatif L1.m = 0.5 add --consumer M[4,9]
-whatif t3.L1.m add 0.5 [supplied] -> t3.M[4,9]  (mode pending, record 6d20c588e1d2db75)
+whatif t3.L1.m add 0.5 [supplied] -> t3.M[4,9]  (mode pending, record fd311c6679a8ad15)
   sealed  linear ΔM = 1.4572 [derived-local P14]   exact ΔM = 0.16513 [derived-exact]  bound 0.07029 [bound]  (operands forecast from t3.L1.a)   emulated ΔM = 0.16449 [derived-exact]
   native  ΔM = 0.16449 [measured]   (base -0.11401 [measured] -> edited 0.050476 [measured])
   error split (P20): linear 1.4572 [derived-local P14] + nonlinear -1.2921 [derived-exact P20] + operands 4.2358e-05 [derived-exact P20] + realisation -4.5182e-05 [derived-exact P20] + rounding effect -0.00063376 [derived-exact P20] (within bound 0.01905 [bound]) + residual 0 [measured P20]
@@ -959,7 +963,7 @@ circuit 1 test  t3.M[4,9]  ref clean (run, row t3)
 
 ```
 (mdb) circuit M[4,9] top=2 depth=3
-circuit 1  t3.M[4,9]  top 2 depth 3  (16 nodes, record 3f87dfabd87b792f)
+circuit 1  t3.M[4,9]  top 2 depth 3  (16 nodes, record 48dd09c8ac8e3967)
   t3.M[4,9]  -0.11401 [measured]
     embedding  t3.L0.h  -0.14578 [derived-exact P19]
     L1.attn  t3.L1.o  0.03064 [derived-exact P19]

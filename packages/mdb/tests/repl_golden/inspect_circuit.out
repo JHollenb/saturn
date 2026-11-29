@@ -11,7 +11,7 @@ t3.L0.h  h = layer input (residual stream)  {P01}
 (mdb) until t3.logits
 t3.logits  logits = lm_head(fn)
 (mdb) circuit M[4,9] top=2 depth=3
-circuit 1  t3.M[4,9]  top 2 depth 3  (16 nodes, record 3f87dfabd87b792f)
+circuit 1  t3.M[4,9]  top 2 depth 3  (16 nodes, record 48dd09c8ac8e3967)
   t3.M[4,9]  -0.11401 [measured]
     embedding  t3.L0.h  -0.14578 [derived-exact P19]
     L1.attn  t3.L1.o  0.03064 [derived-exact P19]
@@ -44,7 +44,7 @@ circuit 1 test  t3.M[4,9]  ref clean (run, row t3)
   reading: knock-out measurable effect; keep differs from base; keep differs from ref (one spacing 0.00048828 [derived-exact] bfloat16)
   layer calls completed [measured] ko 4  keep 4  full 4; edits [derived-exact] ko 2  keep 3  full 5
 (mdb) circuit show 1
-circuit 1  t3.M[4,9]  top 2 depth 3  (16 nodes, record 3f87dfabd87b792f)
+circuit 1  t3.M[4,9]  top 2 depth 3  (16 nodes, record 48dd09c8ac8e3967)
   t3.M[4,9]  -0.11401 [measured]
     embedding  t3.L0.h  -0.14578 [derived-exact P19]  [patched in: ko]
     L1.attn  t3.L1.o  0.03064 [derived-exact P19]
@@ -76,7 +76,7 @@ circuit 1  t3.M[4,9]  top 2 depth 3  (16 nodes, record 3f87dfabd87b792f)
     reading: knock-out measurable effect; keep differs from base; keep differs from ref (one spacing 0.00048828 [derived-exact] bfloat16)
     layer calls completed [measured] ko 4  keep 4  full 4; edits [derived-exact] ko 2  keep 3  full 5
 (mdb) circuit L1.o top=1 depth=2
-circuit 2  t3.L1.o  top 1 depth 2  (7 nodes, record 80278c4e6d8cc25e)
+circuit 2  t3.L1.o  top 1 depth 2  (7 nodes, record 771f8223ddcdc841)
   t3.L1.o  norm 0.016516 [measured]
     L1.h0  t3.L1.A[h0]  norm 0.010846 [derived-exact P07]
       t0  t3.L1.p[h0,src=0]  norm 0.0054427 [derived-exact P06]
