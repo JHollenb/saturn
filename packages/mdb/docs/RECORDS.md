@@ -103,8 +103,12 @@ v3 record of kind `checkpoint-state`. The tensors are not in the record. It poin
  "holds": [{"name", "address", "dropped"}], "captured": [addresses],
  "document": {"state": "stored" | "file", "sha256", "bytes", "ref"?, "tensor"?},
  "tensors": {"count", "sha256": ["<60 sha256 hex per string>", ...] | None, "parts_sha256"},
- "bytes": num(..., "measured"), "custody": {...}}
+ "bytes": num(..., "measured"), "custody": {...},
+ "store": {"uri"}}                                          # only when published to a store
 ```
+
+`store.uri` names the checkpoint store the blobs were published to (`s3://bucket/prefix` or a
+directory; no credentials). A record written without a store has no `store` field.
 
 `document` is the state document (cuts, marks, edits, the recipe), sealed by its sha256: a JSON
 blob in the project store, or a member of the checkpoint file. `tensors.sha256` lists the sha256
@@ -123,6 +127,22 @@ recompute: `procedure.from_checkpoint` (records that carry a procedure) and
 `seal_record(run=...)`; a record about several such runs lists them under `checkpoints`) are
 `{"checkpoint": "<record id>", "path": "unverified" | "verified"}` (a replica adds `replica` and
 `null_check`).
+
+## Machine records (`mdb.machines.x86`)
+
+A binary session (`mdb.machines.x86.attach`) seals v3 records with session id
+`x86:<program>:<image sha256[:12]>`, model identity `{kind: "x86-64-binary", program,
+image_sha256}` and execution `{backend: "torchx86"}`. Numbers are strings (machine values in hex), not `num`s.
+
+| Kind | Sealed by | Body (`schema`) |
+|---|---|---|
+| `machine-forecast` | `BinRun.forecast(addr, value)` | `mdb-machine-forecast-v1`: `target`, `predicted {hex, authority}`, `sealed_at {pos, run}` |
+| `machine-verify` | `BinRun.verify()` | `mdb-machine-verify-v1`: `forecast` (record id), `target`, `predicted`, `native`, `verdict` (`confirmed` / `not confirmed`, exact equality) |
+| `machine-whatif` | `BinRun.whatif(addr, value)`, before the lanes run | `mdb-machine-whatif-v1`: `edit {address, value}`, `consumer`, `prediction {method, effect, y_bytes}`, `sealed_prediction` |
+| `machine-whatif-result` | `BinRun.whatif`, after | `mdb-machine-whatif-result-v1`: `whatif` (record id), `verdict`, `label`, `donors {n, informative}`, `total_effect`, `frozen_effect`, `path_diverged_at`, `address_diverged_at`, `selection_moved_under_hold_at`, `stop`, `y`, `y_frozen`, `bound_holds` |
+
+Recovered symbol tables and circuit maps are `symbol-table` and `circuit-map` records:
+[SYMBOL-TABLE-SCHEMA.md](SYMBOL-TABLE-SCHEMA.md#machine-bindings-mdbmachines-2026-11-16).
 
 ## Records written by mdb 0.2.1 and earlier (v2)
 
