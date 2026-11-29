@@ -42,3 +42,17 @@ def test_watch_of_a_margin_names_what_to_use(ctx):
         dispatch(ctx, "watch", {"address": "M[4,9]"})
     with pytest.raises(Refused, match="derived value"):
         dispatch(ctx, "set", {"target": "M[\"a\",\"b\"]", "value": 1.0})
+
+
+def test_print_logits_top_is_the_largest_and_other_ports_rank_by_magnitude(ctx):
+    dispatch(ctx, "until", {"target": "t3.logits"})
+    logits = ctx.run.read("t3.logits").reshape(-1).double()
+    result = dispatch(ctx, "print", {"address": "logits", "top": 3})
+    assert result["rank"] == "value"
+    assert [e["index"][-1] for e in result["top"]] == logits.topk(3).indices.tolist()
+    assert "\n  top: " in render(result) and "top |v|" not in render(result)
+    m = ctx.run.read("t3.L1.m").reshape(-1).double()
+    result = dispatch(ctx, "print", {"address": "t3.L1.m", "top": 3})
+    assert result["rank"] == "magnitude"
+    assert [e["index"][-1] for e in result["top"]] == m.abs().topk(3).indices.tolist()
+    assert "top |v|: " in render(result)

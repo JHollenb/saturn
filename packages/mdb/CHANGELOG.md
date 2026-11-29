@@ -18,6 +18,9 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
   t4.L27.sg by 3.71e-42` on Qwen3-0.6B bf16). The bound now adds the overflow, float32
   underflow and cast underflow terms. The softmax "beyond float64" note no longer prints an
   unreadable `1e2.67e+142`.
+- `print logits top=K` ranks by value (the largest logits, shown as `top:`); other ports still
+  rank by magnitude (`top |v|:`). The result carries `rank` (`value` or `magnitude`).
+- `info runs` says `N prompt tokens` (the prompt; `where` lists every token in context).
 
 ## [0.3.0] — 2026-11-29
 

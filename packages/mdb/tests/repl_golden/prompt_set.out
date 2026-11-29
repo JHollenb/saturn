@@ -78,7 +78,7 @@ summary: 1 of 4 items refused (d) and excluded; statistics over the 3 others
   +50 more in the record (promptset result each4 [ITEM])
 (mdb) promptset result each2 a
 each2 item a:
-whatif t3.L1.A[h1] scale 0 [supplied] -> t3.M[4,9]  (mode rewind, record 8503e28299073c1d)
+whatif t3.L1.A[h1] scale 0 [supplied] -> t3.M[4,9]  (mode rewind, record 1d56efd575a3cead)
   sealed  linear ΔM = -0.0079277 [derived-local P14]   exact ΔM = -0.0074347 [derived-exact]  (worst-case rounding interval not informative from t3.logits (consumer bound 0.0457 >= |value| 0.00743; no earlier stage was wide)) (worst case, >= |exact|: no sign)   emulated ΔM = -0.0083008 [derived-exact]
   native  ΔM = -0.0083008 [measured]   (base -0.11401 [measured] -> edited -0.12231 [measured])
   error split (P20): linear -0.0079277 [derived-local P14] + nonlinear 0.00049298 [derived-exact P20] + realisation 0 [derived-exact P20] + rounding effect -0.00086605 [derived-exact P20] (worst-case rounding interval not informative from t3.logits (consumer bound 0.0457 >= |value| 0.00743; no earlier stage was wide)) + residual 0 [measured P20]
@@ -91,4 +91,4 @@ t3.L0.h  h = layer input (residual stream)  {P01}
 tokens: 1 5 9 3
 staged edits: 0, lookahead none
 (mdb) info runs
-* main      t3.L0.h  4 tokens, staged 0
+* main      t3.L0.h  4 prompt tokens, staged 0

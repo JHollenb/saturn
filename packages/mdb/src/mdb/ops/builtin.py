@@ -503,9 +503,9 @@ def _reduction(ctx, target: Target, *, k: int = 5, slice_count: int = 0,
         if selection.value.numel() == 0:
             raise BadArgs(f"{target.text}: the selection is empty")
         out["stats"] = _stats(bp.reduce(selection), authority, reason)
-        vocab = "vocab" in selection.axes
+        vocab = "vocab" in selection.axes   # logits: the largest, not the largest |v|
         entries = []
-        for index, item in bp.top(selection, k):
+        for index, item in bp.top(selection, k, signed=vocab):
             entry: dict[str, Any] = {
                 "index": index,
                 "value": _num(item, authority) if authority else _unresolved(reason or "refused"),
@@ -515,6 +515,7 @@ def _reduction(ctx, target: Target, *, k: int = 5, slice_count: int = 0,
             entries.append(entry)
         out["k"] = k
         out["top"] = entries
+        out["rank"] = "value" if vocab else "magnitude"
         if slice_count:
             flat, counts = _json_values(selection.value.reshape(-1)[:slice_count])
             out["slice"] = ({"offset": 0, "values": flat, "authority": authority} if authority
@@ -1189,7 +1190,8 @@ def _op_undisplay(ctx, ids):
 # --------------------------------------------------------------------------- values
 
 
-@op("print", "Reduce a value: shape, dtype, stats, top-k by |value|, pointer",
+@op("print", "Reduce a value: shape, dtype, stats, top-k by |value| (logits: by value), "
+    "pointer",
     Arg("address", "address"),
     Arg("top", "int", default=5, minimum=1, maximum=16, positional=False, configurable=True),
     Arg("slice", "int", default=0, minimum=0, maximum=32, positional=False,

@@ -15,8 +15,8 @@ tokens: 1
 staged edits: 0, lookahead none
 prefill=0: no row batched, rows 0..5 stepped (tokens forced)
 (mdb) info runs
-* main      t0.L0.h  6 tokens, staged 0, prefill=0: no row batched, rows 0..5 stepped (tokens forced)
-  clean     t5.logits  6 tokens, staged 0, prefill=0: no row batched, rows 0..5 stepped (tokens forced)
+* main      t0.L0.h  6 prompt tokens, staged 0, prefill=0: no row batched, rows 0..5 stepped (tokens forced)
+  clean     t5.logits  6 prompt tokens, staged 0, prefill=0: no row batched, rows 0..5 stepped (tokens forced)
 (mdb) until t2.L1.h
 t2.L1.h  h = layer input (residual stream)  {P01}
 (mdb) print t1.L0.m

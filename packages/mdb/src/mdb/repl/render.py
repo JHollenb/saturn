@@ -159,10 +159,11 @@ def reduction_lines(result: dict[str, Any], indent: str = "  ") -> list[str]:
     if "stats" in result:
         lines.append(indent + stats_line(result["stats"], why))
     nonfinite = (result.get("stats") or {}).get("nonfinite")
+    ranked = "top" if result.get("rank") == "value" else "top |v|"
     if nonfinite and not result.get("top"):
-        lines.append(f"{indent}top |v|: none (non-finite: {_nonfinite(nonfinite)})")
+        lines.append(f"{indent}{ranked}: none (non-finite: {_nonfinite(nonfinite)})")
     if result.get("top") and any("authority" not in e["value"] for e in result["top"]):
-        lines.append(f"{indent}top |v|: {num(result['top'][0]['value'])}")
+        lines.append(f"{indent}{ranked}: {num(result['top'][0]['value'])}")
     elif result.get("top"):
         authorities = {entry["value"]["authority"] for entry in result["top"]}
         items = []
@@ -172,7 +173,7 @@ def reduction_lines(result: dict[str, Any], indent: str = "  ") -> list[str]:
                 text += f" {json.dumps(entry['text'])}"
             items.append(text)
         suffix = f" {tag(authorities.pop(), why)}" if len(authorities) == 1 else ""
-        lines.append(f"{indent}top |v|: " + ", ".join(items) + suffix)
+        lines.append(f"{indent}{ranked}: " + ", ".join(items) + suffix)
     if "slice" in result and not isinstance(result["slice"]["values"], list):
         lines.append(f"{indent}first values: {num(result['slice']['values'])}")
     elif "slice" in result:
@@ -355,7 +356,7 @@ def _info(result: dict[str, Any]) -> list[str]:
         return _checkpoints(result["checkpoints"]) + _more(result)
     if subject == "runs":
         return [f"{'*' if r['current'] else ' '} {r['name']:<10}{r['where']}  "
-                f"{r['prompt_tokens']} tokens, staged {r['staged']}"
+                f"{r['prompt_tokens']} prompt tokens, staged {r['staged']}"
                 + (f" + {r['staged_cells']} cell(s)" if r["staged_cells"] else "")
                 + "".join(f", {line}" for line in _procedure_lines(r))
                 for r in result["runs"]] + _more(result) or ["no runs"]

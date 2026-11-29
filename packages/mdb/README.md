@@ -64,7 +64,7 @@ t3.logits  logits = lm_head(fn)
 (mdb) print logits top=3
 t3.logits  bfloat16 [1, 32]  (batch, vocab)
   norm 0.39659 min -0.16699 max 0.13477 mean -0.0077629 abs_max 0.16699 [measured, under edit t3.L1.m]
-  top |v|: [0,6] -0.16699, [0,7] -0.15234, [0,20] 0.13477 [measured, under edit t3.L1.m]
+  top: [0,20] 0.13477, [0,22] 0.10352, [0,10] 0.10156 [measured, under edit t3.L1.m]
   pointer occurrence ~stepped sha256 88df038247cb2036 cut 40ae8df24e5e
 (mdb) restart pre
 t3.L1.p  p = softmax(s, float32).to(dtype) (native attention weights)  {P05 P06 P07 P08 P09}
@@ -390,8 +390,8 @@ occurrence, `b:t3.L1.p`, not `b:L1.p`); a target without a row (`seek L20.p`) is
 
 ```
 (mdb) info runs
-* main      t3.L0.h  4 tokens, staged 0
-  boiling   t3.logits  4 tokens, staged 0
+* main      t3.L0.h  4 prompt tokens, staged 0
+  boiling   t3.logits  4 prompt tokens, staged 0
 (mdb) set cache.L0.v[kv0,row=1] = boiling:cache.L0.v[kv0,row=1] mix 0.5
 staged cell cache.L0.v[kv0,row=1]: cache.L0.v mix 0.5 [supplied] tensor [1, 1, 1, 8] bfloat16 ...
   realised before L0.A reads it (boundary L0.p); reads already made are not recomputed
@@ -526,7 +526,7 @@ authority if they differ. The REPL, `--json` mode, the server's `POST /api/v1/s/
 | `info` | `info ports\|breakpoints\|watch\|display\|checkpoints\|edits\|program\|runs [offset=N] [limit=N]` | read | Show debugger tables or the program (lists are paged: offset=, limit=) |
 | `list` | `list [LAYER]` | read | The layer's port program: operator text, proof IDs, cursor marked |
 | `next` | `next [N]` | navigate | Step to the last port of the sublayer (r, then h_out) |
-| `print` | `print [ADDR] [top=K] [slice=N]` | read | Reduce a value: shape, dtype, stats, top-k by \|value\|, pointer; `print M[a,b]` (also `x`, `display`) is the measured logit difference, refused before the logits stop |
+| `print` | `print [ADDR] [top=K] [slice=N]` | read | Reduce a value: shape, dtype, stats, top-k by \|value\| (logits: by value, `top:`), pointer; `print M[a,b]` (also `x`, `display`) is the measured logit difference, refused before the logits stop |
 | `promptset` | `set load NAME FILE \| set define NAME ITEMS \| set show NAME \| promptset list \| promptset result ID [ITEM]` | mutate | Prompt sets: load a JSONL file (not from the web), define a set inline, show or list sets, read a stored each result (the REPL's set load / set show) |
 | `reads` | `reads SOURCE [rows=R\|A:B\|all] [consumer=C] [top=K] [causal=false]` | navigate | Who reads a value: attention reads of a source row with mass, exact contribution and a native causal verdict |
 | `restart` | `restart NAME` | navigate | Return to a named checkpoint (rewinds or replays) |

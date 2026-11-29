@@ -5,7 +5,7 @@ t3.logits  logits = lm_head(fn)
 (mdb) print logits top=3
 t3.logits  bfloat16 [1, 32]  (batch, vocab)
   norm 0.58523 min -0.2002 max 0.21387 mean 0.014609 abs_max 0.21387 [measured]
-  top |v|: [0,12] 0.21387, [0,31] -0.2002, [0,19] 0.19336 [measured]
+  top: [0,12] 0.21387, [0,19] 0.19336, [0,16] 0.16504 [measured]
   pointer occurrence ~stepped sha256 ec4a07d702431802
 (mdb) explain M[4,9]
 explain t3.M[4,9]  native -0.25098 [measured P19]  float64 -0.2501 [derived-exact P19]  eta -0.00087426 [measured P19]
@@ -31,7 +31,7 @@ reads t1 at t3.logits  rows t3  consumer t3.M[4,9]  (8 reads)
   value_mix: eta_max_abs 0.00036001 [measured P06] worst |eta|/bound 0.95802 [measured P06] within bound (2 layer rows)
   head_write: eta_max_abs 5.3515e-05 [measured P07] worst |eta|/bound 0.87309 [measured P07] within bound (2 layer rows)
 (mdb) whatif L1.m=0.5 add consumer=M[4,9]
-whatif t3.L1.m add 0.5 [supplied] -> t3.M[4,9]  (mode rewind, record 463bc326ae624c3d)
+whatif t3.L1.m add 0.5 [supplied] -> t3.M[4,9]  (mode rewind, record eff3e77977d9b528)
   sealed  linear ΔM = -2.2897 [derived-local P14]   exact ΔM = 0.13678 [derived-exact]  bound 0.054102 [bound]   emulated ΔM = 0.13773 [derived-exact]
   native  ΔM = 0.13773 [measured]   (base -0.25098 [measured] -> edited -0.11325 [measured])
   error split (P20): linear -2.2897 [derived-local P14] + nonlinear 2.4265 [derived-exact P20] + realisation 1.5398e-05 [derived-exact P20] + rounding effect 0.00093132 [derived-exact P20] (within bound 0.037189 [bound]) + residual 0 [measured P20]

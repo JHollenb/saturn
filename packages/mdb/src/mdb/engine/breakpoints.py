@@ -359,16 +359,18 @@ def reduce(selection: Selection) -> dict[str, Any]:
     return out
 
 
-def top(selection: Selection, k: int) -> list[tuple[list[int], float]]:
-    """The ``k`` largest finite entries by absolute value (stable: ties keep flat order);
-    non-finite elements are not ranked (``nonfinite`` counts them)."""
+def top(selection: Selection, k: int, *, signed: bool = False) -> list[tuple[list[int], float]]:
+    """The ``k`` largest finite entries by absolute value, or by value with ``signed`` (logits:
+    the top tokens), stable: ties keep flat order; non-finite elements are not ranked
+    (``nonfinite`` counts them)."""
     flat = _float(selection.value).reshape(-1)
+    key = flat if signed else flat.abs()
     finite = torch.isfinite(flat)
     if bool(finite.all()):
-        order = torch.sort(-flat.abs(), stable=True).indices[:k].tolist()
+        order = torch.sort(-key, stable=True).indices[:k].tolist()
     else:
         positions = finite.nonzero().reshape(-1)
-        ranked = torch.sort(-flat[positions].abs(), stable=True).indices[:k]
+        ranked = torch.sort(-key[positions], stable=True).indices[:k]
         order = positions[ranked].tolist()
     return [(selection.original(i), float(flat[i])) for i in order]
 
