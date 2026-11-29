@@ -350,7 +350,9 @@ def _sweep_one(ctx: Any, port: str, rows: str | None, layers: str | None, origin
     ranked = sorted(cells, key=lambda cell: (-abs(deltas[cell]), cell))[:top]
     model = ("per cell (r, l), consumer in row c: (L - l) + L x (c - r) layer calls from the "
              "boundary before layer l (a restore of a held trail mark), plus the post-layer "
-             "transitions of rows r..c and at most one origin probe; once: the forward to the "
+             "transitions of rows r..c and at most three probes (the origin's value, the base "
+             "value and the patched value at the cell: the informative check); once: the "
+             "forward to the "
              "consumer for the base; the return is a restore of the held trail (no call)")
     out: dict[str, Any] = {
         "port": f"{spec.name}{selector}", "origin": branch, "consumer": consumer, "stop": stop,

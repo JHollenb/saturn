@@ -203,7 +203,8 @@ def test_sweep_plans_its_layer_calls_and_comes_back_without_a_replay(tiny):
     cells = sum((layers - l) + layers * (c - r) for r in range(2, 5) for l in range(layers))
     assert out["cost"]["planned"]["layer"]["value"] == cells
     assert out["cost"]["native"]["layer"]["value"] == cells       # no restore replay on top
-    assert out["cost"]["native"]["probe"]["value"] <= 6            # origin reads only
+    # per cell: the origin read, the base value and the patched value (informative check)
+    assert out["cost"]["native"]["probe"]["value"] <= 3 * 6
     assert session_digest(ctx) == before and run.where == "t5.logits"
 
 

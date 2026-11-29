@@ -215,7 +215,7 @@ def suffix_sweep(run: Any, steps: list[int], suffix: list[int], *, n_prompt: int
                                    for a, lg in letters_of.items() if a != "native"},
                 "seconds": round(time.time() - ts, 4),
             })
-    del cache
+    cache = None   # drop the prefix cache (the closures above read this name)
     records.reverse()  # probe order: k ascending
     meta = {
         "verb": "suffix_sweep", "n_prompt": n_prompt, "chain_len": chain_len, "suffix": suffix,
@@ -362,7 +362,7 @@ def span_mask(run: Any, spans: dict[str, list[int]], suffix: list[int], *, lette
         if fresh_check:
             hf = base(input_ids=torch.tensor([tokens + list(suffix)], device=device)).last_hidden_state[0, -1]
             fresh = float((letter_logits(run, hf[None], ids)[0] - native).abs().max())
-    del cache
+    cache = None   # drop the prefix cache (the closures above read this name)
     nm = margin_of(native)
     records = []
     for n, rows in spans.items():
