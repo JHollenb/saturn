@@ -24,7 +24,8 @@ pip install "saturn-pub @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.2.3"
   "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.2.3#subdirectory=packages/mdb"
 ```
 
-`@release/mdb-0.2` instead of the tag follows the 0.2 series' fixes. Tags, branches and how
+`@release/mdb-0.2` instead of the tag follows the 0.2 series' fixes (the branch may be ahead of its
+newest tag by docs or help fixes not released yet; the tags are the releases). Tags, branches and how
 fixes reach a release: [RELEASING.md](RELEASING.md).
 
 Python 3.10 or newer. mdb never searches for a source checkout at run time: it imports only
