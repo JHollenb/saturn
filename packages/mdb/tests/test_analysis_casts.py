@@ -23,15 +23,12 @@ from mdb.analysis.circuits import build as circuits  # noqa: E402
 from mdb.analysis.measure import compare, reads  # noqa: E402
 from mdb.analysis.measure.readout import layer_module  # noqa: E402
 from mdb.analysis.numerics import finite  # noqa: E402
-from mdb.analysis.predict import (  # noqa: E402
-    explain,
-    forecast,
-    propagate,
-    verify,  # noqa: E402
-)
+from mdb.analysis.predict import explain, forecast, verify  # noqa: E402
+from mdb.analysis.predict import whatif as _whatif  # noqa: E402
 from mdb.analysis.predict.consumers import Margin  # noqa: E402
-from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
+from mdb.analysis.predict.plan import Edit  # noqa: E402
 from mdb.analysis.predict.rowmodel import RowModel  # noqa: E402
+from mdb.analysis.predict.whatif import whatif  # noqa: E402
 from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.ops.debugger import attach, open_tiny  # noqa: E402
@@ -230,7 +227,7 @@ def test_whatif_keeps_one_chain_of_row_models_alive_at_a_time(debugger, monkeypa
         live.add(self)
         peak[0] = max(peak[0], len(live))
 
-    measure = propagate._measure
+    measure = _whatif._measure
 
     def measured(*args, **kwargs):
         gc.collect()
@@ -238,7 +235,7 @@ def test_whatif_keeps_one_chain_of_row_models_alive_at_a_time(debugger, monkeypa
         return measure(*args, **kwargs)
 
     monkeypatch.setattr(RowModel, "__init__", record)
-    monkeypatch.setattr(propagate, "_measure", measured)
+    monkeypatch.setattr(_whatif, "_measure", measured)
     run = debugger.run(PROMPT)
     run.until("t3.L0.a")
     whatif(run, Edit("t3.L0.o", 0.5, "add"), Margin(6, 4, 9))    # rows t3..t6

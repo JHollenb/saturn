@@ -30,7 +30,8 @@ from typing import Any
 from ..numerics.labels import MEASURED, f64
 from ..numerics.verdict import decide, magnitude
 from ..predict.consumers import Logit, Margin, Refusal
-from ..predict.propagate import Edit, plan, stage, state_digest
+from ..predict.plan import Edit, plan, state_digest
+from ..predict.whatif import stage
 from .readout import claim
 
 

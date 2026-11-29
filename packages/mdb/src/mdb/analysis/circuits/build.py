@@ -60,7 +60,7 @@ from ..measure.readout import (
 from ..numerics.accumulation import accumulation
 from ..numerics.labels import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
 from ..predict.consumers import Margin, Refusal, run_session_id
-from ..predict.propagate import Edit
+from ..predict.plan import Edit
 
 SCHEMA = "mdb-circuit-v1"
 KINDS = ("consumer", "embedding", "attn", "mlp", "head", "neuron", "source", "bias",

@@ -136,8 +136,8 @@ def whatif(run: Any, address: str, donors: Sequence[Any], consumer: Any, *, op: 
     and donor stamp; the pooled verdict says how many donors were informative. ``path=True``
     also runs ``paths.paired`` per donor (total and frozen-selection effects). A ``cache.L..``
     cell address goes to ``whatif_cells`` (replace only; donors are runs or site dicts)."""
-    from ..predict.propagate import Edit
-    from ..predict.propagate import whatif as one
+    from ..predict.plan import Edit
+    from ..predict.whatif import whatif as one
 
     if isinstance(address, str) and address.strip().startswith("cache."):
         if op != "replace" or mask is not None or selection is not None or path:

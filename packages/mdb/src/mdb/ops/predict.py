@@ -173,7 +173,7 @@ def _verify(ctx, ids):
 def session_digest(ctx) -> str:
     """What ``whatif`` must leave unchanged at the debugger level: the run's state digest,
     breakpoints and watches, displays, focus and named checkpoints."""
-    from mdb.analysis.predict.propagate import state_digest
+    from mdb.analysis.predict.plan import state_digest
 
     return seal_digest({
         "run": state_digest(ctx.run),
@@ -189,7 +189,7 @@ def build_edit(ctx, target: str, value: Any, op: str, dose: float | None = None)
     becomes a mask over it; a value is a scalar, the value at another computed address of this
     run, or ``ORIGIN:ADDR``, a value of another run). A state cell (``cache.L<i>.k|v[...]``):
     ``builtin.cell_request`` (ops ``replace|add|scale|mix``, values also ``ORIGIN:ADDR``)."""
-    from mdb.analysis.predict.propagate import Edit
+    from mdb.analysis.predict.plan import Edit
 
     found = resolve_target(ctx, target)
     if found.cell is not None:
@@ -297,7 +297,7 @@ def split_assignment(target: str, value: Any) -> tuple[str, Any]:
 
 
 def _whatif(ctx, target, value, op, consumer, dose=None, path=False):
-    from mdb.analysis.predict import forecast, propagate
+    from mdb.analysis.predict import forecast, whatif
 
     address, value = split_assignment(target, value)
     edit = build_edit(ctx, address, value, op, dose)
@@ -306,7 +306,7 @@ def _whatif(ctx, target, value, op, consumer, dose=None, path=False):
     project = getattr(ctx.debugger, "project", None)
     store = project.store if project is not None and not project.read_only else None
     try:
-        result = propagate.whatif(ctx.run, edit, chosen, store=store)
+        result = whatif.whatif(ctx.run, edit, chosen, store=store)
     except forecast.Refusal as error:
         raise Refused(str(error)) from None
     report = dict(result.report)

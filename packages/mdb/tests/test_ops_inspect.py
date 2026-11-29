@@ -187,7 +187,7 @@ def test_inject_an_interrupt_at_each_native_call_and_the_session_is_unchanged(de
                                                                               monkeypatch):
     from saturn_pub.core import Session
 
-    from mdb.analysis.predict.propagate import state_digest
+    from mdb.analysis.predict.plan import state_digest
 
     verb, where, method, args = case
     original = getattr(Session, method)

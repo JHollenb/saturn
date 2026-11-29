@@ -20,7 +20,8 @@ from mdb.analysis.measure.readout import readout  # noqa: E402
 from mdb.analysis.measure.reads import reads  # noqa: E402
 from mdb.analysis.numerics import pooling  # noqa: E402
 from mdb.analysis.predict.consumers import Margin  # noqa: E402
-from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
+from mdb.analysis.predict.plan import Edit  # noqa: E402
+from mdb.analysis.predict.whatif import whatif  # noqa: E402
 from mdb.analysis.symbols.liveness import liveness  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.ops import dispatch  # noqa: E402

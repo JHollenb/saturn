@@ -12,7 +12,11 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 import mdb  # noqa: E402
-from mdb.analysis.predict import propagate  # noqa: E402
+from mdb.analysis.predict import (
+    plan,  # noqa: E402
+    propagate,  # noqa: E402
+    whatif,  # noqa: E402
+)
 from mdb.analysis.predict.consumers import Margin  # noqa: E402
 from mdb.analysis.predict.forecast import ledger  # noqa: E402
 from mdb.core.bounded import MAX_ITEMS  # noqa: E402
@@ -57,14 +61,14 @@ def test_every_analysis_op_fits_the_record_bound_at_depth(layers, tmp_path):
     assert verdict in ("confirmed", "edited", "not confirmed")   # never "open": lineage is the trail's
 
     # what-if at depth: a port edit, a cell edit, a value of another run
-    before = propagate.state_digest(ctx.run)
+    before = plan.state_digest(ctx.run)
     for args in ({"target": f"L{layers - 1}.m=0.5", "op": "add", "consumer": "M[4,9]"},
                  {"target": "cache.L1.v[row=1]", "value": 0.5, "op": "mix",
                   "consumer": "M[4,9]", "dose": 0.5},
                  {"target": "L0.o", "value": "other:L0.o", "consumer": "M[4,9]"}):
         result = _ok(dispatch(ctx, "whatif", args))
         assert result["prediction"]["state"] in ("resolved", "refused"), result["prediction"]
-    assert propagate.state_digest(ctx.run) == before
+    assert plan.state_digest(ctx.run) == before
     _ok(dispatch(ctx, "explain", {"address": "M[4,9]"}))
     _ok(dispatch(ctx, "explain", {"address": f"L{layers - 1}.o"}))
     _ok(dispatch(ctx, "reads", {"source": "t1", "consumer": "M[4,9]", "top": 3}))
@@ -83,13 +87,13 @@ def test_the_whatif_operands_pointer_resolves_to_the_full_list(layers, with_proj
     run.until("t3.L0.h")
     store = dbg.project.store if with_project else None
     edit = propagate.Edit(f"t3.L{layers - 1}.m", 0.5, "add")
-    result = propagate.whatif(run, edit, Margin(3, 4, 9), store=store)
+    result = whatif.whatif(run, edit, Margin(3, 4, 9), store=store)
     body = result.record["body"]
     summary = body["operands_summary"]
     assert len(body["operands"]) == summary["listed"] == MAX_ITEMS
     assert summary["count"] > MAX_ITEMS and summary["rest"]["count"] == summary["count"] - MAX_ITEMS
     assert summary["pointer"]["state"] == ("stored" if with_project else "absent")
-    full = propagate.load_operands(result.record, store=store, run=run)
+    full = whatif.load_operands(result.record, store=store, run=run)
     assert len(full) == summary["count"] and full[:MAX_ITEMS] == body["operands"]
     assert result.report["effect"]["state"] in ("resolved", "unresolved")
     check_bounded(result.report)
@@ -97,4 +101,4 @@ def test_the_whatif_operands_pointer_resolves_to_the_full_list(layers, with_proj
         broken = dict(summary["pointer"], sha256="0" * 64)
         record = {**result.record, "body": {**body, "operands_summary": {**summary, "pointer": broken}}}
         with pytest.raises(ValueError, match="sha256"):
-            propagate.load_operands(record, store=store)
+            whatif.load_operands(record, store=store)

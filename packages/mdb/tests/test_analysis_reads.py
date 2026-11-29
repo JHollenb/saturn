@@ -15,7 +15,7 @@ pytest.importorskip("transformers")
 from mdb.analysis.measure.readout import head_mask, head_mix  # noqa: E402
 from mdb.analysis.measure.reads import reads  # noqa: E402
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
-from mdb.analysis.predict.propagate import state_digest  # noqa: E402
+from mdb.analysis.predict.plan import state_digest  # noqa: E402
 from mdb.core.pointers import AUTHORITIES, check_bounded  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 

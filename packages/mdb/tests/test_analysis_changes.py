@@ -7,7 +7,7 @@ pytest.importorskip("transformers")
 
 from mdb.analysis.measure.changes import explain_changes  # noqa: E402
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
-from mdb.analysis.predict.propagate import state_digest  # noqa: E402
+from mdb.analysis.predict.plan import state_digest  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
 
@@ -76,7 +76,7 @@ def test_refuse_unaligned_inputs_and_direct_intermediate_edits():
 
 
 def test_forecast_writer_runs_before_native_and_failure_prevents_release(monkeypatch):
-    from mdb.analysis.predict import propagate
+    from mdb.analysis.predict import propagate, whatif
     from mdb.core.records import verify_record
 
     dbg = open_tiny("qwen2", "fp32")
@@ -84,7 +84,7 @@ def test_forecast_writer_runs_before_native_and_failure_prevents_release(monkeyp
     before = state_digest(run)
     edit = propagate.Edit("t3.L1.f", 0.0, "scale")
     events = []
-    original = propagate._measure
+    original = whatif._measure
 
     def measure(*args, **kwargs):
         events.append("native")
@@ -95,8 +95,8 @@ def test_forecast_writer_runs_before_native_and_failure_prevents_release(monkeyp
         assert state_digest(run) == before
         events.append("persist")
 
-    monkeypatch.setattr(propagate, "_measure", measure)
-    propagate.whatif(run, edit, Margin(3, 4, 9), before_native=writer)
+    monkeypatch.setattr(whatif, "_measure", measure)
+    whatif.whatif(run, edit, Margin(3, 4, 9), before_native=writer)
     assert events == ["persist", "native"]
     assert state_digest(run) == before
 
@@ -105,7 +105,7 @@ def test_forecast_writer_runs_before_native_and_failure_prevents_release(monkeyp
 
     events.clear()
     with pytest.raises(OSError, match="storage unavailable"):
-        propagate.whatif(run, edit, Margin(3, 4, 9), before_native=broken_writer)
+        whatif.whatif(run, edit, Margin(3, 4, 9), before_native=broken_writer)
     assert events == []
     assert state_digest(run) == before
 
@@ -113,7 +113,7 @@ def test_forecast_writer_runs_before_native_and_failure_prevents_release(monkeyp
 def test_forecasts_refuse_a_run_with_active_holds():
     """Issue DC5 (measured): under a hold the whatif prediction was the free continuation's
     bit for bit while the native change differed; forecasts on a held run are refused."""
-    from mdb.analysis.predict import forecast, propagate
+    from mdb.analysis.predict import forecast, propagate, whatif
 
     dbg = open_tiny("qwen2", "fp32")
     base = dbg.run([1, 5, 9, 3], name="base")
@@ -122,9 +122,9 @@ def test_forecasts_refuse_a_run_with_active_holds():
     run.hold("t@last.L>0.p", source=base)
     run.until("t3.L0.f")
     with pytest.raises(Refusal, match="active holds"):
-        propagate.whatif(run, propagate.Edit("t3.L0.f", 3.0, "scale"), Margin(3, 4, 9))
+        whatif.whatif(run, propagate.Edit("t3.L0.f", 3.0, "scale"), Margin(3, 4, 9))
     with pytest.raises(Refusal, match="active holds"):
         forecast.seal(run, Margin(3, 4, 9))
     run.release()
-    assert propagate.whatif(run, propagate.Edit("t3.L0.f", 3.0, "scale"),
+    assert whatif.whatif(run, propagate.Edit("t3.L0.f", 3.0, "scale"),
                             Margin(3, 4, 9)).report["measured"]["delta"]["value"] != 0

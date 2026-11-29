@@ -9,7 +9,11 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 import mdb  # noqa: E402
-from mdb.analysis.predict import forecast, propagate  # noqa: E402
+from mdb.analysis.predict import (
+    forecast,  # noqa: E402
+    plan,  # noqa: E402
+    whatif,  # noqa: E402
+)
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.engine.run import _RECEIPTS  # noqa: E402
 from mdb.ops import dispatch  # noqa: E402
@@ -45,10 +49,10 @@ def test_verify_survives_a_whatif_between_forecast_and_verify(layers):
     dispatch(ctx, "until", {"target": "t3.L0.h"})
     dispatch(ctx, "forecast", {"target": "M[4,9]"})
     dispatch(ctx, "until", {"target": "t3.L2.q"})
-    before = propagate.state_digest(ctx.run)
+    before = plan.state_digest(ctx.run)
     for target in ("L3.m=0.5", "L0.o=0.5", "L2.q=0.5"):
         dispatch(ctx, "whatif", {"target": target, "op": "add", "consumer": "M[4,9]"})
-    assert propagate.state_digest(ctx.run) == before
+    assert plan.state_digest(ctx.run) == before
     dispatch(ctx, "until", {"target": "t3.logits"})
     assert _verdict(ctx)["verdict"] == "confirmed"
 
@@ -87,7 +91,7 @@ def test_whatif_passes_the_project_store(tmp_path):
     record = result["sealed_record"]
     summary = record["body"]["operands_summary"]
     assert summary["pointer"]["state"] == "stored", summary["pointer"]
-    full = propagate.load_operands(record, store=dbg.project.store)    # no run involved
+    full = whatif.load_operands(record, store=dbg.project.store)    # no run involved
     assert len(full) == summary["count"] > 64
 
 

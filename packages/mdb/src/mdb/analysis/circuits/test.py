@@ -63,7 +63,7 @@ from mdb.core.records import num, seal_record
 from ..measure.readout import layer_module
 from ..numerics.labels import EXACT, MEASURED, f64
 from ..predict.consumers import Logit, Margin, Refusal, run_session_id
-from ..predict.propagate import Edit
+from ..predict.plan import Edit
 
 SCHEMA = "mdb-circuit-test-v1"
 _PORT = re.compile(r"t(?P<row>\d+)\.L(?P<layer>\d+)\.(?P<port>\w+)")
@@ -454,7 +454,7 @@ def test(run: Any, circuit: Any, reference: Any, *, session_id: str | None = Non
     ``reference`` is another ``Run`` (``name`` names it) or, with ``prompts`` (item name, token
     ids) and ``reference=None``, the mean over a prompt set ``name``. Returns ``{result,
     record}``; the session (and the reference run's) is restored and checked unchanged."""
-    from ..predict.propagate import state_digest
+    from ..predict.plan import state_digest
 
     torch = _torch()
     consumer = circuit.consumer

@@ -19,9 +19,10 @@ from mdb.analysis.numerics.accumulation import PREMISE_FAILS  # noqa: E402
 from mdb.analysis.numerics.verdict import NOT_CONFIRMED  # noqa: E402
 from mdb.analysis.predict.consumers import Margin  # noqa: E402
 from mdb.analysis.predict.forecast import _known  # noqa: E402
-from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
+from mdb.analysis.predict.plan import Edit  # noqa: E402
 from mdb.analysis.predict.rowmodel import NOT_INFORMATIVE, EmulatedRowModel, RowModel  # noqa: E402
 from mdb.analysis.predict.verify import stage_checks  # noqa: E402
+from mdb.analysis.predict.whatif import whatif  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.ops.debugger import attach  # noqa: E402
 from mdb.ops.registry import dispatch, has_unresolved  # noqa: E402

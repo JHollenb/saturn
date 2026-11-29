@@ -11,9 +11,11 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis.predict import propagate  # noqa: E402
+from mdb.analysis.predict import plan  # noqa: E402
+from mdb.analysis.predict import whatif as _whatif  # noqa: E402
 from mdb.analysis.predict.consumers import Logit, Margin, Refusal  # noqa: E402
-from mdb.analysis.predict.propagate import Edit, state_digest, whatif  # noqa: E402
+from mdb.analysis.predict.plan import Edit, state_digest  # noqa: E402
+from mdb.analysis.predict.whatif import whatif  # noqa: E402
 from mdb.core.pointers import AUTHORITIES  # noqa: E402
 from mdb.ops import INTEGER_KEYS, Refused, dispatch  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
@@ -167,7 +169,7 @@ def test_consumers_that_are_not_downstream_are_refused(debugger):
         whatif(run, Edit("t3.L0.v", 0.5, "add"), "t3.L0.qr")      # later, but not reached
     with pytest.raises(Refusal, match="token id"):
         whatif(run, Edit("t3.L0.v", 0.5, "add"), "t3.sample")
-    reach = propagate.affected(run, 3, "L1.o", 4)
+    reach = plan.affected(run, 3, "L1.o", 4)
     assert "L1.kr" not in reach[3] and "L1.v" not in reach[3]    # o writes no cache row
     assert {"emb", "L0.kr", "logits"} <= reach[4]                # through the sampled token
 
@@ -300,7 +302,7 @@ def test_an_interrupt_before_the_final_restore_starts_still_restores_the_session
 
         monkeypatch.setattr(Run, "restore", restore)
     else:
-        original = propagate._complete_restore
+        original = _whatif._complete_restore
 
         def complete(run_, checkpoint, state):
             if not fired:
@@ -308,7 +310,7 @@ def test_an_interrupt_before_the_final_restore_starts_still_restores_the_session
                 raise KeyboardInterrupt     # the interrupt lands before the restore starts
             return original(run_, checkpoint, state)
 
-        monkeypatch.setattr(propagate, "_complete_restore", complete)
+        monkeypatch.setattr(_whatif, "_complete_restore", complete)
     with pytest.raises(KeyboardInterrupt):
         whatif(run, Edit(address, value, op), consumer)
     monkeypatch.undo()
