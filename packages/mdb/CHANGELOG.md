@@ -172,6 +172,11 @@ intended: the record says what ran. A project file is trusted less than the user
   interaction (P07 `transport_finite_split`, derived-exact) plus the measured native remainder,
   each also on the binding's own sources, so a binding of `k` cells only now gets a read.
   `symbols.table(finite="zero"|donor)` adds a `finite` cell per listed binding.
+- Indirect share explained: `symbol_finite.indirect` closes the native consumer change as direct
+  reads + rest of attention + per MLP layer gate / up / interaction (P15 `swiglu_finite_split`
+  through `W_down^T c`) + remainders + final-norm term + rounding, splitting
+  `hop.indirect_share` by layer and part; `adjoints` adds a derived-local column weighted by the
+  consumer adjoint through the remaining layers (`explain.consumer_gradient`).
 
 ### Changed
 

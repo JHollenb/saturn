@@ -1,6 +1,7 @@
 """Binding edits and runs on tiny Qwen2 (bf16) / Qwen3 (fp32), one section per addition.
 
 * key-cell credit closes to the native change at every attention output;
+* the indirect parts close to the native consumer change;
 """
 
 import pytest
@@ -10,7 +11,7 @@ pytest.importorskip("transformers")
 
 from mdb.analysis import symbol_finite as sf  # noqa: E402
 from mdb.analysis import symbols  # noqa: E402
-from mdb.analysis.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.forecast import Logit, Margin, Refusal  # noqa: E402
 from mdb.analysis.reads import readout  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402
 from mdb.core.records import verify_record  # noqa: E402
@@ -98,3 +99,50 @@ def test_table_adds_finite_without_changing_other_fields(debugger):
         assert {"edit", "credit", "closure_max", "full"} <= set(new["finite"])
     with pytest.raises(Refusal, match="scalar consumer"):
         symbols.table(run, consumer="t3.L1.h_out", finite="zero")
+
+
+# --------------------------------------------------------------------------- 2: indirect share
+
+
+def test_indirect_parts_close_to_the_native_consumer_change(debugger):
+    run = _native(debugger)
+    reader = readout(run, M)
+    lam = sf.adjoints(run, reader)
+    assert len(lam) == run.adapter.layers
+    for binding in _bindings(run):
+        found = sf.split(run, binding, reader, through=lam)
+        ind = found["indirect"]
+        native = ind["native_delta"]["value"]
+        parts = (ind["direct"]["value"] + ind["attention_rest"]["value"]
+                 + sum(v["value"] for v in ind["mlp"].values()) + ind["norm"]["value"]
+                 + ind["stream_rounding"]["value"] + ind["rounding"]["value"])
+        assert parts == pytest.approx(native, abs=1e-12)
+        assert abs(ind["closure"]["value"]) < 1e-12
+        if native:
+            share = 1 - ind["direct"]["value"] / native
+            assert ind["indirect_share"]["value"] == pytest.approx(share, abs=1e-12)
+        if _fp32(run):
+            assert abs(ind["rounding"]["value"]) < 1e-6
+            assert abs(ind["mlp"]["mlp_remainder"]["value"]) < 1e-6
+        direct = sum(found["credit"]["total"][k]["value"] for k in
+                     ("routing_on_binding", "payload_on_binding", "interaction_on_binding"))
+        assert ind["direct"]["value"] == pytest.approx(direct, abs=1e-15)
+        for layer in ind["layers"]:
+            assert layer["swiglu_closure"]["value"] < 1e-12            # P15 in float64
+            assert set(layer["through"]) == {"gate", "up", "interaction", "mlp", "attention"}
+            assert layer["through"]["mlp"]["authority"] == "derived-local"
+    from mdb.analysis.finite import f64, mlp_pullback
+    from mdb.analysis.reads import layer_module
+
+    for layer in range(run.adapter.layers):          # the vector form of the P14 pullback
+        mlp = layer_module(run.adapter, layer).mlp
+        norm = layer_module(run.adapter, layer).post_attention_layernorm
+        r = run.read(f"t3.L{layer}.r").double().reshape(-1)
+        full = mlp_pullback(lam[layer], r, mlp.gate_proj.weight, mlp.up_proj.weight,
+                            mlp.down_proj.weight, norm.weight, norm.variance_epsilon).total
+        mine = sf._pullback(run, 3, layer, lam[layer] @ f64(mlp.down_proj.weight),
+                            lam[layer])
+        rel = float((mine - full).norm() / full.norm())
+        assert rel < (1e-5 if _fp32(run) else 5e-2)  # captured g, u vs float64 recomputed
+    with pytest.raises(Refusal, match="margin"):
+        sf.adjoints(run, readout(run, Logit(3, 4)))

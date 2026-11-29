@@ -32,7 +32,7 @@ Structural fields (names, rows, token ids, counts) are plain values. In the fram
 | `derive={k: path}` | `derive=K:PATH` | derived `labels.<k>`, `report.derived_labels` |
 | `foreign=True` | `foreign=true` | `foreign` per binding, `readers[*].foreign` |
 | `causal=True\|"mask"\|"zero"` | `causal=true\|mask\|zero` | measured `causal` per listed binding (else `status: unknown`) |
-| `finite="zero"\|donor run` | (Python only) | `finite` per listed binding: key-cell credit under an edit of its cells |
+| `finite="zero"\|donor run` | (Python only) | `finite` per listed binding: key-cell credit and the indirect parts under an edit of its cells |
 | `components=[ComponentBinding]`, `neuronpedia={...}` | (Python only) | `report.components`: feature bindings |
 | `store=` | (the project's store) | `full` blob pointer for bindings past 64 rows/definitions |
 
@@ -55,6 +55,7 @@ Declaring candidate sets on the REPL: `candidates countries = countries.json`, `
 Two captures of one prompt: the run (native, at `t<j>.logits`) and the same tokens with a binding's cells moved, `x + dose (target - x)` for every k/v cell it holds at rows `<= j` (target 0, or a donor run's cell; `analysis.symbol_finite.edit_bindings`). `c` is the consumer's readout vector at the native final state (`rho_0 gamma_F (W_U[a] - W_U[b])`).
 
 - Key-cell credit (`symbol_finite.credit`, P07 `finite.transport_finite_split`). Per layer and head at the reader row, `Delta A_h = sum_s [Delta p_s v0_s + p0_s Delta v_s + Delta p_s Delta v_s]`: routing (where the head looks), payload (what the old route carries), interaction, each read through `W_O,h^T c` and split into the binding's own sources (`*_on_binding`: rows whose k or v cell it holds) and the rest. The terms are derived-exact (`closure_max` is the float64 gap against `mix(p1, v1) - mix(p0, v0)`); `remainder` is the native `A` difference minus the split (measured), so terms + remainder = `native`, the native change at that attention output. A binding of `k` cells only gets routing credit and no payload.
+- Indirect parts (`symbol_finite.indirect`, P15 `finite.swiglu_finite_split`). `native_delta = direct + attention_rest + sum_l (gate_l + up_l + interaction_l + mlp_remainder_l) + norm + stream_rounding + rounding`. `direct` is the credit on the binding's own sources; `attention_rest` the rest of the attention change (renormalisation onto other sources, the reader row's recomputed q/k/v, rounding); per MLP layer `Delta f = u0 Delta s + s0 Delta u + Delta s Delta u` through `W_down^T c` (exact) and the native `Delta m` remainder (measured); `norm = (rho_1 - rho_0)/rho_0 c . h_1` (exact); the roundings measured. `indirect_share = 1 - direct/native`, the same quantity as `hop.indirect_share`, now by layer and part. Under a margin the per-layer detail (`finite.full`) adds `through`: the same parts weighted by the consumer adjoint at the next layer input (`explain.consumer_gradient`, past K/V fixed; `finite.mlp_pullback` for the attention write), derived-local. Those double count across layers and do not sum to the native delta.
 
 ## Foreign names and their verification status
 
@@ -178,10 +179,11 @@ effects, not direct ones. The record holds the first 64 edges inline, the map's 
 | `hop.native_delta` | claim | measured | native consumer change under a supplied replacement of the binding |
 | `hop.direct_delta` | claim | derived-exact P19 | its direct-path change |
 | `hop.indirect_share` | claim | measured | 1 - direct/native |
-| `finite` | object | derived-exact P07; remainders measured | finite split under an edit of the binding's cells (finite=): edit, credit, closure_max, full |
+| `finite` | object | derived-exact P07/P15; remainders measured | finite split under an edit of the binding's cells (finite=): edit, credit, closure_max, indirect, full |
 | `finite.credit.<term>` | claim | derived-exact P07; remainder, native measured | routing (dp v0), payload (p0 dv), interaction (dp dv), each also _on_binding (the binding's own sources), through W_O,h^T c, summed over heads and layers; terms + remainder = native |
 | `finite.closure_max` | claim | derived-exact P07 | largest float64 gap of one head's split against mix(p1, v1) - mix(p0, v0) |
-| `finite.full` | object | structural | sha256-checked pointer to the per-layer detail |
+| `finite.indirect.<part>` | claim | derived-exact P07/P15; remainders measured | native_delta = direct + attention_rest + mlp.{gate, up, interaction, mlp_remainder} + norm + stream_rounding + rounding; indirect_share = 1 - direct/native |
+| `finite.full` | object | structural | sha256-checked pointer to the per-layer detail (with the adjoint column, derived-local, under a margin) |
 | `foreign.cells` | array | measured (TL, nnsight) / unverified (pyvene) | per cell: TransformerLens hook + index, nnsight path + index, pyvene spec |
 | `components.<i>.components.<j>` | object | derived-exact P19; SAE weights supplied | feature bindings: activation, to_consumer, content, saelens ids, neuronpedia link |
 

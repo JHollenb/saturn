@@ -117,15 +117,19 @@ COLUMNS: list[tuple[str, str, str, str]] = [
      "replacement of the binding"),
     ("hop.direct_delta", "claim", "derived-exact P19", "its direct-path change"),
     ("hop.indirect_share", "claim", "measured", "1 - direct/native"),
-    ("finite", "object", "derived-exact P07; remainders measured", "finite split under an "
-     "edit of the binding's cells (finite=): edit, credit, closure_max, full"),
+    ("finite", "object", "derived-exact P07/P15; remainders measured", "finite split under an "
+     "edit of the binding's cells (finite=): edit, credit, closure_max, indirect, full"),
     ("finite.credit.<term>", "claim", "derived-exact P07; remainder, native measured",
      "routing (dp v0), payload (p0 dv), interaction (dp dv), each also _on_binding (the "
      "binding's own sources), through W_O,h^T c, summed over heads and layers; terms + remainder "
      "= native"),
     ("finite.closure_max", "claim", "derived-exact P07", "largest float64 gap of one head's "
      "split against mix(p1, v1) - mix(p0, v0)"),
-    ("finite.full", "object", "structural", "sha256-checked pointer to the per-layer detail"),
+    ("finite.indirect.<part>", "claim", "derived-exact P07/P15; remainders measured",
+     "native_delta = direct + attention_rest + mlp.{gate, up, interaction, mlp_remainder} + "
+     "norm + stream_rounding + rounding; indirect_share = 1 - direct/native"),
+    ("finite.full", "object", "structural", "sha256-checked pointer to the per-layer detail "
+     "(with the adjoint column, derived-local, under a margin)"),
     ("foreign.cells", "array", "measured (TL, nnsight) / unverified (pyvene)",
      "per cell: TransformerLens hook + index, nnsight path + index, pyvene spec"),
     ("components.<i>.components.<j>", "object", "derived-exact P19; SAE weights supplied",

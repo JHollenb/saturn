@@ -13,16 +13,30 @@ consumer's readout vector at the native final state (``reads.readout``: ``rho_0 
   ``remainder`` is the native ``A`` difference minus the float64 split (measured), so the terms
   sum to the native change at that attention output. ``*_on_binding`` restrict each term to the
   sources whose k or v cell the binding holds; a binding of ``k`` cells only gets a routing term.
+* ``indirect`` (P15 ``swiglu_finite_split`` + the residual telescoping of ``symbols.hop_edge``):
+  ``Delta M_native = direct + attention_rest + sum_l [gate_l + up_l + interaction_l + mlp
+  remainder_l] + norm + rounding``. ``direct`` is the credit on the binding's own sources at
+  every layer; ``attention_rest`` the rest of the attention change (renormalisation onto other
+  sources, the reader row's own recomputed q/k/v, ``o_proj`` and mix rounding); per MLP layer
+  the finite SwiGLU split ``Delta f = u0 Delta s + s0 Delta u + Delta s Delta u`` read through
+  ``W_down^T c`` (exact) with the native ``Delta m`` remainder (measured); ``norm`` the exact
+  final-RMS term ``(rho_1 - rho_0)/rho_0 c . h_1``; ``rounding`` the measured rest. This splits
+  the hop table's lumped ``indirect_share = 1 - direct/native`` by layer and part.
+  ``through`` (optional): the same MLP parts and each layer's attention change weighted by the
+  consumer adjoint through the remaining layers (``explain.consumer_gradient`` at each layer
+  input, past K/V fixed; the P14 pullback to the attention write): what a layer's change
+  does through everything after it, first order (``derived-local``). These double count across
+  layers (a change and its downstream response both appear) and do not sum to the native delta.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from .finite import EXACT, MEASURED, SUPPLIED, f64, num
-from .finite import transport_finite_split
-from .forecast import Refusal
-from .reads import head_mix
+from .finite import EXACT, LOCAL, MEASURED, SUPPLIED, f64, num
+from .finite import swiglu_finite_split, transport_finite_split
+from .forecast import Margin, Refusal
+from .reads import head_mix, layer_module
 
 _PORTS = ("k", "v")
 
@@ -134,6 +148,14 @@ def _scalar(reader: Any) -> Any:
     return f64(reader.vector).reshape(-1)
 
 
+def _value(run: Any, reader: Any) -> float:
+    logits = run.read(f"t{reader.row}.logits").reshape(-1)
+    t = reader.target
+    if isinstance(t, Margin):
+        return float(f64(logits[t.a]) - f64(logits[t.b]))
+    return float(f64(logits[t.i]))
+
+
 _CREDIT = ("routing", "routing_on_binding", "payload", "payload_on_binding", "interaction",
            "interaction_on_binding")
 
@@ -184,15 +206,130 @@ def credit(run: Any, edited: Any, reader: Any, binding: Any) -> dict[str, Any]:
             "closure_max": num(closure, EXACT, "P07")}
 
 
-def split(run: Any, binding: Any, reader: Any, *, donor: Any = None, dose: float = 1.0
-          ) -> dict[str, Any]:
-    """``credit`` of one binding under ``edit_bindings(run, [binding], reader.row,
-    dose=dose, donor=donor)`` (the edited run is made and closed here)."""
+def adjoints(run: Any, reader: Any) -> list[Any]:
+    """``lambda_l`` for ``l = 1..L``: the consumer's gradient at the reader row's residual
+    entering layer ``l`` (``l = L``: the final state). ``explain.consumer_gradient`` (model-dtype
+    autograd, past K/V fixed, on a fresh session of the same tokens) for ``l < L``; the float64
+    RMS-readout gradient ``c - rho_0^2/d (c . h) h`` for ``l = L``. Margins only."""
+    from .explain import consumer_gradient
+
+    if not isinstance(reader.target, Margin):
+        raise Refusal("the adjoint column needs a margin consumer M[a,b]")
+    adapter, j, t = run.adapter, reader.row, reader.target
+    session = adapter.session(_tokens(run, j))
+    session.continue_()
+    out = []
+    for _ in range(1, adapter.layers):
+        session.continue_()
+        out.append(f64(consumer_gradient(session, int(t.a), int(t.b))[1]).reshape(-1))
+    h = f64(run.read(f"t{j}.L{adapter.layers - 1}.h_out")).reshape(-1)
+    c = _scalar(reader)
+    out.append(c - (reader.rho ** 2 / h.numel()) * float(c @ h) * h)
+    return out
+
+
+def indirect(run: Any, edited: Any, reader: Any, binding: Any, *,
+             found: dict[str, Any] | None = None, through: list[Any] | None = None
+             ) -> dict[str, Any]:
+    """The native consumer change split into the binding's direct reads and the indirect
+    parts by layer (module docstring). ``found``: ``credit`` of the same runs when already
+    computed; ``through``: ``adjoints(run, reader)`` to add the derived-local column.
+    ``closure`` is the sum of every part minus the native delta (float64 summation only)."""
+    c = _scalar(reader)
+    j, adapter = reader.row, run.adapter
+    last = adapter.layers - 1
+    found = credit(run, edited, reader, binding) if found is None else found
+
+    def port(r, layer, name):
+        return f64(r.read(f"t{j}.L{layer}.{name}")).reshape(-1)
+
+    native = _value(edited, reader) - _value(run, reader)
+    direct = sum(found["total"][k]["value"] for k in _CREDIT if k.endswith("_on_binding"))
+    layers, attn, mlp_sum = [], 0.0, 0.0
+    for layer in range(adapter.layers):
+        module = layer_module(adapter, layer)
+        d_o = port(edited, layer, "o") - port(run, layer, "o")
+        d_m = port(edited, layer, "m") - port(run, layer, "m")
+        split = swiglu_finite_split(port(run, layer, "g"), port(edited, layer, "g"),
+                                    port(run, layer, "u"), port(edited, layer, "u"),
+                                    native0=port(run, layer, "f"), native1=port(edited, layer, "f"))
+        down = f64(module.mlp.down_proj.weight)
+        parts = {k: float((c @ down) @ v) for k, v in split.terms.items()}
+        captured = float(c @ d_m)
+        entry = {"layer": layer, "attention": num(float(c @ d_o), EXACT, "P07"),
+                 **{k: num(v, EXACT, "P15") for k, v in parts.items()},
+                 "mlp_remainder": num(captured - sum(parts.values()), MEASURED),
+                 "swiglu_closure": num(float(split.closure), EXACT, "P15")}
+        if through is not None:
+            lam = through[layer]
+            ld = lam @ down
+            entry["through"] = {**{k: num(float(ld @ v), LOCAL, "P14")
+                                   for k, v in split.terms.items()},
+                                "mlp": num(float(lam @ d_m), LOCAL, "P14"),
+                                "attention": num(float(_pullback(run, j, layer, ld, lam) @ d_o),
+                                                 LOCAL, "P14")}
+        del down
+        attn += float(c @ d_o)
+        mlp_sum += captured
+        layers.append(entry)
+    h0, h1 = port(run, last, "h_out"), port(edited, last, "h_out")
+    eps = float(getattr(adapter.backbone, adapter.spec.final_norm).variance_epsilon)
+    rho0, rho1 = (float((h.pow(2).mean() + eps) ** -0.5) for h in (h0, h1))
+    norm_term = (rho1 - rho0) / rho0 * float(c @ h1)
+    stream = float(c @ (h1 - h0)) - attn - mlp_sum
+    rounding = native - float(c @ (h1 - h0)) - norm_term
+    mlp = {k: sum(e[k]["value"] for e in layers) for k in ("gate", "up", "interaction",
+                                                           "mlp_remainder")}
+    total = direct + (attn - direct) + sum(mlp.values()) + norm_term + stream + rounding
+
+    def share(x):
+        return num(x / native, MEASURED) if native else {"state": "unresolved",
+                                                         "reason": "native delta 0"}
+    return {"native_delta": num(native, MEASURED), "direct": num(direct, EXACT, "P07"),
+            "attention_rest": num(attn - direct, EXACT, "P07"),
+            "mlp": {k: num(v, MEASURED if k == "mlp_remainder" else EXACT, "P15")
+                    for k, v in mlp.items()},
+            "norm": num(norm_term, EXACT), "stream_rounding": num(stream, MEASURED),
+            "rounding": num(rounding, MEASURED), "closure": num(total - native, MEASURED),
+            "indirect_share": share(native - direct),
+            "shares": {"attention_rest": share(attn - direct), "gate": share(mlp["gate"]),
+                       "up": share(mlp["up"]), "interaction": share(mlp["interaction"]),
+                       "remainder": share(mlp["mlp_remainder"] + norm_term + stream
+                                          + rounding)},
+            "layers": layers}
+
+
+def _pullback(run: Any, j: int, layer: int, ld: Any, lam: Any) -> Any:
+    """``(I + J_M)^T lam`` at the native ``r`` of the layer (``finite.mlp_pullback``, P14) as
+    a vector product: ``ld = W_down^T lam``, ``y = W_gate^T (u S'(g) ld) + W_up^T (S(g) ld)``,
+    ``J_N^T y = rho gamma y - rho^3/d ((gamma r) . y) r``; the matrices are never formed."""
+    from .finite import silu, silu_d1
+
+    module = layer_module(run.adapter, layer)
+    norm = module.post_attention_layernorm
+
+    def port(name):
+        return f64(run.read(f"t{j}.L{layer}.{name}")).reshape(-1)
+
+    r, g, u = port("r"), port("g"), port("u")
+    y = f64(module.mlp.gate_proj.weight).T @ (u * silu_d1(g) * ld) + \
+        f64(module.mlp.up_proj.weight).T @ (silu(g) * ld)
+    gamma = f64(norm.weight).reshape(-1)
+    rho = float((r.pow(2).mean() + float(norm.variance_epsilon)) ** -0.5)
+    return lam + rho * gamma * y - (rho ** 3 / r.numel()) * float((gamma * r) @ y) * r
+
+
+def split(run: Any, binding: Any, reader: Any, *, donor: Any = None, dose: float = 1.0,
+          through: list[Any] | None = None) -> dict[str, Any]:
+    """``credit`` and ``indirect`` of one binding under ``edit_bindings(run, [binding],
+    reader.row, dose=dose, donor=donor)`` (the edited run is made and closed here)."""
     edited = edit_bindings(run, [binding], reader.row, dose=dose, donor=donor)
     try:
+        found = credit(run, edited, reader, binding)
         return {"edit": {"dose": num(float(dose), SUPPLIED),
                          "target": "zero" if donor is None else f"donor {_name(donor)}"},
-                "credit": credit(run, edited, reader, binding)}
+                "credit": found,
+                "indirect": indirect(run, edited, reader, binding, found=found, through=through)}
     finally:
         edited.close()
 
@@ -202,13 +339,16 @@ def _name(run: Any) -> str:
 
 
 def compact(found: dict[str, Any], *, store: Any = None, run: Any = None) -> dict[str, Any]:
-    """A table cell of ``split``: credit totals and the per-layer detail behind a
-    sha256-checked pointer (``core.bounded``)."""
+    """A table cell of ``split``: credit totals, the indirect parts and shares, and the per-layer
+    detail behind a sha256-checked pointer (``core.bounded``)."""
     from mdb.core.bounded import put_json
 
+    ind = found["indirect"]
     return {"edit": found["edit"], "credit": found["credit"]["total"],
             "closure_max": found["credit"]["closure_max"],
+            "indirect": {k: v for k, v in ind.items() if k not in ("layers", "shares")},
             "full": put_json(found, store=store, run=run)}
 
 
-__all__ = ["binding_cells", "compact", "credit", "edit_bindings", "split"]
+__all__ = ["adjoints", "binding_cells", "compact", "credit", "edit_bindings", "indirect",
+           "split"]

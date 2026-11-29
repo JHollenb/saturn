@@ -100,7 +100,8 @@ COLUMN_NOTES = {
     "sink_ratio": "t0 only: its value-vector norm over the median row's, median over layers",
     "causal": "status unknown (observed only) or a measured liveness result (analysis.liveness)",
     "finite": "finite split under an edit of the binding's cells (analysis.symbol_finite): "
-              "routing / payload / interaction credit at each attention output (P07)",
+              "routing / payload / interaction credit at each attention output (P07) and the "
+              "indirect parts (attention rest, MLP gate / up / interaction, norm, rounding)",
 }
 _PORTS = ("k", "v")
 
@@ -835,7 +836,8 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
       and a Neuronpedia link from the supplied ``neuronpedia`` id mapping.
     * ``finite`` (``"zero"`` or a donor run, scalar consumer): per binding on this page a
       ``finite`` cell (``symbol_finite.split``): its cells edited to zero (or to the donor's),
-      the key-cell credit (routing / payload / interaction per attention output).
+      the key-cell credit (routing / payload / interaction per attention output) and the
+      indirect parts; with a margin the per-layer detail adds the adjoint column.
     * A binding with more than 64 rows or definitions keeps the compact form for display and
       its full lists behind ``full`` (a sha256-checked JSON blob in ``store``, else held in
       memory on the run; ``core.bounded.load_json`` reads it).
@@ -921,11 +923,12 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
         if reader is None or not reader.scalar:
             raise Refusal("finite= needs a scalar consumer (a margin or a logit)")
     if finite is not None:
-        from .symbol_finite import compact, split
+        from .symbol_finite import adjoints, compact, split
 
+        lam = adjoints(run, reader) if isinstance(reader.target, Margin) else None
         for b in range(offset, min(offset + limit, n)):
             entries[b]["view"]["finite"] = compact(
-                split(run, bindings[b], reader, donor=donor), store=store, run=run)
+                split(run, bindings[b], reader, donor=donor, through=lam), store=store, run=run)
     for b in range(offset, min(offset + limit, n)):
         view = entries[b]["view"]
         for name, path in (derive or {}).items():
