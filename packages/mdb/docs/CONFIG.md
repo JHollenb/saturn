@@ -93,6 +93,7 @@ The same tables can live in `pyproject.toml` as `[tool.mdb.model]`, `[tool.mdb.r
 | `records.sink` | text | none | `MDB_RECORDS_SINK`; older `MDB_RECORDS` | Record sink: every sealed record is appended there. A file, a directory (`records-<run>.jsonl` inside it), or a name containing `{run}`. See [BRANCHES-POOLS-HOLDS.md](BRANCHES-POOLS-HOLDS.md#custody-and-record-sinks-corecustodypy). |
 | `records.append` | bool | `false` | `MDB_RECORDS_APPEND` | Add to a sink file another run wrote (otherwise refused). |
 | `records.payloads` | bool | `true` | `MDB_RECORDS_PAYLOADS` | Also write large payloads to the sink. |
+| `records.plugins` | list of text | `[]` | `MDB_RECORDS_PLUGINS` (comma-separated) | Installed `mdb.sinks` entry points that receive every sealed record (names, or `all`). Installed alone, a sink receives nothing. Not from a project file. See [RECORDS.md](RECORDS.md#plug-in-sinks-mdbsinks). |
 | `custody.kernel_path` | text | none | `MDB_CUSTODY_KERNEL_PATH`; older `MDB_KERNEL_PATH` | Kernel path recorded in custody. Setting it declares custody. |
 | `serve.host` | text | `127.0.0.1` | `MDB_SERVE_HOST` | `mdb serve` bind host. A non-loopback host still needs `--allow-remote` on the command line. |
 | `serve.port` | integer 1 to 65535 | `8765` | `MDB_SERVE_PORT` | `mdb serve` port. |
@@ -125,7 +126,7 @@ The user file, `MDB_CONFIG`, the environment and the command line are yours. A p
 | Checkpoint store locations | yes, with no check of where they point | `storage.checkpoint_store`, `storage.endpoint`, `storage.checkpoint_cache` |
 | The project, the sink, the shared tensor store and the init file | only inside the project file's directory (after `~`, `..` and symbolic links are resolved) | `project.dir`, `records.sink`, `storage.shared_tensor_store`, `repl.init` |
 | Init file | parsed, but run only when the project directory is under a `repl.trusted_projects` entry of the user file (or the file is passed with `--init`); otherwise mdb prints a note and skips it | `repl.init` |
-| Files mdb overwrites, hosts it trusts, the trust list itself | no (an error naming `file:key`) | `repl.history`, `serve.allow_hosts`, `repl.trusted_projects` |
+| Files mdb overwrites, hosts it trusts, the trust list itself, where records are sent | no (an error naming `file:key`) | `repl.history`, `serve.allow_hosts`, `repl.trusted_projects`, `records.plugins` |
 
 The checkpoint store keys are not held to the project tree: a project file may name any store, endpoint or cache directory, and mdb writes checkpoints it fetches or publishes into `storage.checkpoint_cache` when no project is attached, wherever that points. The user file ranks below a project file, so to override one, use the environment or an `MDB_CONFIG` file; `mdb config show` names where each value came from.
 

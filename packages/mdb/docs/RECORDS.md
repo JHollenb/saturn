@@ -85,6 +85,29 @@ The 64-item list bound is about readable structure: a table of numbers is a colu
 of `num`s. Anything larger goes by pointer (a tensor blob or a `bounded.put_json` payload) as
 before.
 
+## Plug-in sinks (`mdb.sinks`)
+
+An installed package can receive every sealed record without anything in your repository and
+without mdb importing it. It declares an entry point in the `mdb.sinks` group whose target is a
+factory (a class, usually) called with no arguments; the object has `write(record: dict)` and
+may have `close()` (called at process exit):
+
+```toml
+[project.entry-points."mdb.sinks"]
+mlflow = "mdb_mlflow:Sink"
+```
+
+Installed alone, a sink receives nothing. Name it in `records.plugins`
+(`MDB_RECORDS_PLUGINS=mlflow`, a comma list, or `all` for every installed one; see
+[CONFIG.md](CONFIG.md); a project file may not set it). Then `seal_record` hands each record to
+it exactly once, in `custody.emit`, right after the `records.sink` file sinks: the logical record
+(with `execution`, not the stored form), as the sink's own deep copy, so a sink cannot change the
+record the caller holds or another sink sees. A record that is not sealed (`migrate_record`) is
+not sent. A named sink that is not installed or whose factory raises gets one `RuntimeWarning`
+and is skipped. A sink whose `write` raises gets one `RuntimeWarning` (later failures of that
+sink are silent) and keeps receiving records; sealing goes on either way. While
+`records.plugins` is empty no entry point is read.
+
 ## Checkpoint records (`checkpoint-state`)
 
 A checkpoint (`run.dump`, `dbg.checkpoint`, `Run.checkpoint(durable=...)`; see
@@ -106,6 +129,8 @@ v3 record of kind `checkpoint-state`. The tensors are not in the record. It poin
  "bytes": num(..., "measured"), "custody": {...},
  "store": {"uri"}}                                          # only when published to a store
 ```
+
+Every field, the state document and the JSON Schemas of both: [CHECKPOINT-SCHEMA.md](CHECKPOINT-SCHEMA.md).
 
 `store.uri` names the checkpoint store the blobs were published to (`s3://bucket/prefix` or a
 directory; no credentials). A record written without a store has no `store` field.

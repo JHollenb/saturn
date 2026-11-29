@@ -1,12 +1,16 @@
 """Plug-in lookup through entry points: how the engine reaches code it does not ship.
 
 Standard library only (``importlib.metadata``); nothing is imported until a name is asked for.
-Two groups are read:
+Three groups are read:
 
 * ``mdb.lanes`` (``VERB_GROUP``): command verbs. Each entry point is a callable
   ``main(argv: list[str]) -> int`` that receives the verb itself followed by its arguments.
 * ``mdb.lanes.exports`` (``EXPORT_GROUP``): attributes of the ``mdb`` package that the engine
   does not define (``name = "module:attribute"``), resolved lazily by ``mdb.__getattr__``.
+* ``mdb.sinks`` (``SINK_GROUP``): record sinks. Each entry point is a factory called with no
+  arguments; the object it returns has ``write(record: dict) -> None`` (and may have
+  ``close()``). ``core.custody`` hands it every sealed record while ``records.plugins``
+  (``MDB_RECORDS_PLUGINS``) names it; installed alone, a sink receives nothing.
 
 The experiment lanes (distribution ``mdb-lanes``, in the saturn-lab research repository) declare
 both groups. Distributions are found
@@ -20,6 +24,7 @@ from functools import lru_cache
 
 VERB_GROUP = "mdb.lanes"
 EXPORT_GROUP = "mdb.lanes.exports"
+SINK_GROUP = "mdb.sinks"
 PLUGIN_DIST = "mdb-lanes"
 
 
