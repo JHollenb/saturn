@@ -34,6 +34,7 @@ def test_engine_without_torch_names_the_extra():
 def test_model_without_transformers_names_the_extra(tmp_path):
     pytest.importorskip("torch")
     (tmp_path / "config.json").write_text('{"model_type": "qwen2"}')
+    (tmp_path / "model.safetensors").write_bytes(b"")
     done = _run("transformers", "engine", "--model", str(tmp_path), "--tokens", "1 5 9")
     assert done.returncode == 2, done.stderr
     assert "needs transformers" in done.stderr

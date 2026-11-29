@@ -991,6 +991,7 @@ def test_selfcheck_model_path_goes_through_load_local(tmp_path, monkeypatch):
 
     monkeypatch.setattr(selfcheck, "load_local", fake)
     (tmp_path / "config.json").write_text("{}")   # locate_model wants a checkpoint directory
+    (tmp_path / "model.safetensors").write_bytes(b"")
     code, report = _selfcheck(tmp_path, "--model", str(tmp_path), "--token-ids", "1,2,3,4,5,6",
                               "--tokens", "1")
     assert code == 0 and seen["path"] == str(tmp_path.resolve())

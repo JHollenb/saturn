@@ -131,7 +131,7 @@ def locate_model(name: str) -> Path:
         if not (path / "config.json").is_file():
             raise BadArgs(f"{path} is not a Hugging Face checkpoint directory "
                           "(config.json missing)")
-        return path.resolve()
+        return _weighted(path.resolve(), text)
     models = known_models()
     wanted = text.lower()
     tiers = (
@@ -141,7 +141,7 @@ def locate_model(name: str) -> Path:
     )
     for found in tiers:
         if len(found) == 1:
-            return models[found[0]]
+            return _weighted(models[found[0]], found[0])
         if found:
             raise BadArgs(f"model name {text!r} matches {len(found)} local models: "
                           f"{', '.join(sorted(found))}; give more of the name")
@@ -150,3 +150,12 @@ def locate_model(name: str) -> Path:
     known = ", ".join(sorted(models)[:12]) + (" ..." if len(models) > 12 else "")
     raise BadArgs(f"no directory and no cached model named {text!r} ({where}); nothing is "
                   f"downloaded. Cached: {known or 'none'}")
+
+
+def _weighted(path: Path, name: str) -> Path:
+    """``path``, refused when it has a config but no weight files (a cache entry that holds
+    only what a config lookup fetched)."""
+    if any(path.glob("*.safetensors")) or any(path.glob("*.bin")):
+        return path
+    raise BadArgs(f"{name} at {path} has a config.json but no weight files (*.safetensors, "
+                  "*.bin); nothing is downloaded: put the weights there or name another model")

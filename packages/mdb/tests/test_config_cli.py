@@ -220,6 +220,7 @@ def test_aliases_and_roots_resolve_the_same_everywhere(here, monkeypatch):
     root = here / "models"
     checkpoint = root / "org" / "small-model"
     _write(checkpoint / "config.json", "{}")
+    _write(checkpoint / "model.safetensors", "")
     monkeypatch.setenv("HF_HUB_CACHE", str(here / "empty-hub"))
     monkeypatch.delenv("HF_HOME", raising=False)
     monkeypatch.setenv("HOME", str(here / "home"))

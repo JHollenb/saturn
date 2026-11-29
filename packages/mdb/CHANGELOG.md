@@ -20,6 +20,8 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
   unreadable `1e2.67e+142`.
 - `print logits top=K` ranks by value (the largest logits, shown as `top:`); other ports still
   rank by magnitude (`top |v|:`). The result carries `rank` (`value` or `magnitude`).
+- A model name or directory whose checkpoint has a config.json but no weight files (a cache
+  entry left by a config lookup) is refused by name instead of failing inside transformers.
 - `info runs` says `N prompt tokens` (the prompt; `where` lists every token in context).
 
 ## [0.3.0] — 2026-11-29

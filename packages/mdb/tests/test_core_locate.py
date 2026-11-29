@@ -10,13 +10,15 @@ from mdb.core.errors import BadArgs
 from mdb.core.locate import cached_models, locate_model
 
 
-def _repo(cache, identifier, revisions=("abc",), main=None, config=True):
+def _repo(cache, identifier, revisions=("abc",), main=None, config=True, weights=True):
     repo = cache / ("models--" + identifier.replace("/", "--"))
     for index, revision in enumerate(revisions):
         snapshot = repo / "snapshots" / revision
         snapshot.mkdir(parents=True)
         if config:
             (snapshot / "config.json").write_text("{}")
+        if weights:
+            (snapshot / "model.safetensors").write_bytes(b"")
         stamp = time.time() - 100 + index
         os.utime(snapshot, (stamp, stamp))
     if main is not None:
@@ -45,6 +47,9 @@ def test_a_directory_is_taken_as_given(tmp_path, cache):
     with pytest.raises(BadArgs, match="config.json missing"):
         locate_model(str(checkpoint))
     (checkpoint / "config.json").write_text("{}")
+    with pytest.raises(BadArgs, match="no weight files"):
+        locate_model(str(checkpoint))
+    (checkpoint / "model.safetensors").write_bytes(b"")
     assert locate_model(str(checkpoint)) == checkpoint.resolve()
 
 
@@ -74,3 +79,12 @@ def test_a_repository_without_a_config_is_not_a_model(cache):
     assert "EleutherAI/broken" not in cached_models()
     with pytest.raises(BadArgs):
         locate_model("broken")
+
+
+def test_a_cached_config_without_weights_is_refused_by_name(cache):
+    """A config-only cache entry (what a config lookup leaves) is named, not handed to
+    transformers to fail on."""
+    _repo(cache, "Qwen/Qwen2.5-7B", weights=False)
+    with pytest.raises(BadArgs, match="Qwen/Qwen2.5-7B at .* no weight files") as caught:
+        locate_model("qwen2.5-7b")
+    assert "nothing is downloaded" in caught.value.message
