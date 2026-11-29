@@ -17,11 +17,44 @@ intended: the record says what ran. A project file is trusted less than the user
 
 ### Added
 
-- `mdb.machines.x86` no longer reads `MDB_TORCHX86_SRC` / `MDB_ISA_BENCH_SRC` or edits `sys.path`:
-  torchx86 and `isa_bench` are optional dependencies imported normally. Install isa-bench
-  (`pip install -e <isa-bench checkout>`) and capstone, and put `<isa-bench>/models/torchx86/src`
-  (torchx86 has no packaging of its own) on `PYTHONPATH`; without them `torchx86()` raises an
-  ImportError saying so, and the x86 tests skip. `machines` joined the import-contract layers.
+- `mdb.machines`: machines beside the decoder engine (a `Program` protocol: sites, typed read and
+  write sets, clock domains). `mdb.machines.x86` debugs an x86-64 binary executed by torchx86 in
+  batched lanes: `x86.attach(program_dir, input, donors=, device=, cap=)` returns a `BinRun`
+  with an x86 address grammar (`i<t>.rax`, `<pc>#<k>.mem[...]`, `init.`) and the verbs `step`,
+  `next`, `finish`, `reverse_step`, `seek`, `cont`, `reverse_cont`, breakpoints and watches,
+  `print`, `x`, `reads`, `set`, `fork`, `compare`, `hold`, `checkpoint`, `restart`, `forecast` /
+  `verify`, `whatif` (verdicts `effect`, `no effect`, `path-diverged`, `fault`,
+  `nonterminating`, with total and frozen-selection effects), `sweep` (a patch grid on lanes) and
+  `symbols` (symbol-table recovery by intervention over donors; `method_v2` is a post-hoc
+  variant). `BinRun.cone()` gives the answer's backward dependence cone and
+  `BinRun.interchange(addr, donors)` patches a whole block from many donors, batched over base
+  runs and pooled by `mdb.analysis.donors`. `mdb.machines.x86.mlp` reads torchx86's ALU dispatch
+  as gated-MLP sites (`i<t>.mlp.up|gate|f|down`) with blind attribution. New record kinds
+  `machine-forecast`, `machine-verify`, `machine-whatif`, `machine-whatif-result`; recovered
+  tables and maps are `symbol-table` (`mdb-symbol-table-v1`, machine bindings) and `circuit-map`
+  records ([docs/RECORDS.md](docs/RECORDS.md), [docs/SYMBOL-TABLE-SCHEMA.md](docs/SYMBOL-TABLE-SCHEMA.md)).
+  torchx86 and `isa_bench` are optional dependencies imported normally (install isa-bench and
+  capstone, put `<isa-bench>/models/torchx86/src` on `PYTHONPATH`); without them `torchx86()`
+  raises an ImportError saying so, and the x86 tests skip. `machines` is an import-contract layer.
+- Donor counts (`mdb.analysis.donors`): every verdict carries `donors {n, informative}` and a
+  `label` (`no effect (1 donor)`, `no effect (1 donor, not informative: ...)`, `no effect (16
+  donors, 12 informative)`); informative means the patched value differs bitwise from the base's.
+  Multi-donor mode: `donors.whatif(run, ADDR, values, consumer)`, `donors.compare`,
+  `Pool.donors(item, n, seed=)`, `donors=[runs]` on `liveness` (resample instead of zero) and
+  `reads` (the donor's `p` instead of 0), and in the REPL `sweep PORT = A,B,C` (one sweep per
+  origin; per cell `n_effect` / `n_informative` and the single-origin nulls another origin
+  overturns).
+- `mdb.analysis.paths` and `whatif ... path=true`: after a port edit, the downstream attention
+  argmax moves (`path-diverged`: first, count, heads, ties) and the paired total against
+  frozen-selection effect (`hold t*.L>=k.p` at the unedited reference).
+- `mdb.analysis.units` and `explain M[a,b] units=K`: the K MLP units of largest contribution and
+  the K selected but zero-valued units (gate on, contribution ~0), which a contribution ranking
+  never lists.
+- `mdb.analysis.bridge` (library only): a batched functional forward over a small Llama-family
+  model (`Fwd`, with `edit`/`hold`/`capture`) and `transplant`, `paired` + `channel`, `pairs`,
+  `class_swap`, `bridge_verdict` and `attach_mask`. `mdb.analysis.novelty` (library only):
+  `bridge_share`, `novelty` (`novel` / `input re-encoding` / `no bridge code` / `undecidable`),
+  `permutation_null`, `answer_separable`, `walk_back`.
 
 - Checkpoint stores (#517, `mdb.core.checkpoint_store`): a project checkpoint is also
   published to an S3-compatible bucket (`s3://bucket/prefix`, MinIO; boto3 via the new `s3`
@@ -94,14 +127,15 @@ intended: the record says what ran. A project file is trusted less than the user
   `load_local` (dtype, device; a name or alias as `path`), `tiny_model` (dtype), `open_tiny`,
   `attach` (project dir and session; `project=False` for none), `custody.declare`
   (kernel_path), `custody.records_to` and `Debugger.records_to` (sink, append, payloads).
-- saturn-pub 0.4.2 (mdb now requires `saturn-pub>=0.4.2`): `shared_store.set_shared_store(root)`
+- saturn-pub 0.4.2 (superseded by the 0.4.3 requirement above): `shared_store.set_shared_store(root)`
   names the shared tensor pool explicitly (before `MDB_SHARED_TENSOR_STORE` and
   `.mdb-storage.json`); `shared_store_root()` reads it.
   mdb passes `[storage] shared_tensor_store` through it and does not change the environment.
 - Trust model for project files (they may come from a cloned repository): a project file may
   not set `repl.history`, `serve.allow_hosts` or `repl.trusted_projects`; its `project.dir`,
   `records.sink`, `storage.shared_tensor_store` and `repl.init` must resolve inside its
-  directory; its init file runs only from a directory listed in the user file's
+  directory (`storage.checkpoint_store`, `endpoint` and `checkpoint_cache` are not checked and
+  may point anywhere); its init file runs only from a directory listed in the user file's
   `[repl] trusted_projects` (or when passed with `--init`). Discovery skips files the user does
   not own, and outside a repository and the home directory looks only in the working
   directory. An unparseable `pyproject.toml` without `[tool.mdb]` is skipped.
@@ -150,9 +184,15 @@ intended: the record says what ran. A project file is trusted less than the user
 - Loading a checkpoint or core file on another dtype, device or weights is refused unless
   `replica=True` (before: an automatic replica).
 - `Debugger.checkpoint` adds a `checkpoint-state` record next to the `checkpoint` record, so a
-  project lists both. Its `checkpoint` record and recipe are unchanged. Record ids of
-  everything else are unchanged (`examples/00-hello-tiny` prints `d0c1d6c733c4bfa1`; REPL
-  goldens pass).
+  project lists both. Its `checkpoint` record and recipe are unchanged.
+- Record ids: verdicts now carry `donors` and `label`, so a record whose body stores donor
+  fields has a new id for the same inputs: `sweep` (its table gains `informative`, its cost the
+  extra probes) and `prompt-set` (`each` summaries list more fields per item). A `whatif`
+  record is the prediction sealed before the native run and holds no verdict.
+  `examples/00-hello-tiny` (a forecast) prints the same `d0c1d6c733c4bfa1`.
+- Output: a null verdict prints its donors (`no effect (1 donor)`); `sweep` prints a `nulls:`
+  line and reads the base value at every cell, so it runs more probes (the `prompt_rows` golden:
+  11 -> 34); `each` summaries list more fields per item.
 - `--device` applies to tiny models (`mdb engine tiny:qwen2 --device cuda`, `mdb serve --tiny`,
   `open_tiny(device=)`, the selfcheck). It used to be accepted and ignored: tiny models always
   ran on the CPU.
@@ -163,8 +203,8 @@ intended: the record says what ran. A project file is trusted less than the user
   `--device` used to be accepted and ignored.
 - Selfcheck: `--tokens N` is now `--generate N` and `--json PATH` is now `--out PATH`. The old
   flags still work and print a notice on stderr.
-- `mdb lanes public --local` defaults to mdb's `[model] dtype` (bf16), the same as `mdb engine`
-  and `mdb serve`. It used to default to fp32, so the same checkpoint opened in a different
+- mdb-lanes (`packages/mdb-lanes`): `mdb lanes public --local` defaults to mdb's `[model] dtype`
+  (bf16), the same as `mdb engine` and `mdb serve`. It used to default to fp32, so the same checkpoint opened in a different
   numeric scope and session. `--tiny` lanes decoders stay CPU fp32, which is the only dtype
   they build.
 - The Python defaults of `load_local`, `tiny_model`, `open_tiny`, `attach`, `records_to` and
@@ -179,10 +219,15 @@ intended: the record says what ran. A project file is trusted less than the user
   not a traceback.
 - A refused record sink stays an error after `custody.declare()` or `custody.clear()`; it used
   to be cleared, and records then sealed with no sink file and no error.
-
-- A record sink from the environment (`MDB_RECORDS`) was not opened when a script declared
-  custody in code (`custody.declare`, `dbg.custody`) before the first record was sealed: the
-  records were sealed but never written to the file. The sink now opens in both orders.
+- `compare A B consumer=C` was refused (only `--consumer C` parsed), though its usage, the
+  README and the other consumer verbs say `consumer=C`. Both forms work.
+- `DynamicCache` is truncated by a negative count (`rows.crop_to`), which both the pinned and
+  the newest transformers accept; newer releases refuse the absolute length that
+  `probe.suffix_sweep`, `probe.span_mask` and `liveness` passed to `crop`.
+- `mdb records migrate --help` and `mdb records verify --help` print their usage instead of
+  treating `--help` as a path; `mdb engine --help` names the program `mdb engine` (not `python
+  -m mdb.repl`); `mdb serve --help` describes live mode and the loopback-only binding; the
+  top-level help shows `mdb serve --project` as optional.
 
 ### Deprecated
 
@@ -242,8 +287,8 @@ seals. Format, bounds and migration: [docs/RECORDS.md](docs/RECORDS.md).
   known remaining costs).
 - `probe.span_mask(run, spans, suffix, letters=, X=)`: answer-step span masking over a stored
   sequence (`mask`, `zero`, `mask_last` at every layer and head, all arms batched against one
-  prefix cache), with a null arm and a cache-free check; `probe.suffix_sweep` no longer binds a
-  hint.
+  prefix cache), with a null arm and a cache-free check; `probe.suffix_sweep` needs a `hint` binding only
+  when the `M2` or `M3` arm is requested (the default arms include both).
 - saturn-pub (same version, 0.4.1): `residency="streamed"` takes two transport options, off by
   default: `prefetch=True` (needs `pin_host=True`; copies the predicted next block on a side
   CUDA stream; modules under 4 MiB are copied inline) and `host_embedding=True` (embedding rows
