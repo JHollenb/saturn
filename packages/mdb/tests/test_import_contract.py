@@ -14,6 +14,9 @@ Engine set: ``mdb/__init__.py``, ``mdb/cli.py``, ``mdb/__main__.py`` and every m
    a function-local convenience). The marker never excuses rule 1 or rule 3.
 3. ``from mdb import NAME`` inside the engine names only engine subpackages/modules or the
    engine's own exports (a lane export would reach lane code through the plug-in).
+4. Inside ``mdb.analysis`` the sublayers import only downward at module level:
+   numerics < predict < measure < circuits < symbols < features < the package facade.
+   Function-local upward imports are listed in ``ALLOWED_LOCAL_UPWARD``, which may only shrink.
 """
 from __future__ import annotations
 
@@ -165,3 +168,108 @@ def test_the_checker_catches_each_kind_of_violation(tmp_path, monkeypatch):
     assert "['BenchSession']" in found
     assert "mdb_lanes.x" in found
     assert "['Project']" in found  # the marker excuses only engine-to-engine upward imports
+
+
+# Rule 4: sublayers of mdb.analysis. Module-level imports go only downward (or within the same
+# sublayer) in this order; the package facade (mdb/analysis/__init__.py) sits above them all.
+SUBLAYERS = ("numerics", "predict", "measure", "circuits", "symbols", "features")
+SUBRANK = {**{name: i for i, name in enumerate(SUBLAYERS)}, "facade": len(SUBLAYERS)}
+
+# Function-local upward imports that exist today, as (importer, imported module). This list may
+# only shrink: a new upward import fails, and so does an entry whose import has gone.
+ALLOWED_LOCAL_UPWARD = {
+    ("mdb.analysis.numerics.verdict", "mdb.analysis.measure.donors"),
+    ("mdb.analysis.predict.propagate", "mdb.analysis.measure.donors"),
+    ("mdb.analysis.symbols.components", "mdb.analysis.features.sae"),
+    ("mdb.analysis.symbols.table", "mdb.analysis.features.sae"),
+}
+
+
+def _sublayer(module):
+    parts = module.split(".")
+    if parts[:2] != ["mdb", "analysis"]:
+        return None
+    if len(parts) == 2:
+        return "facade"
+    return parts[2] if parts[2] in SUBLAYERS else "?"
+
+
+def _scoped_imports(module, path):
+    """``(line, imported module, names, local)`` of every import statement in ``module``;
+    ``local`` is True inside a function body (class bodies run at import, so they count as
+    module level)."""
+    tree = ast.parse(path.read_text(), filename=str(path))
+    out = []
+
+    def visit(node, local):
+        for child in ast.iter_child_nodes(node):
+            inner = local or isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef,
+                                                ast.Lambda))
+            if isinstance(child, ast.Import):
+                out.extend((child.lineno, a.name, (), local) for a in child.names)
+            elif isinstance(child, ast.ImportFrom):
+                target = _resolve(module, path, child.level, child.module)
+                out.append((child.lineno, target, tuple(a.name for a in child.names), local))
+            visit(child, inner)
+
+    visit(tree, False)
+    return out
+
+
+def _sublayer_violations():
+    """(module-level upward imports, function-local upward imports) inside mdb.analysis."""
+    modules = {m: p for m, p in _engine_modules().items() if _sublayer(m) is not None}
+    upward, local_upward = [], set()
+    for module, path in modules.items():
+        mine = _sublayer(module)
+        if mine == "facade":
+            continue
+        for line, imported, names, local in _scoped_imports(module, path):
+            for target in _targets(imported, names):
+                reached = _sublayer(target)
+                if reached is None or (target not in modules and reached != "facade"):
+                    continue
+                if reached == "?" or mine == "?":
+                    upward.append(f"{path.relative_to(SRC.parent)}:{line} {target} is in no "
+                                  "analysis sublayer")
+                elif SUBRANK[reached] > SUBRANK[mine]:
+                    if local:
+                        local_upward.add((module, target))
+                    else:
+                        upward.append(f"{path.relative_to(SRC.parent)}:{line} ({mine}) imports "
+                                      f"upward at module level: {target} ({reached})")
+    return upward, local_upward
+
+
+def test_analysis_sublayers_import_only_downward_at_module_level():
+    upward, _ = _sublayer_violations()
+    assert not upward, "\n".join(upward)
+
+
+def test_analysis_function_local_upward_imports_only_shrink():
+    _, local_upward = _sublayer_violations()
+    new = sorted(local_upward - ALLOWED_LOCAL_UPWARD)
+    gone = sorted(ALLOWED_LOCAL_UPWARD - local_upward)
+    assert not new, f"new function-local upward imports: {new}"
+    assert not gone, f"remove from ALLOWED_LOCAL_UPWARD (the import has gone): {gone}"
+
+
+def test_the_sublayer_checker_catches_upward_imports(tmp_path, monkeypatch):
+    """The sublayer rule is live: a planted module-level and a planted function-local upward
+    import each fail; a downward one does not."""
+    root = tmp_path / "mdb"
+    (root / "analysis").mkdir(parents=True)
+    (root / "analysis" / "__init__.py").write_text("")
+    for sub in SUBLAYERS:
+        (root / "analysis" / sub).mkdir()
+        (root / "analysis" / sub / "__init__.py").write_text("")
+    (root / "analysis" / "numerics" / "a.py").write_text("from ..predict.b import x\n")
+    (root / "analysis" / "predict" / "b.py").write_text(
+        "from ..numerics.a import y\n\n\ndef f():\n    from ..features.c import z\n")
+    (root / "analysis" / "features" / "c.py").write_text("from mdb.analysis.symbols import d\n")
+    (root / "analysis" / "symbols" / "d.py").write_text("")
+    monkeypatch.setattr(__import__(__name__), "SRC", root)
+    upward, local_upward = _sublayer_violations()
+    assert len(upward) == 1
+    assert "imports upward at module level: mdb.analysis.predict.b" in upward[0]
+    assert local_upward == {("mdb.analysis.predict.b", "mdb.analysis.features.c")}
