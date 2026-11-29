@@ -19,6 +19,7 @@ import json
 import math
 import re
 from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import Any
 
 from mdb.core import address as addresses
@@ -1956,8 +1957,18 @@ def _op_reverse_continue(ctx):
 
 # --------------------------------------------------------------------------- slots
 
-slot("export", "Export a walkthrough bundle of records and pointers",
-     "walkthrough export has no command yet; sealed records stay in the project store")
+@op("export", "Write a durable checkpoint and the records that reference it to a new directory "
+    "another project imports (start from=DIR)",
+    Arg("name", "str", required=True, help="a durable checkpoint name (checkpoints)"),
+    Arg("to", "str", required=True, positional=False, help="the bundle directory (new or empty)"),
+    effect="mutate", needs_live=False, usage="export NAME to=DIR")   # it writes a directory
+def _op_export(ctx, name, to):
+    if ctx.debugger is None:
+        raise Refused("no model attached; use mdb.attach(model) or --tiny")
+    manifest = ctx.debugger.export_bundle(name, to)
+    return {"export": name, "path": str(Path(to).expanduser().absolute()),
+            "state": manifest["state"], "checkpoint": manifest["checkpoint"],
+            "recipe": manifest["recipe"], "records": manifest["records"]}
 
 # old private names, kept for one commit
 _target, _value_source, _finite_limit = resolve_target, value_source, finite_limit

@@ -576,6 +576,27 @@ class Debugger:
         self.live = run
         return run
 
+    def export_bundle(self, name: str, path: Any) -> dict[str, Any]:
+        """Write durable checkpoint ``name`` and the records that reference it to the directory
+        ``path`` (``engine.bundle``); another project imports it with ``import_bundle`` or
+        ``start from=PATH``. Returns the manifest."""
+        from mdb.engine import bundle
+
+        try:
+            return bundle.write(self._project("export"), name, path, session_id=self.session_id)
+        except ValueError as error:
+            raise Refused(str(error)) from error
+
+    def import_bundle(self, path: Any) -> dict[str, Any]:
+        """Import the bundle at ``path`` into this debugger's project; returns its
+        checkpoint-state record (``start from=NAME`` and ``restart NAME`` then find it)."""
+        from mdb.engine import bundle
+
+        try:
+            return bundle.read(self._project("import"), path)
+        except ValueError as error:
+            raise Refused(str(error)) from error
+
     def load_checkpoint(self, ref: Any, *, store: Any = None) -> Any:
         """The checkpoint ``ref`` names (``run_from``), read and checked, not yet run; a record
         id this project lacks comes from ``store`` (else ``[storage] checkpoint_store``)."""

@@ -525,7 +525,7 @@ authority if they differ. The REPL, `--json` mode, the server's `POST /api/v1/s/
 | `each` | `each SET [at=ADDR] [prefill=K\|@ROLE] [shard=K/N] [keep]: OP LINE [; OP LINE ...]` | native | Run one op line on every prompt of a set (one run per prompt): one result per prompt and a summary (n, mean, min, max, sign agreement, verdict counts) |
 | `enable` | `enable [ID ...]` | mutate | Enable breakpoints and watches (all when no ids are given) |
 | `explain` | `explain M[a,b]\|ADDR [units=K]` | read | Exact accounting of a margin M[a,b] or of one port, with proof IDs and the measured remainder (cursor at the row's logits/sample) |
-| `export` | `export` | not built yet | Export a walkthrough bundle of records and pointers |
+| `export` | `export NAME to=DIR` | mutate | Write a durable checkpoint and the records that reference it to a new directory another project imports (start from=DIR) |
 | `feature` | `feature ID layer=L [sae=NAME] [top=K]` | read | Life of one SAE feature along the cursor's row: its encoder probe at every residual port (h, r, h_out), where it first crosses the site's top-k threshold, and which attention/MLP (heads, neurons) write it |
 | `features` | `features ADDR [top=K] [sae=NAME] [consumer=M[a,b]] [lens=N] [circuit=true] [match=UNIT] \| features L*.h_out consumer=M[a,b]` | navigate | SAE features at a residual port with the error row; with a consumer, each feature's, the bias's and the error's exact direct effect and the closure (L*.h_out: per-layer profile of what the SAE drops) |
 | `feed` | `feed ID [ID ...]` | navigate | Forced tokens: run each row to sample with the given id in place of the greedy argmax, commit it, and stop at the next row's start |
@@ -1117,6 +1117,15 @@ checkpoints`) lists the project's checkpoints with their record ids in any later
 `start from=NAME` (or `from=ID`) starts a new run there;
 `mdb.resolve(pointer, project=..., session=dbg)` turns an occurrence pointer into a tensor.
 
+`export NAME to=DIR` (`dbg.export_bundle(name, dir)`) writes the checkpoint `NAME` (state record
+and tensor blobs, its `checkpoint` record and replay recipe) and every project record that names
+the state's record id (records about runs started from it, such as a stored `sweep`) to a new
+directory: `bundle.json`, `records/`, `recipes/`, `tensors/`, each blob and record checked by
+sha256 and seal. In another project `start from=DIR` imports it and starts there (bit-identical
+on the same model and execution; `verify=true` replays the recipe); afterwards `start from=NAME`,
+`restart NAME` and `checkpoints` find it (`dbg.import_bundle(dir)` imports without starting).
+Records that are sealed but not stored in the project index (a REPL `whatif`) are not included.
+
 ## Branches, pools, holds, checkpoints, custody
 
 Debugger objects for the loops an experiment script otherwise writes by hand (several branches from one checkpoint, sets of donor values, frozen attention, saved prefixes, provenance), all in [docs/BRANCHES-POOLS-HOLDS.md](docs/BRANCHES-POOLS-HOLDS.md):
@@ -1426,7 +1435,6 @@ in the 0.2.0 section; later releases add none).
 ## Not built yet
 
 - `trace(project=)`.
-- `export` (a walkthrough bundle of records and pointers): the verb answers "not built yet".
 - `mdb serve --model` on a remote GPU machine with the REPL connected through a tunnel has not been
   run end to end; no port program for FLUX.2 Klein.
 - gemma and gemma2 port programs; loading a stored named symbol into a new session.

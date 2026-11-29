@@ -40,7 +40,9 @@ _UNSET = object()
 STALE = {"read": [], "navigate": ["frame", "timeline"], "mutate": ["frame", "timeline", "tables"],
          "native": ["frame", "timeline", "tables"]}
 # Local REPL commands the web console refuses: they read or write files on the server, or end it.
-CONSOLE_REFUSED = ("source", "record", "quit")
+CONSOLE_REFUSED = ("source", "record", "quit", "export")
+EXPORT_REFUSED = ("`export` writes a directory on the server and is not available from the web; "
+                  "run it in a local REPL or call Debugger.export_bundle")
 # `promptset load` / `set load` read a file on the server (and its error text says whether the
 # file exists): refused on the console and the op route; a set is sent inline (`promptset define`).
 SET_LOAD_REFUSED = ("`promptset load` reads a file on the server and is not available from the "
@@ -267,6 +269,8 @@ class LiveSession:
             self.running = name
             if name == "promptset" and args.get("action") == "load":
                 return error_json(Refused(SET_LOAD_REFUSED))
+            if name == "export":
+                return error_json(Refused(EXPORT_REFUSED))
             try:
                 return dispatch(self.ctx, name, args)
             except OpError as error:

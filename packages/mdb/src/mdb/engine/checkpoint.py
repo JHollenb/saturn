@@ -1206,8 +1206,9 @@ def find_named(project: Any, name: str | None, *, session_id: str | None = None,
 
 
 def load(ref: Any, *, project: Any = None, store: Any = None) -> Any:
-    """A checkpoint from a path, a record id or checkpoint name (with ``project``: the newest
-    ``checkpoint-state`` of that name) or a loaded object. A record id
+    """A checkpoint from a path, a bundle directory (``engine.bundle``: imported first), a record
+    id or checkpoint name (with ``project``: the newest ``checkpoint-state`` of that name) or a
+    loaded object. A record id
     the project does not hold is fetched from ``store`` (else ``[storage]
     checkpoint_store``) into the project, or into the local cache project when none is
     attached (``mdb.core.checkpoint_store.cache_project``)."""
@@ -1217,6 +1218,11 @@ def load(ref: Any, *, project: Any = None, store: Any = None) -> Any:
 
     if isinstance(ref, (Checkpoint, core_file.CoreFile)):
         return ref
+    from .bundle import is_bundle, read
+
+    if is_bundle(ref):     # an exported bundle: imported into the project (or the cache project)
+        target = project if project is not None else stores.cache_project()
+        return load_record(target, read(target, ref))
     remote = stores.configured(store)
     if isinstance(ref, Mapping) and "id" in ref and ref.get("kind") == KIND:
         ref = ref["id"]

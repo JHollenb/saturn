@@ -10,6 +10,10 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
   A+B) or per cell: `path-diverged` with the total and frozen-selection effects (sweep: tables
   `path_diverged` and `frozen_delta`, about 3x the cells' layer calls, one origin). Requests
   `mdb-verdict-path-diverged`.
+- `export NAME to=DIR` (was "not built yet"), `Debugger.export_bundle` / `import_bundle`: a
+  durable checkpoint, its recipe and the project records that name its state record id, as one
+  directory; `start from=DIR` in another project imports it and starts there (`engine.bundle`).
+  The web console and the op route refuse `export` (it writes a directory on the server).
 - `whatif ADDR donors=A,B,C|PATTERN --consumer C [path=true]`: one measurement per donor run's
   value at ADDR, pooled (`donors.whatif`; a cache cell goes to `donors.whatif_cells`). Request
   `mdb-donors-whatif-cache-cells`.

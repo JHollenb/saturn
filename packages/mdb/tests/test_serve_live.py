@@ -230,9 +230,13 @@ def test_the_console_prints_what_the_repl_prints(live, tmp_path):
 
 def test_the_console_refuses_file_commands(live):
     c = _client(create_app(live.debugger.project.root, port=PORT, live=live))
-    for line in ("source /etc/passwd", "sou /etc/passwd", "record /tmp/x", "quit"):
+    for line in ("source /etc/passwd", "sou /etc/passwd", "record /tmp/x", "quit",
+                 "export pre to=/tmp/x"):
         text = c.post(f"/api/v1/s/{live.sid}/console", json={"line": line}).json()["data"]["text"]
         assert "not available from the web console" in text, line
+    response = c.post(f"/api/v1/s/{live.sid}/op", json={
+        "op": "export", "request_id": "e1", "args": {"name": "pre", "to": "/tmp/x"}})
+    assert response.status_code == 409 and "writes a directory" in response.text
 
 
 def test_promptset_load_is_refused_on_the_console_and_the_op_route_but_inline_works(live):
