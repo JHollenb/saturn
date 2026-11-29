@@ -207,6 +207,13 @@ def test_supplied_forecast_seals_and_is_judged(debugger):
     assert small["native_effect"] is False and small["sign_agrees"] is None
 
 
+def test_duplicate_feature_ids_refuse(debugger, basis):
+    run = _run(debugger)
+    f = components.component_binding(run, "c", "cache.L1.v[kv0,row=2]", basis).active[0]
+    with pytest.raises(Refusal, match=rf"\[{f}\]"):
+        components.component_binding(run, "c", "cache.L1.v[kv0,row=2]", basis, features=[f, f])
+
+
 def test_offline_component_binding_equals_live_bitwise(debugger, basis, tmp_path):
     """SC5: a capture of h (and the value cache) at declared rows builds the same binding as the
     live run, bitwise, with no forward pass; the capture survives save/load; provenance says so."""

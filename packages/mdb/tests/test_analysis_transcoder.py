@@ -87,6 +87,14 @@ def test_binding_partitions_the_write(setup):
         components.transcoder_binding(run, "x", "cache.L1.v[kv0,row=2]", tc)
 
 
+def test_duplicate_feature_ids_refuse(setup):
+    dbg, tset, run = setup
+    tc = tset.get(LAYER)
+    f = components.transcoder_binding(run, "mlp", f"t4.L{LAYER}.m", tc).active[0]
+    with pytest.raises(Refusal, match=rf"\[{f}\]"):
+        components.transcoder_binding(run, "x", f"t4.L{LAYER}.m", tc, features=[f, f])
+
+
 def test_feature_removal_through_branches(setup):
     dbg, tset, run = setup
     tc = tset.get(LAYER)

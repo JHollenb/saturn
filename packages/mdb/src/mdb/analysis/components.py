@@ -247,6 +247,9 @@ def component_binding(run: Any, name: str, cell: str, basis: Any, *,
     dec = basis.decompose(h)
     acts = {int(f): float(a) for f, a in zip(dec.ids, dec.acts.tolist())}
     keep = list(dec.ids) if features is None else [int(f) for f in features]
+    twice = sorted({f for f in keep if keep.count(f) > 1})
+    if twice:
+        raise Refusal(f"features repeats id(s) {twice}: each feature is one component")
     comps: list[Component] = []
     lumped = torch.zeros_like(h64)
     for col, f in enumerate(dec.ids):
@@ -308,6 +311,9 @@ def transcoder_binding(run: Any, name: str, site: str, basis: Any, *,
     dec = basis.decompose(n, m)
     acts = {int(f): float(a) for f, a in zip(dec.ids, dec.acts.tolist())}
     keep = list(dec.ids) if features is None else [int(f) for f in features]
+    twice = sorted({f for f in keep if keep.count(f) > 1})
+    if twice:
+        raise Refusal(f"features repeats id(s) {twice}: each feature is one component")
     comps: list[Component] = []
     lumped = torch.zeros_like(dec.x)
     for col, f in enumerate(dec.ids):
