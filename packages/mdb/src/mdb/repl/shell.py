@@ -8,8 +8,8 @@ commands: ``help``, ``source [-k] FILE``, ``record [append] FILE|stop``, ``quit`
 No traceback ever reaches the user: an unexpected exception is an ``internal`` error (the
 registry converts it), Ctrl-C during a command prints ``interrupted at <where>`` and the
 session carries on. ``source`` stops at its first error (as gdb) unless ``-k``, and nests at
-most ``MAX_SOURCE_DEPTH`` deep. ``record`` is refused while sourcing, refuses an existing
-file unless ``append``, and creates files with mode 0600.
+most ``MAX_SOURCE_DEPTH`` deep. ``record`` is refused while sourcing (``--script`` and init
+files too), refuses an existing file unless ``append``, and creates files with mode 0600.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from mdb.ops.lines import (  # noqa: F401 - the parser moved to mdb.ops.lines; r
     _KEYWORD,
     ALIASES,
     SPECIAL,
+    WHY,
     _after,
     _break_args,
     _compare_args,
@@ -205,7 +206,8 @@ class Shell:
         if words and words[0] == "append":
             append, rest = True, (words[1] if len(words) > 1 else "")
         if self.depth:
-            raise BadArgs("record is not available from a sourced script")
+            raise BadArgs("record is not available from a script (--script, an init file or "
+                          "`source`): type it at the prompt")
         if not rest:
             raise BadArgs("record [append] FILE | record stop")
         path = Path(rest).expanduser()
@@ -272,6 +274,8 @@ class Shell:
             lines.append("aliases: " + " ".join(f"{k}={v}" for k, v in sorted(ALIASES.items())
                                                 if k != v))
             return "\n".join(lines)
+        if verb == "why":
+            return WHY
         name = self.resolve(verb)
         if name in LOCAL:
             return {"help": "help [VERB]: list commands or describe one",
@@ -279,8 +283,9 @@ class Shell:
                               "error unless -k (keep going); nests at most "
                               f"{MAX_SOURCE_DEPTH} deep",
                     "record": "record [append] FILE|stop: write executed commands to FILE "
-                              "(refuses an existing file unless `append`; mode 0600; not "
-                              "available from a sourced script)",
+                              "(refuses an existing file unless `append`; mode 0600); "
+                              "interactive only: refused inside --script, an init file or "
+                              "`source`",
                     "quit": "quit: leave the debugger"}[name]
         item = ops[name].to_json()
         lines = [f"{item['usage']}", f"  {item['summary']}",

@@ -419,6 +419,12 @@ def parse(name: str, text: str) -> dict[str, Any]:
     return _generic(found, text)
 
 
+WHY = ("there is no `why` verb; to ask why an output came out as it did: `explain M[a,b]` "
+       "(at the logits) splits the margin exactly into its contributions, `backtrace` lists the "
+       "producer chain of the focus port, `reads SOURCE --consumer C` finds the attention reads "
+       "that carry a row into a consumer, `circuit C` builds the circuit behind it")
+
+
 def resolve_verb(word: str, local: tuple[str, ...] = ()) -> str:
     """A verb as typed -> its op name: exact, alias, or unique prefix (``local`` adds the
     REPL's own commands to the candidates)."""
@@ -432,7 +438,7 @@ def resolve_verb(word: str, local: tuple[str, ...] = ()) -> str:
     if len(found) == 1:
         return found[0]
     if not found:
-        raise UnknownOp(f'undefined command "{word}"; try "help"')
+        raise UnknownOp(f'undefined command "{word}"; ' + (WHY if word == "why" else 'try "help"'))
     raise UnknownOp(f'ambiguous command "{word}": {", ".join(found)}')
 
 

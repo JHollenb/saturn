@@ -553,10 +553,16 @@ authority if they differ. The REPL, `--json` mode, the server's `POST /api/v1/s/
 | `where` | `where` | read | Show the cursor, its operator and the context tokens |
 | `x` | `x [ADDR] [COUNT] [OFFSET]` | read | Examine raw values: a bounded slice of the selected, flattened value |
 
+There is no `why` verb. To ask why an output came out as it did, start with `explain M[a,b]` at
+the logits (the margin split exactly into its contributions), then `backtrace` (the producer
+chain of a port), `reads SOURCE --consumer C` (the attention reads that carry a row into the
+consumer) or `circuit C`.
+
 The REPL's own commands, outside the registry: `help [VERB]` (list commands or describe one),
 `source [-k] FILE` (run commands from a file; stops at the first error unless `-k`; nests at
 most 16 deep), `record [append] FILE|stop` (write the executed commands to FILE; an existing file
-is refused unless `append`; mode 0600; not from a sourced script) and `quit`. Aliases: `s` step,
+is refused unless `append`; mode 0600; interactive only, refused inside `--script`, an init file
+or `source`) and `quit`. Aliases: `s` step,
 `n` next, `c` continue, `b` break, `p` print, `bt` backtrace, `u` until, `d` delete, `i` info,
 `l` list, `r` run, `q`/`exit` quit, `h` help, `rs`/`rn`/`rc` reverse-step/-next/-continue. A
 unique prefix resolves (`fin` is `finish`), and an empty line repeats the last motion command

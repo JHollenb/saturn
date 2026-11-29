@@ -197,7 +197,8 @@ def test_record_is_refused_while_sourcing_never_overwrites_and_is_0600(tmp_path)
     shell, out = _shell()
     shell.source(str(script))
     assert not victim.exists() and shell.record_to is None
-    assert "not available from a sourced script" in out.getvalue()
+    assert "not available from a script (--script" in out.getvalue()
+    assert "refused inside --script" in shell.help("record")
 
 
 def test_ctrl_c_during_a_command_prints_where_and_the_session_survives(monkeypatch):
