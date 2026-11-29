@@ -261,7 +261,7 @@ refused. Analysis records (`forecast`, `whatif`, `circuit`, `circuit test`, symb
 `sweep`) carry the split as `procedure: {prefill, first_row, prompt_rows}`.
 
 Tiny Qwen2 (bf16), clean `1 7 9 3 6 2`, corrupted `1 5 9 3 6 2` (row 1 differs), both stepped
-from row 0, real output (`tests/repl_golden/prompt_rows.mdb`):
+from row 0, real output (`tests/repl_golden/prompt_rows.out`), cut:
 
 ```
 (mdb) start name=clean prefill=0 1 7 9 3 6 2
@@ -282,8 +282,9 @@ sweep h = clean:h -> t5.M[4,9]  (12 cells; base -0.038208 [measured])
 L0    0 -8  0  0  0  0
 L1    0 -9 -2 -1 -1 +5
 cell: tenths of max |Δ| 0.014893 [measured] (9 caps); '.' < 1/20, '0' exact
-  top |Δ|: t1.L1 -0.014893 [measured], t1.L0 -0.011353 [measured], t5.L1 0.0081177 [measured], ...
-  cost: 78 layer calls (planned 78), 11 probes, 174 other transitions [measured] (wall time in the result: cost.seconds)
+  top |Δ|: t1.L1 -0.014893 [measured], t1.L0 -0.011353 [measured], t5.L1 0.0081177 [measured], t2.L1 -0.0029297 [measured], t4.L1 -0.0020142 [measured], t3.L1 -0.0019531 [measured], t0.L0 0 [measured], t0.L1 0 [measured]
+  nulls: 6 cells no effect (1 donor; 0 informative)
+  cost: 78 layer calls (planned 78), 34 probes, 174 other transitions [measured] (wall time in the result: cost.seconds)
   session unchanged at t5.logits
 ```
 
@@ -508,7 +509,7 @@ authority if they differ. The REPL, `--json` mode, the server's `POST /api/v1/s/
 | `down` | `down [N]` | navigate | Move the focus back toward its consumer, N times |
 | `each` | `each SET [at=ADDR] [prefill=K\|@ROLE] [shard=K/N] [keep]: OP LINE [; OP LINE ...]` | native | Run one op line on every prompt of a set (one run per prompt): one result per prompt and a summary (n, mean, min, max, sign agreement, verdict counts) |
 | `enable` | `enable [ID ...]` | mutate | Enable breakpoints and watches (all when no ids are given) |
-| `explain` | `explain M[a,b]\|ADDR` | read | Exact accounting of a margin M[a,b] or of one port, with proof IDs and the measured remainder (cursor at the row's logits/sample) |
+| `explain` | `explain M[a,b]\|ADDR [units=K]` | read | Exact accounting of a margin M[a,b] or of one port, with proof IDs and the measured remainder (cursor at the row's logits/sample) |
 | `export` | `export` | not built yet | Export a walkthrough bundle of records and pointers |
 | `feature` | `feature ID layer=L [sae=NAME] [top=K]` | read | Life of one SAE feature along the cursor's row: its encoder probe at every residual port (h, r, h_out), where it first crosses the site's top-k threshold, and which attention/MLP (heads, neurons) write it |
 | `features` | `features ADDR [top=K] [sae=NAME] [consumer=M[a,b]] [lens=N] [circuit=true] [match=UNIT] \| features L*.h_out consumer=M[a,b]` | navigate | SAE features at a residual port with the error row; with a consumer, each feature's, the bias's and the error's exact direct effect and the closure (L*.h_out: per-layer profile of what the SAE drops) |
@@ -543,7 +544,7 @@ authority if they differ. The REPL, `--json` mode, the server's `POST /api/v1/s/
 | `up` | `up [N] [PORT]` | navigate | Move the focus to a producer (toward the layer input), N times; `up PORT` picks the producer by name, the result lists the alternatives |
 | `verify` | `verify [ID ...]` | mutate | Compare open forecasts whose target the cursor has passed with the native values: native against the emulated prediction in dtype spacings, `confirmed` / `not confirmed` / `unresolved`, the rounding effect against exact, and the order proof; floor 1 dtype spacing |
 | `watch` | `watch ADDR [change\|level\|edge] [if PREDICATE]` | mutate | Watch an address: stop when it changes (or a predicate holds: level/edge); cache cells (cache.L<i>.k\|v) are evaluated at boundary stops only |
-| `whatif` | `whatif ADDR=EXPR [replace\|add\|scale\|mix DOSE] consumer=M[a,b]\|logits[i]\|ADDR` | navigate | Predicted, then natively measured change of a consumer under one edit; the session is left exactly where it was |
+| `whatif` | `whatif ADDR=EXPR [replace\|add\|scale\|mix DOSE] consumer=M[a,b]\|logits[i]\|ADDR [path=true]` | navigate | Predicted, then natively measured change of a consumer under one edit; the session is left exactly where it was |
 | `where` | `where` | read | Show the cursor, its operator and the context tokens |
 | `x` | `x [ADDR] [COUNT] [OFFSET]` | read | Examine raw values: a bounded slice of the selected, flattened value |
 
@@ -668,11 +669,13 @@ private branch, and restores the session (`tests/repl_golden/predict_whatif.out`
 
 ```
 (mdb) whatif L1.m = 0.5 add --consumer M[4,9]
-whatif t3.L1.m add 0.5 [supplied] -> t3.M[4,9]  (mode pending, record 44035dcd7864d219)
+whatif t3.L1.m add 0.5 [supplied] -> t3.M[4,9]  (mode pending, record 6d20c588e1d2db75)
   sealed  linear ΔM = 1.4572 [derived-local P14]   exact ΔM = 0.16513 [derived-exact]  bound 0.07029 [bound]  (operands forecast from t3.L1.a)   emulated ΔM = 0.16449 [derived-exact]
   native  ΔM = 0.16449 [measured]   (base -0.11401 [measured] -> edited 0.050476 [measured])
   error split (P20): linear 1.4572 [derived-local P14] + nonlinear -1.2921 [derived-exact P20] + operands 4.2358e-05 [derived-exact P20] + realisation -4.5182e-05 [derived-exact P20] + rounding effect -0.00063376 [derived-exact P20] (within bound 0.01905 [bound]) + residual 0 [measured P20]
-  verdict (P20): effect  native ΔM 0.16449 [measured P20], emulated ΔM 0.16449 [derived-exact P20], residual 0 [measured P20] = 0 spacings; exact ΔM (written value, measured operands) 0.16512 [derived-exact P20]; floor 0.00048828 [supplied P20] = 1 bfloat16 spacing (supplied)
+  verdict (P20): effect  native ΔM 0.16449 [measured P20] = 3.4e+02 spacings, emulated ΔM 0.16449 [derived-exact P20], residual 0 [measured P20] = 0 spacings; exact ΔM (written value, measured operands) 0.16512 [derived-exact P20]; floor 0.00048828 [supplied P20] = 1 bfloat16 spacing (supplied)
+  edited run stages [per-stage bound, not a chain bound]: each stage within its own rounding bound on native operands: 18/18 (worst |native - identity|/bound 0.885 at t3.L1.sg); 1 not checked
+  base run stages [per-stage bound, not a chain bound]: each stage within its own rounding bound on native operands: 19/19 (worst |native - identity|/bound 0.885 at t3.L1.sg)
   session unchanged at t3.L1.a  (5 moves, restored)
 ```
 
@@ -874,7 +877,7 @@ removes it from the session (a record stored in a project stays). Tiny Qwen2
 (mdb) whatif t1.L1.v[kv0] = clean:t1.L1.v[kv0] --consumer M[4,9]
 ...
 (mdb) symbol subj = whatif
-symbol subj = t@subject.L1.v[kv0]  (record 31a630421b6afd3d)
+symbol subj = t@subject.L1.v[kv0]  (record 079ace6f75cdd4a4)
   role    writer L1.v[kv0] (occurrence, L1 v)
   row     t1 (id 5): role @subject (set item pairs/a); prompt 6 rows sha256 6cc0862f50c8
   readers of cache.L1.v[kv0,row=1] at t5 (2 of 2 listed, at t5.logits):
@@ -915,27 +918,31 @@ is a `circuit-test` record (stored with a project; the component list is a sha25
 (mdb) circuit test 1 ref=clean
 circuit 1 test  t3.M[4,9]  ref clean (run, row t3)
   components [derived-exact] 7: circuit 3, complement 4 (4 from +N more groups, 4 of them never expanded); 4 source node(s) counted as their head
+  the test is over the consumer row's components; earlier rows are this run's (they reach the consumer row only through the cache, which a fully patched A does not read)
   base  -0.11401 [measured]  this run, nothing patched
   ref   -0.13965 [measured]  the consumer read in the reference run at its @last row
   ko    -0.14478 [measured]  knock-out: only the circuit's components patched from the reference
   keep  -0.10986 [measured]  keep-only: every component outside the circuit patched from the reference; the circuit's components computed natively
   full  -0.13965 [measured]  every component patched from the reference  (= ref bit for bit)
-  faithfulness (keep - ref) / (base - ref) = 1.1619 [measured]: ...
-  knock-out share (base - ko) / (base - ref) = 1.2 [measured]: ...
+  faithfulness (keep - ref) / (base - ref) = 1.1619 [measured]: the share of base - ref that the circuit keeps when everything else takes the reference's values (1: all of it, 0: none)
+  knock-out share (base - ko) / (base - ref) = 1.2 [measured]: the share of base - ref that patching only the circuit removes (1: all of it, 0: none)
+  reading: knock-out measurable effect; keep differs from base; keep differs from ref (one spacing 0.00048828 [derived-exact] bfloat16)
+  layer calls completed [measured] ko 4  keep 4  full 4; edits [derived-exact] ko 2  keep 3  full 5
 ```
 
 `compare` measures two edits separately and together:
 
 ```
 (mdb) circuit M[4,9] top=2 depth=3
-circuit 1  t3.M[4,9]  top 2 depth 3  (16 nodes, record 0b1ad30b3f694bac)
+circuit 1  t3.M[4,9]  top 2 depth 3  (16 nodes, record 3f87dfabd87b792f)
   t3.M[4,9]  -0.11401 [measured]
     embedding  t3.L0.h  -0.14578 [derived-exact P19]
     L1.attn  t3.L1.o  0.03064 [derived-exact P19]
 ...
-    +3 more  t3.M[4,9] (unlisted)  0.00064862 [derived-exact]
+    +3 more  t3.M[4,9] (unlisted)  0.00064862 [derived-exact]  (not examined, 3 subtree(s) not expanded)
     remainder  t3.M[4,9]  0.00047376 [measured] within 0.016137 [bound]
   closure 1.3878e-17 [derived-exact P19] within 2.0716e-15 [bound] (zero by construction: float64 summation only)
+  remainders: 3 dropped subtree(s) not examined; no claim about their rounding bounds; 0 edit node(s)
 (mdb) compare L1.m=0.5 add L0.v = 0.25 add --consumer M[4,9]
 compare A: L1.m=0.5 add  B: L0.v=0.25 add  -> t3.M[4,9]
   base -0.11401 [measured]  A 0.050476 [measured]  B -0.068237 [measured]  A+B 0.052124 [measured]
@@ -1098,8 +1105,9 @@ torch (it needs the `serve` extra). The browser at `/` shows the project's sessi
 address bar and a command line, and these views: Timeline (token by layer, with a branch
 rail), Graph, Symbols, Records and an Inspector whose reductions (`POST /api/v1/s/SID/reduce`)
 never send a whole tensor. Every response is at most 64 KiB. The recorded browser reads lane-era
-projects and engine-native ones (circuit and symbol-table records, no state cuts; the fixture
-is built by `tests/test_serve_recorded.py`).
+projects and engine-native ones (circuit and symbol-table records, and the cuts kept by
+`checkpoint-state` records, so a session saved with `Debugger.checkpoint` has addressable cuts
+in the timeline; the fixture is built by `tests/test_serve_recorded.py`).
 
 With `--tiny FAMILY` or `--model PATH|NAME` (the same forms as `mdb engine MODEL`) the server also holds one live debugger, attached with
 that project. The page gets a Live view with four tabs and an architecture strip:
@@ -1157,8 +1165,8 @@ server); send a set with `promptset define`.
 The older lane-era tool is the separate `mdb-lanes` distribution (`mdb_lanes`); the engine never imports it.
 It plugs in through the entry-point groups `mdb.lanes` (verbs: `mdb lanes VERB`, and a bare
 `mdb VERB` after a notice on stderr) and `mdb.lanes.exports` (names such as `mdb.BenchSession`).
-Its documents are not part of this package (they live with our internal experiments in the
-repository's `packages/mdb-experiments`).
+Its documents are not part of this package (they live with the maintainers' internal experiments
+in the repository).
 Without the plug-in `python -m mdb lanes` exits 2 with "mdb lanes has no commands: the mdb-lanes
 plug-in is not installed". With `PYTHONPATH=$W/src:$W/packages/mdb/src:$W/packages/mdb-lanes/src` (`W` is the repository
 root), `python -m mdb lanes` prints 48 verbs and `mdb.BenchSession.__module__` is `mdb_lanes.bench`.
@@ -1173,7 +1181,8 @@ cd $W/packages/mdb && env PYTHONPATH=$W/src:$W/packages/mdb/src OMP_NUM_THREADS=
 ```
 
 `tests/test_import_contract.py` checks that the engine imports no lane module and that its
-layers (`core`, `engine`, `analysis`, `ops`, `repl`, `serve`) import only downward; `import mdb`
+layers (`core`, `engine`, `analysis`, `ops`, `interop`, `repl`, `serve`, `machines`) import only
+downward; `import mdb`
 loads no torch. Every automated test uses a random tiny CPU model.
 
 Run the test files of the module you touched, not the whole suite (it is large and loads many
@@ -1268,7 +1277,8 @@ and the known remaining costs with the planned fixes: [docs/PERFORMANCE.md](docs
 
 ## Known limits
 
-The list of open issues for this release is in [CHANGELOG.md](CHANGELOG.md) under "Known issues".
+Open issues are listed in [CHANGELOG.md](CHANGELOG.md) under "Known issues" (the latest list is
+in the 0.2.0 section; later releases add none).
 
 - `attach` needs eager attention, one sequence (batch 1) and frozen weights in eval mode;
   `trace` has none of these limits but cannot step or edit. Port programs exist for Qwen2,
