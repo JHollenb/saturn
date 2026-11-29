@@ -4,6 +4,22 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
 
 ## [Unreleased]
 
+### Changed (messages, help and docs)
+
+- `mdb WORD` without the lanes plug-in says the word is an unknown verb and lists the verbs;
+  only a verb the plug-in declares blames the missing plug-in. The same for `mdb.<name>`.
+- `mdb --help` shows `mdb serve --project DIR` (required unless a config file sets
+  `[project] dir`), as the command enforces.
+- `mdb config init` lists `records.plugins`; a project file that sets it is refused because it
+  would run plug-in code the project names (the message named files and hosts).
+- `whatif`: `--consumer C` is the documented form in `help`, the usage error and the docs
+  (`consumer=C` still parses).
+- `help record` says it is interactive only (refused inside `--script`, init files, `source`).
+- `help why` (and a typed `why`) point at `explain`, `backtrace`, `reads` and `circuit`.
+- docs: INSTALL.md says a pip install from Git has no web viewer and how to build one; a first
+  real-model CPU session (docs/REAL-MODEL-CPU.md); the README points 0.2 analysis import paths
+  at the 0.3.0 module map.
+
 ### Fixed
 
 - REPL with a project attached: `checkpoints` / `info checkpoints` list the project's durable
