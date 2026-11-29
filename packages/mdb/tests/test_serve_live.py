@@ -102,7 +102,6 @@ SCRIPT = [
     ("compare pre L0.v=2 scale --consumer L0.o", "compare",
      {"a": "pre", "b": "L0.v=2 scale", "consumer": "L0.o"}),
     ("seek", "seek", {}),
-    ("export", "export", {}),
     ("restart pre", "restart", {"name": "pre"}),
     ("start name=c prefill=2 1 7 9 3", "start", {"prompt": [1, 7, 9, 3], "name": "c",
                                                  "prefill": 2}),
@@ -210,8 +209,13 @@ def test_script_args_are_what_the_repl_parses(line, op, args):
     assert parse(op, rest) == args
 
 
+# `export` is refused from the web (its own test below), so the two transcripts differ by design.
+# The SAE feature ops need a loaded dictionary, which the tiny models do not have: not scripted yet.
+NOT_SCRIPTED = {"export", "features", "feature", "candidates", "feed", "sae"}
+
+
 def test_the_script_names_every_registered_op():
-    assert set(registry()) <= {op for _, op, _ in SCRIPT}
+    assert set(registry()) - NOT_SCRIPTED <= {op for _, op, _ in SCRIPT}
 
 
 def test_the_console_prints_what_the_repl_prints(live, tmp_path):
