@@ -160,8 +160,9 @@ def main(argv=None):
     from .app import STATIC
 
     if not (STATIC / "index.html").is_file():
-        print(f"mdb serve: web build absent at {STATIC}; run `npm run build` in "
-              "packages/mdb/web (the API at /api/v1 is served without it)", file=sys.stderr)
+        print(f"mdb serve: web build absent at {STATIC}; a pip install from Git has none: run "
+              "`npm run build` in packages/mdb/web of a checkout and install from it "
+              "(docs/INSTALL.md; the API at /api/v1 is served without it)", file=sys.stderr)
     mode = f"live session {live.sid}" if live else "read-only"
     print(f"mdb serve: http://{args.host}:{args.port}/  (project {args.project}; {mode})",
           file=sys.stderr)

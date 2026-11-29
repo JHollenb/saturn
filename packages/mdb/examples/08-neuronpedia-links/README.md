@@ -14,7 +14,8 @@ python link_features.py --preview --project ./preview
 mdb serve --project ./preview
 ```
 
-Open the printed loopback URL. Select the `neuronpedia-preview` session, then **Symbols**.
+Open the printed loopback URL (the browser app must be built first: a pip install from Git
+has none; see [docs/INSTALL.md](../../docs/INSTALL.md#the-web-viewer)). Select the `neuronpedia-preview` session, then **Symbols**.
 Under **Feature components**, follow **Neuronpedia ↗** on feature 0. The graph connects that
 feature to an illustrative carrier and consumer. The link opens in a separate tab.
 

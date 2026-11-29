@@ -1095,6 +1095,7 @@ def test_starting_without_web_assets_prints_one_line_and_still_serves(tmp_path, 
     err = capsys.readouterr().err
     lines = [line for line in err.splitlines() if "web build absent" in line]
     assert len(lines) == 1 and "npm run build" in lines[0] and "packages/mdb/web" in lines[0]
+    assert "pip install from Git has none" in lines[0] and "docs/INSTALL.md" in lines[0]
     c = TestClient(seen["app"], base_url=BASE)
     assert c.get("/api/v1/hello").status_code == 200
     index = c.get("/")

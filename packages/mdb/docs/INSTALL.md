@@ -74,9 +74,21 @@ A project can carry its own `mdb.toml`. On Python 3.10 the TOML reader is `tomli
 
 ## The web viewer
 
-`mdb serve` needs the `serve` extra. The browser app is built from `web/` and is not checked in:
-run `npm ci && npm run build` in `web/` before building a wheel, or the server answers `/` with
-`web_build_absent` (the API still works).
+`mdb serve` needs the `serve` extra. **A pip install from Git (the command above) has no browser
+app**: the app is built from `web/` with npm and is not checked in, so `mdb serve` prints `web
+build absent` when it starts and answers `GET /` with 404 `web_build_absent`. The JSON API at
+`/api/v1` works without it. To get the viewer, build it in a checkout (Node.js and npm needed)
+and install from that checkout:
+
+```sh
+cd saturn-pub/packages/mdb/web
+npm ci && npm run build          # writes packages/mdb/src/mdb/serve/static
+cd ../../..
+pip install . "./packages/mdb[autoregressive,serve]"
+```
+
+An editable install (`pip install -e`) sees the build with no reinstall, and a wheel built after
+`npm run build` carries it.
 
 ## Tests and building
 
@@ -105,5 +117,6 @@ mdb lanes                 # lists its verbs; `mdb lanes VERB` runs one
 
 Without the plug-in, `mdb lanes` prints "mdb lanes has no commands: the mdb-lanes plug-in is not
 installed" and exits with status 2; a bare `mdb debug` exits 2 with "mdb lanes cannot run
-'debug', which is not an engine verb: the mdb-lanes plug-in is not installed". The plug-in's own
+'debug', which is not an engine verb: the mdb-lanes plug-in is not installed". A word that is
+neither an engine verb nor a verb of the plug-in is reported as an unknown verb. The plug-in's own
 documentation lives in saturn-lab, not in this package.

@@ -26,6 +26,20 @@ VERB_GROUP = "mdb.lanes"
 EXPORT_GROUP = "mdb.lanes.exports"
 SINK_GROUP = "mdb.sinks"
 PLUGIN_DIST = "mdb-lanes"
+# What mdb-lanes declares, so that without it a lanes name is told apart from a typo.
+LANES_VERBS = frozenset(
+    "analyze atlas attach bench bisect cache capabilities circuits cite claims compiled-state "
+    "context custody debug discovery doctor edit-search equations evidence family "
+    "flux-read-panels forecast forward-symbols graph help hyperion inspect jobs open ports "
+    "project public qwen-panels replay resume run script states storage symbol-producers "
+    "symbol-trace symbols verify view vm watch wsp xref".split())
+LANES_EXPORTS = frozenset(
+    "ActionNode BenchError BenchSession CausalContextVM Evidence ExecutionBinding ForwardResult "
+    "GraphBinding GraphEdge GraphIntegrityError GraphNode GraphSnapshot GraphVerification "
+    "MambaStateVM ModelRunner NodeBinding OutputNode Project RunnerCapabilities "
+    "SaturnPubDebuggerAdapter SourceNode StateGraph StateGraphError StateNode "
+    "TransformerLensDebuggerAdapter TransformerLensRunner TransformersRunner available_backends "
+    "evidence register_backend".split())
 
 
 @lru_cache(maxsize=None)

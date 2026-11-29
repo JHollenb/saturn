@@ -52,6 +52,9 @@ def test_the_stub_distribution_matches_the_shim_tables():
         assert (stub / name).read_text() == text, f"stale {name}: python -m mdb.lanes_compat --write"
     assert set(plugins.entries(plugins.VERB_GROUP)) >= set(lanes_compat.VERBS)
     assert set(plugins.entries(plugins.EXPORT_GROUP)) >= set(lanes_compat.EXPORTS)
+    # the names the engine recognises when the plug-in is absent
+    assert plugins.LANES_VERBS == set(plugins.entries(plugins.VERB_GROUP))
+    assert plugins.LANES_EXPORTS == set(plugins.entries(plugins.EXPORT_GROUP))
 
 
 def test_engine_verbs_need_no_plugin(capsys, no_plugin):
@@ -70,10 +73,20 @@ def test_a_lane_verb_without_the_plugin_exits_2_and_says_so(capsys, no_plugin):
     assert cli.main(["lanes", "bench"]) == 2
 
 
+def test_an_unknown_verb_without_the_plugin_is_unknown_not_a_missing_plugin(capsys, no_plugin):
+    assert cli.main(["frobnicate"]) == 2
+    err = capsys.readouterr().err
+    assert "unknown verb 'frobnicate'" in err and "engine, serve, config" in err
+    assert "lanes" not in err.replace("lanes, version", "")
+
+
 def test_a_lane_export_without_the_plugin_names_mdb_lanes(no_plugin):
     with pytest.raises(AttributeError, match="mdb-lanes plug-in"):
         mdb.BenchSession  # noqa: B018
     assert mdb.attach.__module__ == "mdb.ops.debugger"
+    with pytest.raises(AttributeError, match="no attribute 'load_local' .its names: attach") as e:
+        mdb.load_local  # noqa: B018
+    assert "lanes" not in str(e.value)
 
 
 def test_lanes_lists_and_runs_plugin_verbs(capsys, plugin):
@@ -139,7 +152,10 @@ def test_engine_and_serve_help_name_the_verb(capsys):
         assert "python -m" not in out.split("options:")[0] and "``" not in out
 
 
-def test_top_help_shows_serve_project_optional(capsys):
+def test_top_help_shows_serve_needs_a_project(capsys):
+    """`mdb serve --tiny qwen2` with no project and no config refuses: the help says so."""
     assert cli.main(["--help"]) == 0
     out = capsys.readouterr().out
-    assert "mdb serve [--project DIR]" in out and "mdb serve --project DIR" not in out
+    assert "mdb serve --project DIR" in out and "mdb serve [--project DIR]" not in out
+    assert "config file sets [project] dir" in out
+    assert "mdb serve --project DIR" in cli.__doc__

@@ -143,7 +143,8 @@ def create_app(project_path, *, read_only=True, static_dir=None, heartbeat=10.0,
         if (static / "index.html").is_file():
             return ViewAvail(available=True)
         return ViewAvail(available=False, reason="web build absent (mdb/serve/static); run "
-                         "`npm run build` in packages/mdb/web")
+                         "`npm run build` in packages/mdb/web of a checkout and install from "
+                         "it (docs/INSTALL.md)")
 
     def model(sid):
         try:

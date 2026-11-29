@@ -31,12 +31,13 @@ def __getattr__(name):
 
         found, value = plugins.export(name)
         if not found:
-            if not plugins.installed():
+            if not plugins.installed() and name in plugins.LANES_EXPORTS:
                 raise AttributeError(
                     f"module 'mdb' has no attribute {name!r}; lane APIs (BenchSession, Project, "
                     f"StateGraph, ...) come from the {plugins.PLUGIN_DIST} plug-in, which is not "
                     "installed (no 'mdb.lanes.exports' entry points found; the plug-in lives in the "
                     "saturn-lab research repository)")
-            raise AttributeError(f"module 'mdb' has no attribute {name!r}")
+            raise AttributeError(f"module 'mdb' has no attribute {name!r} (its names: "
+                                 f"{', '.join(__all__)}; the rest live in its subpackages)")
     globals()[name] = value
     return value
