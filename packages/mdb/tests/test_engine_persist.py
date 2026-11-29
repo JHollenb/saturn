@@ -114,7 +114,7 @@ def test_restart_in_process_and_the_project_records(saved):
     run = dbg.restart("pre")
     assert [run.checkpoint()["cut"], run.where] + _walk(run) == saved["expected"]
     assert dbg.checkpoints() == [{"name": "pre", "where": "t3.L1.sg", "cut": info["cut"],
-                                  "recipe": info["recipe"]}]
+                                  "recipe": info["recipe"], "state": info["state"]}]
     reader = ProjectReader(saved["root"])
     assert dbg.session_id in reader.sessions()
     # the state is stored as a checkpoint-state record; no whole native cut beside it (K/V
