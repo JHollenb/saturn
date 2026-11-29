@@ -1,12 +1,9 @@
-"""Offline tests for the Instrument Trial port: bundle verifier and arbitration.
+"""Offline tests for consumer-gated arbitration (``saturn_pub.trial``).
 
-Tiny, torch-free, and well under 30 s. The verifier runs against the packaged
-hash-pinned bundle; arbitration runs against a parameter-free integer redundant-writer
-store that reproduces the distributed-store pattern from bundle case 1.
+Tiny, torch-free, and well under 30 s. Arbitration runs against a parameter-free integer
+redundant-writer store that reproduces a distributed-store pattern. The bundle verifier's
+tests moved to saturn-lab with ``verify_bundle``.
 """
-
-import json
-import shutil
 
 import pytest
 
@@ -18,7 +15,6 @@ from saturn_pub.trial import (
     TrialRow,
     arbitrate,
     traps,
-    verify_bundle,
 )
 
 
@@ -88,49 +84,6 @@ def _noop(branch):
 
 
 NECESSITY = DecisionRule("consumer-necessity", "1", "effect", 0.5, 0.15)
-
-
-# --- bundle verifier ---------------------------------------------------------------
-
-
-def test_packaged_bundle_reproduces_all_verdicts():
-    result = verify_bundle()
-    assert result["ok"] is True
-    assert result["hash_ok"] is True
-    assert result["verdict_ok"] is True
-    # Six cases derive eleven arm verdicts; every one matches the published expectation.
-    assert len(result["verdicts"]) == 11
-    assert all(row["ok"] for row in result["verdicts"].values())
-    assert all(row["ok"] for row in result["hashes"])
-    assert result["verdicts"]["case-4/community"]["derived"] == "state recovered"
-    assert result["verdicts"]["case-4/saturn"]["derived"].startswith("state not recovered")
-
-
-def test_verify_detects_a_tampered_receipt(tmp_path):
-    bundle = tmp_path / "bundle"
-    shutil.copytree(verify_bundle()["bundle"], bundle)
-    victim = bundle / "case-1" / "circuit-panel-ledger.json"
-    victim.write_bytes(victim.read_bytes() + b" ")
-    result = verify_bundle(bundle=bundle)
-    assert result["ok"] is False
-    assert result["hash_ok"] is False
-    bad = [row for row in result["hashes"] if not row["ok"]]
-    assert [row["file"] for row in bad] == ["case-1/circuit-panel-ledger.json"]
-
-
-def test_verify_detects_a_wrong_expected_verdict(tmp_path):
-    packaged = verify_bundle()
-    tampered = tmp_path / "expected.json"
-    data = {case: {} for case in {k.split("/")[0] for k in packaged["verdicts"]}}
-    for key, row in packaged["verdicts"].items():
-        case, arm = key.split("/", 1)
-        data[case][arm] = row["derived"]
-    data["case-4"]["community"] = "this is not the derived verdict"
-    tampered.write_text(json.dumps(data))
-    result = verify_bundle(expected=tampered)
-    assert result["ok"] is False
-    assert result["verdict_ok"] is False
-    assert result["verdicts"]["case-4/community"]["ok"] is False
 
 
 # --- arbitration -------------------------------------------------------------------

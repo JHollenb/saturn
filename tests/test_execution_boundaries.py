@@ -1,7 +1,6 @@
 import subprocess
 import sys
 
-import numpy as np
 import pytest
 import torch
 from diffusers import FlowMatchEulerDiscreteScheduler
@@ -11,8 +10,6 @@ from saturn_pub import Act, Session
 from saturn_pub.adapters.diffusion import DiffusionAdapter
 from saturn_pub.adapters.flux2 import Flux2KleinAdapter
 from saturn_pub.adapters.qwen import QwenAdapter
-from saturn_pub.experimental.memory import SharedQwenAdapter
-from saturn_pub.experimental.phase import PhaseLaw, PhaseOriginAdapter
 from saturn_pub.store import LocalStore
 
 
@@ -284,87 +281,3 @@ def test_operation_macro_steps_are_atomic_at_token_and_denoise_boundaries():
     assert denoise_session.capture().fingerprint == denoise_parent
     denoise_session.step(granularity="denoise", max_steps=2)
     assert denoise_session.capture().execution_point["logical_step"] == 1
-
-
-def test_durable_shared_history_cut_and_bounded_capacity(tmp_path):
-    source = QwenAdapter.tiny()
-    adapter = SharedQwenAdapter(source, capacity=2)
-    session = adapter.session([5, 7], 11)
-    initial_accounting = adapter.accounting(session._state)
-    assert initial_accounting["durable_ancestor_dedup_eligible"]
-    assert not initial_accounting["live_session_ancestor_shared"]
-    assert not initial_accounting["reduced_attention_work_claim"]
-    assert initial_accounting["attention_rows"] == 2
-    expected = source.native_logits([5, 7, 11])
-    session.continue_()
-    assert adapter.accounting(session._state)["attention_rows"] == 3
-    torch.testing.assert_close(session.read("logits"), expected, rtol=1e-5, atol=1e-7)
-    cut = session.capture()
-    store = LocalStore(tmp_path)
-    cut_identifier = store.save(cut)
-    loaded = store.load(cut_identifier)
-    replay = Session(adapter, loaded.payload)
-    replay.restore(loaded)
-    next_token = int(session.read("tokens")[0, -1])
-    expected_next = source.native_logits([5, 7, 11, next_token])
-    replay.continue_()
-    torch.testing.assert_close(replay.read("logits"), expected_next, rtol=1e-5, atol=1e-7)
-    final_identifier = store.save(replay.capture())
-    code = (
-        "import sys, torch; torch.set_num_threads(int(sys.argv[1])); "
-        "from saturn_pub import Session; from saturn_pub.adapters.qwen import QwenAdapter; "
-        "from saturn_pub.experimental.memory import SharedQwenAdapter; "
-        "from saturn_pub.store import LocalStore; from saturn_pub.values import describe; "
-        "store=LocalStore(sys.argv[2]); cut=store.load(sys.argv[3]); "
-        "expected=store.load(sys.argv[4]); source=QwenAdapter.tiny(); "
-        "adapter=SharedQwenAdapter(source,capacity=2); session=Session(adapter,cut.payload); "
-        "session.restore(cut); session.continue_(); "
-        "assert describe(session.capture().payload)==describe(expected.payload)"
-    )
-    subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            code,
-            str(torch.get_num_threads()),
-            str(tmp_path),
-            cut_identifier,
-            final_identifier,
-        ],
-        check=True,
-    )
-    with pytest.raises(ValueError, match="capacity"):
-        replay.continue_()
-
-
-def test_phase_origin_cut_moves_metadata_without_rewriting_keys(tmp_path):
-    rng = np.random.default_rng(7)
-    adapter = PhaseOriginAdapter(PhaseLaw.from_inv_freq([1.0, 0.01]), shift=512)
-    session = adapter.session(rng.normal(size=(3, 2, 2)), rng.normal(size=(2, 2)))
-    before = session.read("local_keys").numpy().tobytes()
-    session.continue_()
-    first_scores = session.read("scores")
-    assert session.read("local_keys").numpy().tobytes() == before
-    cut = session.capture()
-    store = LocalStore(tmp_path)
-    loaded = store.load(store.save(cut))
-    replay = Session(adapter, loaded.payload)
-    replay.restore(loaded)
-    replay.continue_()
-    assert replay.read("local_keys").numpy().tobytes() == before
-    assert torch.equal(replay.read("scores"), first_scores)
-    final_identifier = store.save(replay.capture())
-    code = (
-        "import sys; from saturn_pub import Session; "
-        "from saturn_pub.experimental.phase import PhaseLaw,PhaseOriginAdapter; "
-        "from saturn_pub.store import LocalStore; from saturn_pub.values import describe; "
-        "store=LocalStore(sys.argv[1]); cut=store.load(sys.argv[2]); "
-        "expected=store.load(sys.argv[3]); "
-        "adapter=PhaseOriginAdapter(PhaseLaw.from_inv_freq([1.0,0.01]),shift=512); "
-        "session=Session(adapter,cut.payload); session.restore(cut); session.continue_(); "
-        "assert describe(session.capture().payload)==describe(expected.payload)"
-    )
-    subprocess.run(
-        [sys.executable, "-c", code, str(tmp_path), store.save(cut), final_identifier],
-        check=True,
-    )
