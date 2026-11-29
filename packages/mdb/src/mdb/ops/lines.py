@@ -233,13 +233,15 @@ def _set_args(text: str) -> dict[str, Any]:
 
 
 _WHATIF_USAGE = ("write whatif ADDR = VALUE [replace|add|scale|mix DOSE] --consumer "
-                 "M[a,b]|logits[i]|ADDR [path=true]")
+                 "M[a,b]|logits[i]|ADDR [path=true] | whatif ADDR donors=RUN,...|PATTERN "
+                 "--consumer C [path=true]")
 
 
 def _whatif_args(text: str) -> dict[str, Any]:
-    """``whatif ADDR = VALUE [OP] --consumer C``; ``consumer=C`` is accepted too."""
+    """``whatif ADDR = VALUE [OP] --consumer C``; ``consumer=C`` is accepted too. ``whatif ADDR
+    donors=NAMES --consumer C`` takes each donor run's value at ADDR."""
     words = split(text)
-    consumer, kept, i, path = None, [], 0, False
+    consumer, kept, i, path, donors = None, [], 0, False, None
     while i < len(words):
         word = words[i][0]
         if word == "--consumer" and i + 1 < len(words):
@@ -248,16 +250,23 @@ def _whatif_args(text: str) -> dict[str, Any]:
             consumer, i = word.split("=", 1)[1], i + 1
         elif word.startswith("path="):
             path, i = word.split("=", 1)[1].lower() in ("true", "1", "yes"), i + 1
+        elif word.startswith("donors="):
+            donors, i = word.split("=", 1)[1], i + 1
         else:
             kept.append(words[i])
             i += 1
     if not consumer or not kept:
         raise BadArgs(_WHATIF_USAGE)
+    extra = {"consumer": consumer, **({"path": True} if path else {})}
+    if donors is not None:
+        if len(kept) != 1 or not donors:
+            raise BadArgs(_WHATIF_USAGE)
+        return {"target": kept[0][0], "donors": donors, **extra}
     try:
         args = _set_args(" ".join(text[start:end] for _, start, end in kept))
     except BadArgs:
         raise BadArgs(_WHATIF_USAGE) from None
-    return {**args, "consumer": consumer, **({"path": True} if path else {})}
+    return {**args, **extra}
 
 
 def _up_args(text: str) -> dict[str, Any]:
@@ -311,7 +320,7 @@ def _with_consumer(name: str):
     return parse_args
 
 
-_COMPARE_USAGE = ("write compare A B [consumer=C]; a side is ADDR=VALUE [op] (ADDR += X ...) "
+_COMPARE_USAGE = ("write compare A B [consumer=C] [path=true]; a side is ADDR=VALUE [op] (ADDR += X ...) "
                   "or a checkpoint")
 _OP_WORDS = ("replace", "add", "scale", "mix")
 
@@ -322,7 +331,12 @@ def _compare_args(text: str) -> dict[str, Any]:
     sugar too) or a checkpoint name."""
     consumer, rest = _consumer_option(text)
     args: dict[str, Any] = {}
-    words = [word for word, _, _ in split(rest)]
+    words = []
+    for word, _, _ in split(rest):
+        if word.startswith("path="):
+            args["path"] = word.split("=", 1)[1].lower() in ("true", "1", "yes")
+        else:
+            words.append(word)
     sides: list[list[str]] = []
     i = 0
     while i < len(words):

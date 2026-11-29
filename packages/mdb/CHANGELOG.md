@@ -4,6 +4,16 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
 
 ## [Unreleased]
 
+### Added
+
+- `compare A B ... path=true` and `sweep ... path=true`: `paths.paired` per edit side (A, B,
+  A+B) or per cell: `path-diverged` with the total and frozen-selection effects (sweep: tables
+  `path_diverged` and `frozen_delta`, about 3x the cells' layer calls, one origin). Requests
+  `mdb-verdict-path-diverged`.
+- `whatif ADDR donors=A,B,C|PATTERN --consumer C [path=true]`: one measurement per donor run's
+  value at ADDR, pooled (`donors.whatif`; a cache cell goes to `donors.whatif_cells`). Request
+  `mdb-donors-whatif-cache-cells`.
+
 ### Changed (messages, help and docs)
 
 - `mdb WORD` without the lanes plug-in says the word is an unknown verb and lists the verbs;

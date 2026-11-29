@@ -532,7 +532,7 @@ def _assigns(text: str) -> bool:
     return False
 
 
-def _compare(ctx, a, b, consumer):
+def _compare(ctx, a, b, consumer, path=False):
     from mdb.analysis.measure import compare
 
     run = ctx.run
@@ -541,7 +541,9 @@ def _compare(ctx, a, b, consumer):
     chosen = parse_consumer(ctx, consumer)
     before = session_digest(ctx)
     try:
-        result = compare.compare(run, _side(ctx, a), _side(ctx, b), chosen)
+        sides = {"A": _side(ctx, a), "B": _side(ctx, b)}
+        result = compare.compare(run, sides["A"], sides["B"], chosen)
+        paths = _compare_paths(run, sides, result["report"], chosen) if path else None
     except _refusal() as error:
         raise Refused(str(error)) from None
     after = session_digest(ctx)
@@ -550,7 +552,42 @@ def _compare(ctx, a, b, consumer):
     report = result["report"]
     report["session"] = {**report["session"], "debugger_before": before,
                          "debugger_after": after}
+    if paths is not None:
+        report["path"] = paths
     return {**report, "consumer": getattr(chosen, "text", chosen), "where": run.where}
+
+
+_COUNTS = ("moved", "ties", "selections", "heads")
+
+
+def _compare_paths(run, sides, report, consumer) -> dict[str, Any]:
+    """``paths.paired`` for each edit side (and A+B when it was measured): path-diverged with
+    the total and frozen-selection effects."""
+    from mdb.analysis.measure.paths import paired
+
+    if not hasattr(consumer, "row"):
+        raise Refused("path=true takes a margin M[a,b] or a logit consumer")
+    sets = {name: side.edits for name, side in sides.items() if side.edits is not None}
+    if "A+B" in report["effects"] and "value" in report["effects"]["A+B"]:
+        sets["A+B"] = [*sides["A"].edits, *sides["B"].edits]
+    out: dict[str, Any] = {}
+    for name in ("A", "B", "A+B"):
+        if name not in sets:
+            if name in sides:
+                out[name] = {"state": "absent", "reason": "a checkpoint side is a session state, "
+                             "not an edit"}
+            continue
+        if any(e.cell is not None for e in sets[name]):
+            out[name] = {"state": "absent", "reason": "path=true takes port edits, not state "
+                         "cells"}
+            continue
+        found = paired(run, [(e.address, e.value, e.op, e.mask) for e in sets[name]], consumer)
+        moved = {k: ({"value": v, "authority": "measured"} if k in _COUNTS else v)
+                 for k, v in found["path"].items()}
+        out[name] = {"verdict": found["verdict"], "path": moved,
+                     "total": found["total"]["dM"], "frozen": found["frozen"]["dM"],
+                     "holds": found["frozen"]["holds"]}
+    return out
 
 
 # --------------------------------------------------------------------------- seek
@@ -855,9 +892,13 @@ register(Op("compare", "Compare branches: base, A, B and A+B measured natively, 
             "the interaction",
             (Arg("a", "str", required=True, help="ADDR=VALUE [op] or a checkpoint name"),
              Arg("b", "str", required=True, help="ADDR=VALUE [op] or a checkpoint name"),
-             _CONSUMER),
+             _CONSUMER,
+             Arg("path", "bool", default=False, positional=False,
+                 help="also run each edit side free and with downstream p held at the base "
+                      "(paths.paired): path-diverged, total and frozen-selection effects")),
             "navigate", True, _compare,
-            usage="compare A B [consumer=C]  (A, B: ADDR=VALUE [op] or a checkpoint name)"),
+            usage="compare A B [consumer=C] [path=true]  (A, B: ADDR=VALUE [op] or a checkpoint "
+                  "name)"),
          replace=True)
 register(Op("seek", "Move the session to an occurrence: forward, backward, or by replaying a "
             "stored recipe (ORIGIN:ADDR or an occurrence pointer)",

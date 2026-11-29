@@ -515,7 +515,7 @@ authority if they differ. The REPL, `--json` mode, the server's `POST /api/v1/s/
 | `checkpoints` | `checkpoints [offset=N] [limit=N]` | read | List named checkpoints (paged: offset=, limit=) |
 | `circuit` | `circuit CONSUMER [top=K] [depth=D] \| circuit test ID ref=NAME\|set:NAME \| circuit show ID [node=NODEID]` | mutate | Circuit records: build from the exact decomposition (nodes, edges, remainder), test by native patching from a reference run (knock-out and keep-only margins, two measured ratios; a `circuit-test` record), show as a walk (`node=` opens one stored page of a circuit that did not fit one record) |
 | `commit` | `commit` | mutate | Commit the pending layer with its staged edits (cursor to its h_out) |
-| `compare` | `compare A B [consumer=C]  (A, B: ADDR=VALUE [op] or a checkpoint name)` | navigate | Compare branches: base, A, B and A+B measured natively, effects and the interaction |
+| `compare` | `compare A B [consumer=C] [path=true]  (A, B: ADDR=VALUE [op] or a checkpoint name)` | navigate | Compare branches: base, A, B and A+B measured natively, effects and the interaction |
 | `condition` | `condition N [EXPR]` | mutate | Set the condition of breakpoint N (a watch's predicate); no expression removes it |
 | `continue` | `continue [N] [budget=ROWS]` | navigate | Run to the next armed breakpoint or watch hit (N: ignore the breakpoint stopped at N-1 more times, as gdb) |
 | `delete` | `delete [ID ...]` | mutate | Delete breakpoints and watches (all when no ids are given) |
@@ -550,7 +550,7 @@ authority if they differ. The REPL, `--json` mode, the server's `POST /api/v1/s/
 | `set` | `set ADDR = VALUE\|ADDR\|ORIGIN:ADDR [replace\|add\|scale\|mix DOSE]` | mutate | Stage an edit at a port of the pending layer, or of a state cell (cache.L<i>.k\|v[kv,row,d]): set ADDR = VALUE [op] |
 | `start` | `start [name=NAME] [prefill=K] [lookahead=none\|layer\|auto] [retain_rows=N] [TEXT \| ID ID ...] \| start from=ID\|PATH [name=NAME] [verify=true\|report] [lookahead=MODE]` | native | Prefill a prompt and stop at the first stepped row's first port (L0.h), or start from a checkpoint (from=ID\|PATH) at its cursor |
 | `step` | `step [N] [port\|sublayer\|layer\|token] [budget=ROWS]` | navigate | Step one port (or N units; layer/token units enter at most `budget` rows) |
-| `sweep` | `sweep PORT [rows=R0:R1] [layers=L0:L1] = ORIGIN --consumer C [top=K] [max_calls=N]` | navigate | Patch PORT from another run at every (row, layer) of a range, measure the consumer natively for each, restore: one table of deltas (activation patching) |
+| `sweep` | `sweep PORT [rows=R0:R1] [layers=L0:L1] = ORIGIN --consumer C [top=K] [max_calls=N] [path=true]` | navigate | Patch PORT from another run at every (row, layer) of a range, measure the consumer natively for each, restore: one table of deltas (activation patching) |
 | `symbol` | `symbol NAME = ADDR[,ADDR...] \| symbol NAME = whatif\|compare.a\|compare.b\|EACH:ITEM [role=R] [readers=K] [causal=false] \| symbol show\|delete NAME` | mutate | Declare a user symbol over cache rows, or a named symbol from a transplant result (role, source row, readers, measured effect), usable as an address |
 | `symbols` | `symbols [consumer=C] [rows=R\|A:B\|all] [min_mass=X] [offset=N] [limit=N] [...]` (further options: [docs/SYMBOL-TABLE-SCHEMA.md](docs/SYMBOL-TABLE-SCHEMA.md)) | mutate | Symbol table at the cursor: bindings with definition sites, lifetimes, readers, status and an Unbound row (stored as records with a project) |
 | `tbreak` | `tbreak PATTERN [if CONDITION]` | mutate | Set a breakpoint that deletes itself after its first hit |
@@ -559,7 +559,7 @@ authority if they differ. The REPL, `--json` mode, the server's `POST /api/v1/s/
 | `up` | `up [N] [PORT]` | navigate | Move the focus to a producer (toward the layer input), N times; `up PORT` picks the producer by name, the result lists the alternatives |
 | `verify` | `verify [ID ...]` | mutate | Compare open forecasts whose target the cursor has passed with the native values: native against the emulated prediction in dtype spacings, `confirmed` / `not confirmed` / `unresolved`, the rounding effect against exact, and the order proof; floor 1 dtype spacing |
 | `watch` | `watch ADDR [change\|level\|edge] [if PREDICATE]` | mutate | Watch an address: stop when it changes (or a predicate holds: level/edge); cache cells (cache.L<i>.k\|v) are evaluated at boundary stops only |
-| `whatif` | `whatif ADDR = VALUE [replace\|add\|scale\|mix DOSE] --consumer M[a,b]\|logits[i]\|ADDR [path=true]` | navigate | Predicted, then natively measured change of a consumer under one edit; the session is left exactly where it was |
+| `whatif` | `whatif ADDR = VALUE [replace\|add\|scale\|mix DOSE] --consumer M[a,b]\|logits[i]\|ADDR [path=true] \| whatif ADDR donors=RUN,...\|PATTERN --consumer C [path=true]` | navigate | Predicted, then natively measured change of a consumer under one edit; the session is left exactly where it was |
 | `where` | `where` | read | Show the cursor, its operator and the context tokens |
 | `x` | `x [ADDR] [COUNT] [OFFSET]` | read | Examine raw values: a bounded slice of the selected, flattened value |
 
@@ -776,12 +776,19 @@ exists:
   informative)`. Multi-donor mode: `donors.whatif(run, ADDR, values, consumer)` (values from
   `Pool.donors(item, n, seed=)` or `Run.ref`), `donors.compare`, `liveness(..., donors=[runs])`
   (resample instead of zero), `reads(..., donors=[runs])` (the donor's `p` weight instead of
-  0), and `sweep PORT = A,B,C` (one sweep per origin; per cell `n_effect` / `n_informative` and
-  the single-origin nulls another origin overturns). Pooled: `effect` when >= 1 donor has one.
-- **`path-diverged`** (`mdb.analysis.measure.paths`, `whatif ... path=true`): after an edit at row
-  r, layer l, the argmax over sources of every downstream `p` row (heads x rows >= r x layers the
-  edit reaches) is compared with the base's; ties are not counted. The paired effect is reported
-  beside it: total (free) and frozen-selection (`hold t*.L>=k.p` at the unedited reference).
+  0), `sweep PORT = A,B,C` (one sweep per origin; per cell `n_effect` / `n_informative` and
+  the single-origin nulls another origin overturns) and, in the REPL, `whatif ADDR
+  donors=A,B,C --consumer C` (each donor run's value at ADDR; a pattern such as `donors=set-*`
+  matches the runs `each ... keep` left; a cache cell `cache.L<l>.k|v[kv<g>,row=<r>]` goes to
+  `donors.whatif_cells`, with the cursor at the consumer row's first stop). Pooled: `effect`
+  when >= 1 donor has one.
+- **`path-diverged`** (`mdb.analysis.measure.paths`, `path=true` on `whatif`, `compare` and
+  `sweep`): after an edit at row r, layer l, the argmax over sources of every downstream `p` row
+  (heads x rows >= r x layers the edit reaches) is compared with the base's; ties are not counted.
+  The paired effect is reported beside it: total (free) and frozen-selection (`hold t*.L>=k.p` at
+  the unedited reference). `compare ... path=true` reports it per edit side (A, B, A+B);
+  `sweep ... path=true` adds `path_diverged` and `frozen_delta` tables (three arms per cell, so
+  about 3x the cells' layer calls; one origin).
 - **Selected but zero-valued units** (`mdb.analysis.numerics.units`, `explain M[a,b] units=K`): MLP
   units
   whose gate `sg` is active but whose contribution through `u` is ~0, which contribution ranking

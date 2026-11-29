@@ -297,9 +297,88 @@ def split_assignment(target: str, value: Any) -> tuple[str, Any]:
     return target, value
 
 
-def _whatif(ctx, target, value, op, consumer, dose=None, path=False):
+def _donor_names(ctx, text: str) -> list[str]:
+    """``A,B,C`` run names; a part with ``*``, ``?`` or ``[`` is a pattern over the run table
+    (the swept run itself left out), e.g. ``donors=set-*`` after ``each ... keep``."""
+    from fnmatch import fnmatchcase
+
+    runs = ctx.debugger.runs
+    names: list[str] = []
+    for part in (p.strip() for p in text.split(",") if p.strip()):
+        if any(c in part for c in "*?["):
+            found = sorted(n for n, r in runs.items() if fnmatchcase(n, part) and r is not ctx.run)
+            if not found:
+                raise Refused(f"no run matches donors pattern {part!r} (info runs)")
+            names += found
+        elif part in runs:
+            names.append(part)
+        else:
+            raise Refused(f"no run named {part!r} (info runs)")
+    return list(dict.fromkeys(names))
+
+
+def _measured(node: Any) -> Any:
+    """A ``donors.whatif`` result with each bare number labelled ``measured`` (counts, margins,
+    deltas, floors: all come from native runs)."""
+    if isinstance(node, dict):
+        if "authority" in node and "value" in node:
+            return node
+        return {k: _measured(v) for k, v in node.items()}
+    if isinstance(node, list):
+        return [_measured(v) for v in node]
+    if isinstance(node, (int, float)) and not isinstance(node, bool):
+        return {"value": node, "authority": "measured"}
+    return node
+
+
+def _whatif_donors(ctx, target, value, op, consumer, path, text):
+    """``whatif ADDR donors=NAMES``: ``donors.whatif`` with each donor run's value at ADDR (a
+    port: one native whatif per donor; a cache cell: ``donors.whatif_cells``), pooled."""
+    from types import SimpleNamespace
+
+    from mdb.analysis.measure import donors
+    from mdb.analysis.predict import forecast
+
+    if value is not None:
+        raise BadArgs("whatif ADDR donors=NAMES takes no VALUE: each donor run's value at ADDR "
+                      "is patched in")
+    names = _donor_names(ctx, text)
+    found = resolve_target(ctx, target)
+    chosen = parse_consumer(ctx, consumer)
+    before = session_digest(ctx)
+    try:
+        if found.cell is not None:
+            if op != "replace" or path:
+                raise Refused("a cache-cell whatif with donors replaces whole cells (no op, no "
+                              "path=true)")
+            result = donors.whatif(ctx.run, found.text, [ctx.debugger.runs[n] for n in names],
+                                   chosen)
+        else:
+            edits = [build_edit(ctx, target, f"{n}:{target}", op) for n in names]
+            refs = [SimpleNamespace(value=e.value, pointer=e.origin) if e.origin else e.value
+                    for e in edits]
+            result = donors.whatif(ctx.run, edits[0].address, refs, chosen, op=op,
+                                   mask=edits[0].mask, selection=edits[0].selection, path=path)
+    except (forecast.Refusal, ValueError) as error:
+        raise Refused(str(error)) from None
+    after = session_digest(ctx)
+    if after != before:
+        raise RuntimeError("whatif changed the debugger session")
+    for entry, name in zip(result["per_donor"], names):
+        entry["name"] = name
+        del entry["donor"]                     # the index; the name says which run
+    sites = result.pop("sites", None)
+    if sites is not None:
+        result["sites"] = {"value": sites, "authority": "supplied"}
+    return {**_measured(result), "donors": names, "where": ctx.run.where,
+            "session": {"unchanged": True, "debugger_before": before, "debugger_after": after}}
+
+
+def _whatif(ctx, target, value, op, consumer, dose=None, path=False, donors=None):
     from mdb.analysis.predict import forecast, whatif
 
+    if donors is not None:
+        return _whatif_donors(ctx, target, value, op, consumer, path, donors)
     address, value = split_assignment(target, value)
     edit = build_edit(ctx, address, value, op, dose)
     chosen = parse_consumer(ctx, consumer)
@@ -356,10 +435,14 @@ register(Op("whatif", "Predicted, then natively measured change of a consumer un
              Arg("dose", "number", positional=False, help="mix only (state cells)"),
              Arg("path", "bool", default=False, positional=False,
                  help="also run the edit free and with downstream p held at the base "
-                      "(paths.paired): path-diverged, total and frozen-selection effects")),
+                      "(paths.paired): path-diverged, total and frozen-selection effects"),
+             Arg("donors", "str", positional=False,
+                 help="run names (A,B,C) or a pattern (set-*): one measurement per donor run's "
+                      "value at ADDR, pooled (analysis.measure.donors); no VALUE")),
             "navigate", True, _whatif,
             usage="whatif ADDR = VALUE [replace|add|scale|mix DOSE] "
-                  "--consumer M[a,b]|logits[i]|ADDR [path=true]"),
+                  "--consumer M[a,b]|logits[i]|ADDR [path=true] | "
+                  "whatif ADDR donors=RUN,...|PATTERN --consumer C [path=true]"),
          replace=True)
 
 # old private names, kept for one commit

@@ -22,6 +22,12 @@ the consumer are the cost that remains: each is stepped at batch 1 under the run
 batching them would change the procedure. The plan is printed before the sweep runs
 (``Context.notice``) and a plan over ``max_calls`` (default ``MAX_LAYER_CALLS``) is refused.
 
+``path=true`` (one origin) runs ``analysis.measure.paths.paired`` for each cell's patch after the
+sweep: three stepped arms (base, free, frozen with every downstream ``p`` held at the base's)
+from the cell's layer, so about three times the cells' layer calls, included in the plan and
+the cap. The table gains ``path_diverged`` (a downstream attention argmax moved) and
+``frozen_delta``; ``path`` counts the diverged cells.
+
 The result is bounded JSON: the rows x layers table of deltas inline (``delta`` a
 ``{value: [[...]], authority: measured}`` claim, indexed [layer][row]; ``tokens`` per row),
 or, when it exceeds ``INLINE_BYTES`` or the record's item bound (``MAX_INLINE_ITEMS`` items
@@ -55,7 +61,8 @@ HEAT_BYTES = 4000            # the heat text of a blob table (a record text hold
 MAX_LAYER_CALLS = 50_000
 _SPAN = re.compile(r"(?P<a>\d+)(?::(?P<b>\d+))?")
 _PORT = re.compile(r"(?P<port>[A-Za-z_]\w*)(?P<selector>\[[^\]]*\])?")
-USAGE = ("sweep PORT [rows=R0:R1] [layers=L0:L1] = ORIGIN --consumer C [top=K] [max_calls=N]  "
+USAGE = ("sweep PORT [rows=R0:R1] [layers=L0:L1] = ORIGIN --consumer C [top=K] [max_calls=N] "
+         "[path=true]  "
          "(PORT: h, m, A[h2], ...; ranges half-open; ORIGIN a run name)")
 
 
@@ -164,16 +171,19 @@ def _heat(grid: list[list[float]], rows: list[int], layers: list[int],
 
 
 def sweep(ctx: Any, port: str, rows: str | None, layers: str | None, origin: str,
-          consumer: str, top: int, max_calls: int = MAX_LAYER_CALLS) -> dict[str, Any]:
+          consumer: str, top: int, max_calls: int = MAX_LAYER_CALLS, path: bool = False
+          ) -> dict[str, Any]:
     """One origin: the sweep (module docstring). Several (``= A,B,C``, multi-donor mode,
     ``analysis.measure.donors``): one sweep per origin, then per cell the donors that changed the
     consumer (``n_effect``) and those whose value differed from the base (``n_informative``),
     and how many single-origin nulls a cell's other origins overturn."""
     origins = [o.strip() for o in origin.split(",") if o.strip()]
     if len(origins) < 2:
-        out = _sweep_one(ctx, port, rows, layers, origin, consumer, top, max_calls)
+        out = _sweep_one(ctx, port, rows, layers, origin, consumer, top, max_calls, path)
         out.pop("_table")
         return out
+    if path:
+        raise Refused("path=true takes one origin (sweep each origin on its own)")
     from mdb.analysis.numerics.pooling import pooled
 
     each = [_sweep_one(ctx, port, rows, layers, o, consumer, top, max_calls) for o in origins]
@@ -214,7 +224,8 @@ def sweep(ctx: Any, port: str, rows: str | None, layers: str | None, origin: str
 
 
 def _sweep_one(ctx: Any, port: str, rows: str | None, layers: str | None, origin: str,
-               consumer: str, top: int, max_calls: int = MAX_LAYER_CALLS) -> dict[str, Any]:
+               consumer: str, top: int, max_calls: int = MAX_LAYER_CALLS, path: bool = False
+               ) -> dict[str, Any]:
     from mdb.analysis.measure.compare import _guard, consumer_stop, consumer_value, restore_exactly
     from mdb.analysis.numerics.pooling import informative
     from mdb.analysis.predict.consumers import Logit, Margin, Refusal
@@ -271,9 +282,13 @@ def _sweep_one(ctx: Any, port: str, rows: str | None, layers: str | None, origin
     per_cell = {(r, l): _layer_calls(run, run.parse(_boundary(run, r, l)), stop_key)
                 for r, l in cells}
     planned = plan_base + sum(per_cell.values())
+    # path=true: paths.paired per cell runs three arms (base, free, frozen) from the cell's layer
+    path_planned = 3 * sum(per_cell.values()) if path else 0
+    planned += path_planned
     plan_text = (f"sweep plan: {len(cells)} cells ({len(row_list)} rows x {len(layer_list)} "
                  f"layers), {planned} layer calls planned (base {plan_base}, cells "
-                 f"{planned - plan_base}; cap {max_calls})")
+                 f"{planned - plan_base - path_planned}"
+                 + (f", path {path_planned}" if path else "") + f"; cap {max_calls})")
     if planned > max_calls:
         raise Refused(f"{plan_text}: over the cap. Each cell runs natively from its layer to the "
                       f"consumer, so rows far before the consumer cost {run.adapter.layers} layer "
@@ -332,6 +347,8 @@ def _sweep_one(ctx: Any, port: str, rows: str | None, layers: str | None, origin
             raise
         del held
     seconds = time.perf_counter() - started
+    paired_cells = _paired_cells(ctx, run, cells, spec.name, selector, branch, chosen) if path \
+        else None
     after = session_digest(ctx)
     if after != before:
         raise RuntimeError("sweep changed the debugger session")
@@ -346,6 +363,15 @@ def _sweep_one(ctx: Any, port: str, rows: str | None, layers: str | None, origin
              "tokens": tokens,
              "note": "delta[i][j] = consumer patched at t<rows[j]>.L<layers[i]> minus base; "
                      "informative[i][j]: the origin's value there differs from the base's"}
+    if paired_cells is not None:
+        table["path_diverged"] = [[paired_cells[r, l]["path"]["diverged"] for r in row_list]
+                                  for l in layer_list]
+        table["frozen_delta"] = {"value": [[paired_cells[r, l]["frozen"]["dM"]["value"]
+                                            for r in row_list] for l in layer_list],
+                                 "authority": "measured"}
+        table["note"] += ("; path_diverged[i][j]: the patch moved a downstream attention argmax "
+                          "(paths.paired); frozen_delta[i][j]: the same patch with every "
+                          "downstream p held at the base's")
     zero = [cell for cell in cells if deltas[cell] == 0]
     ranked = sorted(cells, key=lambda cell: (-abs(deltas[cell]), cell))[:top]
     model = ("per cell (r, l), consumer in row c: (L - l) + L x (c - r) layer calls from the "
@@ -382,6 +408,13 @@ def _sweep_one(ctx: Any, port: str, rows: str | None, layers: str | None, origin
         "session": {"unchanged": True, "debugger_before": before, "debugger_after": after},
         "where": run.where,
     }
+    if paired_cells is not None:
+        from mdb.analysis.measure.paths import RULE
+
+        moved = [(r, l) for r, l in cells if paired_cells[r, l]["path"]["diverged"]]
+        out["path"] = {"diverged": {"value": len(moved), "authority": "measured"},
+                       "cells": [f"t{r}.L{l}" for r, l in moved[:top]], "rule": RULE,
+                       "frozen": "every downstream p held at the base's (hold t*.L>=k.p)"}
     if donor is not None:
         out["origin_prefill"] = procedure_json(donor)
     project = project_of(ctx)
@@ -401,6 +434,25 @@ def _sweep_one(ctx: Any, port: str, rows: str | None, layers: str | None, origin
 
         out["stored"] = index.put_record(project, record)
     out["_table"] = table
+    return out
+
+
+def _paired_cells(ctx: Any, run: Any, cells: list[tuple[int, int]], port: str, selector: str,
+                  branch: str, consumer: Any) -> dict[tuple[int, int], dict[str, Any]]:
+    """``paths.paired`` for the patch of every cell (each restores the run)."""
+    from mdb.analysis.measure.paths import paired
+    from mdb.analysis.predict.consumers import Refusal
+
+    from .predict import build_edit
+
+    out = {}
+    for r, l in cells:
+        address = f"t{r}.L{l}.{port}{selector}"
+        edit = build_edit(ctx, address, f"{branch}:{address}", "replace")
+        try:
+            out[r, l] = paired(run, [(edit.address, edit.value, "replace", edit.mask)], consumer)
+        except Refusal as error:
+            raise Refused(str(error)) from None
     return out
 
 
@@ -436,6 +488,8 @@ def _record(ctx: Any, run: Any, donor: Any, out: dict[str, Any], pointer: dict[s
     }
     if "heat" in out:
         body["heat"] = out["heat"]
+    if "path" in out:
+        body["path"] = out["path"]
     if donor is not None:
         body["origin_procedure"] = procedure(donor)
     project = project_of(ctx)
@@ -467,9 +521,13 @@ register(Op("sweep", "Patch PORT from another run at every (row, layer) of a ran
              Arg("max_calls", "int", default=MAX_LAYER_CALLS, minimum=1, positional=False,
                  configurable=True,
                  help=f"refuse a sweep whose planned decoder-layer calls exceed this (default "
-                      f"{MAX_LAYER_CALLS}; pass the planned count to run a larger one)")),
-            "navigate", True, lambda ctx, port, origin, consumer, rows, layers, top, max_calls:
-            sweep(ctx, port, rows, layers, origin, consumer, top, max_calls), usage=USAGE))
+                      f"{MAX_LAYER_CALLS}; pass the planned count to run a larger one)"),
+             Arg("path", "bool", default=False, positional=False,
+                 help="also run paths.paired per cell: path_diverged and frozen_delta tables "
+                      "(about 3x the cells' layer calls; one origin)")),
+            "navigate", True,
+            lambda ctx, port, origin, consumer, rows, layers, top, max_calls, path=False:
+            sweep(ctx, port, rows, layers, origin, consumer, top, max_calls, path), usage=USAGE))
 
 
 def parse_line(text: str) -> dict[str, Any]:
@@ -495,6 +553,8 @@ def parse_line(text: str) -> dict[str, Any]:
                 and value:
             args[key] = (int(value) if key in ("top", "max_calls") and value.isdigit()
                          else value)
+        elif equals and key == "path" and value:
+            args["path"] = value.lower() in ("true", "1", "yes")
         elif "port" not in args and not equals and "origin" not in args:
             args["port"] = word
         else:

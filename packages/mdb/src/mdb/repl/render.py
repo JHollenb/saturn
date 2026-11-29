@@ -748,7 +748,32 @@ def _delta_name(consumer: dict[str, Any]) -> str:
     return {"margin": "\u0394M", "logit": "\u0394logit"}.get(consumer["kind"], "\u0394")
 
 
+def _path_text(moved: dict[str, Any]) -> str:
+    moved = {k: v["value"] if isinstance(v, dict) and "value" in v else v for k, v in moved.items()}
+    return (f"first {moved['first']}, {moved['moved']} selections in {moved.get('heads', 0)} "
+            f"heads moved" if moved["diverged"] else f"no downstream argmax moved "
+            f"({moved['selections']} selections, {moved['ties']} ties)")
+
+
+def _whatif_donor_lines(result: dict[str, Any]) -> list[str]:
+    lines = [f"whatif {result['address']} donors {len(result['donors'])} -> {result['consumer']}: "
+             f"{result['label']}"
+             + (f", {result['n_path_diverged']['value']} path-diverged"
+                if "n_path_diverged" in result else "")]
+    for d in result["per_donor"]:
+        text = (f"  {d['name']}: {d.get('label') or d['verdict']}  delta {_claimed(d['delta'])}"
+                f"{'' if d['informative'] is not False else '  (value equals the base)'}")
+        if "path" in d:
+            text += (f"  path {d['path']['verdict']}, frozen-selection "
+                     f"{_claimed(d['path']['frozen']['dM'])}")
+        lines.append(text)
+    lines.append(f"  session unchanged at {result['where']}")
+    return lines
+
+
 def _whatif_lines(result: dict[str, Any]) -> list[str]:
+    if "per_donor" in result:
+        return _whatif_donor_lines(result)
     edit, consumer, delta = result["edit"], result["consumer"], _delta_name(result["consumer"])
     value = (_claimed(edit["value"]) if "value" in edit
              else f"tensor {edit['sha256'][:12]}" + (f" from {edit['source']}"
@@ -806,10 +831,7 @@ def _whatif_lines(result: dict[str, Any]) -> list[str]:
                  f"{result['where']}  ({len(result['measured']['moves'])} moves, restored)")
     if "path" in result:
         path = result["path"]
-        moved = path["path"]
-        where = (f"first {moved['first']}, {moved['moved']} selections in {moved.get('heads', 0)} "
-                 f"heads moved" if moved["diverged"] else f"no downstream argmax moved "
-                 f"({moved['selections']} selections, {moved['ties']} ties)")
+        where = _path_text(path["path"])
         lines.append(f"  path: {path['verdict']} ({where}); total {delta} "
                      f"{_claimed(path['total']['dM'])}, frozen-selection {delta} "
                      f"{_claimed(path['frozen']['dM'])} ({path['frozen']['holds']})")
@@ -1156,6 +1178,12 @@ def _compare_lines(result: dict[str, Any]) -> list[str]:
         lines.append(f"  interaction {interaction['formula']} = {_short(interaction['value'])}")
     if "order" in result:
         lines.append(f"  order: {result['order']}")
+    for name, path in result.get("path", {}).items():
+        if path.get("state"):
+            lines.append(f"  path {name}: {path['state']} ({path['reason']})")
+        else:
+            lines.append(f"  path {name}: {path['verdict']} ({_path_text(path['path'])}); total "
+                         f"{_claimed(path['total'])}, frozen-selection {_claimed(path['frozen'])}")
     session = result["session"]
     lines.append(f"  session {'unchanged' if session['unchanged'] else 'CHANGED'} at "
                  f"{result['where']}")
@@ -1650,6 +1678,12 @@ def _sweep_lines(result: dict[str, Any]) -> list[str]:
     lines.append(f"  top |Δ|: {top}")
     if "nulls" in result:
         lines.append(f"  nulls: {result['nulls']['label']}")
+    if "path" in result:
+        cells = result["path"]["cells"]
+        lines.append(f"  path-diverged: {result['path']['diverged']['value']} of "
+                     f"{result['cells']['count']} cells [measured]"
+                     + (f" ({', '.join(cells)})" if cells else "")
+                     + "; frozen-selection deltas in table.frozen_delta")
     cost = result["cost"]
     native = cost["native"]
     planned = cost.get("planned", {}).get("layer")
