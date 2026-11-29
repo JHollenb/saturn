@@ -336,3 +336,18 @@ def test_refuses_mamba_wrong_activation():
     )
     with pytest.raises(ValueError, match="SiLU"):
         MambaAdapter(MambaForCausalLM(config))
+
+
+def test_decoder_public_layer_api_agrees_with_private(decoder):
+    session = decoder.session(PROMPT)
+    session.continue_(1)  # embed done, layer 0 pending
+    state = session.capture(retain=False).payload
+    hidden = session.read("hidden")
+    position = len(PROMPT) - 1
+    keys, values = [x.clone() for x in state["keys"]], [x.clone() for x in state["values"]]
+    with torch.inference_mode():
+        a = decoder._run_layer(0, hidden, decoder._cache(keys, values, 0), position)
+        b = decoder.run_layer(0, hidden, decoder.native_cache(keys, values, 0), position)
+        logits = decoder.model.lm_head(a)
+        torch.testing.assert_close(b, a)
+        torch.testing.assert_close(decoder.apply_logit_softcap(logits), decoder._apply_logit_softcap(logits))

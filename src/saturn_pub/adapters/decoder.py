@@ -753,6 +753,27 @@ class DecoderAdapter(Adapter):
             return logits
         return torch.tanh(logits / cap) * cap
 
+    def native_cache(
+        self, keys: Sequence[torch.Tensor], values: Sequence[torch.Tensor], layer_index: int
+    ) -> DynamicCache:
+        """A native KV cache over ``keys``/``values`` for a run that starts at ``layer_index``."""
+        return self._cache(keys, values, layer_index)
+
+    def run_layer(
+        self,
+        index: int,
+        hidden: torch.Tensor,
+        cache: DynamicCache,
+        position: int,
+        ports: Any = None,
+    ) -> torch.Tensor:
+        """Run decoder layer ``index`` on ``hidden`` at token ``position`` against ``cache``."""
+        return self._run_layer(index, hidden, cache, position, ports)
+
+    def apply_logit_softcap(self, logits: torch.Tensor) -> torch.Tensor:
+        """Apply the family's final-logit soft-cap (identity unless the model has one)."""
+        return self._apply_logit_softcap(logits)
+
     @classmethod
     def tiny(
         cls,

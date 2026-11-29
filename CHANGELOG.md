@@ -8,6 +8,10 @@ Sections 0.4.3 and earlier were reconstructed from `git log -- pyproject.toml sr
 
 Nothing yet.
 
+## [0.4.4] — 2026-11-28
+
+- Public `DecoderAdapter.native_cache`, `run_layer` and `apply_logit_softcap` (delegate to the private `_cache`, `_run_layer`, `_apply_logit_softcap`, which stay), so mdb's `consumer_gradient` no longer reaches into private methods. mdb pins `saturn-pub>=0.4.4`.
+
 ## [0.4.3] — 2026-11-17
 
 Tag `saturn-pub-v0.4.3` (901422e).

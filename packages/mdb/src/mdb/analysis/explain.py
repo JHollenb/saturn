@@ -847,12 +847,12 @@ def consumer_gradient(session: Any, token: int, contrast: int) -> tuple[float, A
         hidden = hidden.detach().clone().requires_grad_(True)
         keys = [x.detach().clone() for x in state["keys"]]
         values = [x.detach().clone() for x in state["values"]]
-        cache = adapter._cache(keys, values, index)   # private clones: by reference is safe
+        cache = adapter.native_cache(keys, values, index)   # private clones: by reference is safe
         position = session.read("tokens").shape[-1] - 1
         out = hidden
         for layer in range(index, adapter.layers):
-            out = adapter._run_layer(layer, out, cache, position)
-        logits = adapter._apply_logit_softcap(
+            out = adapter.run_layer(layer, out, cache, position)
+        logits = adapter.apply_logit_softcap(
             adapter.model.lm_head(getattr(adapter.backbone, adapter.spec.final_norm)(out))
         )[:, -1]
         target = logits[0, token] - logits[0, contrast]
