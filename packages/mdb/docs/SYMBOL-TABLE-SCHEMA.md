@@ -32,7 +32,11 @@ Structural fields (names, rows, token ids, counts) are plain values. In the fram
 | `derive={k: path}` | `derive=K:PATH` | derived `labels.<k>`, `report.derived_labels` |
 | `foreign=True` | `foreign=true` | `foreign` per binding, `readers[*].foreign` |
 | `causal=True\|"mask"\|"zero"` | `causal=true\|mask\|zero` | measured `causal` per listed binding (else `status: unknown`) |
-| `components=[ComponentBinding]`, `neuronpedia={...}` | (Python only) | `report.components`: feature bindings |
+| `doses=DosePolicy` | (Python only) | `causal.doses`: the causal arm at the doses the policy picks (default `EnvelopeDoses`) |
+| `finite="zero"\|donor run` | (Python only) | `finite` per listed binding: key-cell credit and the indirect parts under an edit of its cells |
+| `interactions=[name, ...]` (2..12) | (Python only) | `report.interactions`: Moebius terms of joint edits |
+| `ledger="all"\|"A:B"\|"R"` | (Python only) | `report.ledger`: one mass scalar per listed binding and reader row |
+| `components=[ComponentBinding]`, `neuronpedia={...}` | (Python creates bindings; browser displays saved graphs) | `report.components`: feature bindings and Neuronpedia links |
 | `store=` | (the project's store) | `full` blob pointer for bindings past 64 rows/definitions |
 
 `contrast`, `mask_delta`, `share` and `share_of_abs` are added whenever the consumer is a scalar (a margin or a logit). `position`, `is_sink`, `token_class` and `pieces_of_word` are added to token rows (`token_class`/`pieces_of_word` need a tokenizer). `first_subword_of` is added to token rows when word-built candidate sets are read.
@@ -46,7 +50,20 @@ Declaring candidate sets on the REPL: `candidates countries = countries.json`, `
 - `share` flips sign with a negative margin; `share_of_abs` divides by `|consumer_total|` instead.
 - A co-readout projects out the whole span of the other set (or its top-k principal directions with `:K`), not one direction. Projecting one direction leaves the true country in the write (measured on a real model). The removed part's own readout is reported as the lexical null, and `counts` is true only when the projected readout names the truth and the removed part alone does not.
 - `causal` is measured with batch-1 stepped arms from a fresh prefix cache. The floor is the null arm's difference from the run's own stepped consumer. The `mask` and `zero` forms are the same number at the reader row (zeroing `p[h, j, s]` and zeroing `v_s` give the same row-j output). The column refuses a run that carries edits.
+- `finite` is measured against a fresh run of the same tokens with the binding's cells moved (`symbol_finite.edit_bindings`); the run itself must carry no edits. The terms are exact on the two captures; they say how the change reached the consumer, not what the binding means.
+- `causal.doses`: the envelope is exact only for the straight-line final state between the two endpoint runs. For the native dose path it is a forecast; each listed point is a native run and `agrees` reports whether its winner is the envelope's.
 - Cross-item position means must be leave-one-out (`frame.loo_position_mean`): identical prefixes put copies of a row in its own mean.
+
+## Finite splits, doses, interactions, the ledger and identity
+
+Two captures of one prompt: the run (native, at `t<j>.logits`) and the same tokens with a binding's cells moved, `x + dose (target - x)` for every k/v cell it holds at rows `<= j` (target 0, or a donor run's cell; `analysis.symbol_finite.edit_bindings`). `c` is the consumer's readout vector at the native final state (`rho_0 gamma_F (W_U[a] - W_U[b])`).
+
+- Key-cell credit (`symbol_finite.credit`, P07 `finite.transport_finite_split`). Per layer and head at the reader row, `Delta A_h = sum_s [Delta p_s v0_s + p0_s Delta v_s + Delta p_s Delta v_s]`: routing (where the head looks), payload (what the old route carries), interaction, each read through `W_O,h^T c` and split into the binding's own sources (`*_on_binding`: rows whose k or v cell it holds) and the rest. The terms are derived-exact (`closure_max` is the float64 gap against `mix(p1, v1) - mix(p0, v0)`); `remainder` is the native `A` difference minus the split (measured), so terms + remainder = `native`, the native change at that attention output. A binding of `k` cells only gets routing credit and no payload.
+- Indirect parts (`symbol_finite.indirect`, P15 `finite.swiglu_finite_split`). `native_delta = direct + attention_rest + sum_l (gate_l + up_l + interaction_l + mlp_remainder_l) + norm + stream_rounding + rounding`. `direct` is the credit on the binding's own sources; `attention_rest` the rest of the attention change (renormalisation onto other sources, the reader row's recomputed q/k/v, rounding); per MLP layer `Delta f = u0 Delta s + s0 Delta u + Delta s Delta u` through `W_down^T c` (exact) and the native `Delta m` remainder (measured); `norm = (rho_1 - rho_0)/rho_0 c . h_1` (exact); the roundings measured. `indirect_share = 1 - direct/native`, the same quantity as `hop.indirect_share`, now by layer and part. Under a margin the per-layer detail (`finite.full`) adds `through`: the same parts weighted by the consumer adjoint at the next layer input (`explain.consumer_gradient`, past K/V fixed; `finite.mlp_pullback` for the attention write), derived-local. Those double count across layers and do not sum to the native delta.
+- Interactions (`symbol_finite.interactions`, P29 `finite.mobius`). `F(S)` is the native consumer with the bindings of `S` edited together, for every subset of at most `order` (default 2) of at most 12 bindings; `I(T) = sum_{U <= T} (-1)^{|T|-|U|} F(U)`. `inverse_gap` checks `mobius_inverse` against the measured `F`; a pair acts jointly when `|I(AB)| > max(floor, min_effect)`, `floor` being the null edit's difference from the run.
+- Doses (`analysis.symbol_runs`). `DosePolicy` (abstract: `doses(probe) -> [dose]`) picks where an edit is run natively; `DoseProbe.measure(dose)` runs one, `DoseProbe.envelope()` reads the decision envelope. Shipped: `EnvelopeDoses` (default), `GridDoses(n)`, `BisectDoses(budget, width)`. The envelope (`decision_envelope`, exact rationals, ported from cmachine): along `h(alpha) = h_lo + (alpha - lo)/(hi - lo) (h_hi - h_lo)` a bias-free head after RMS ranks tokens by `a_v + alpha b_v` (the common positive `rho` drops out), so the greedy winner is the upper hull of those lines: its intervals and a binary64 probe inside each. Exact on that secant path; for the native dose path (every later layer recomputed) a derived-local forecast. `EnvelopeDoses` measures the two endpoints and the probe of every segment that holds neither, so a winner that holds or changes once costs nothing beyond the endpoints and a token winning only in the middle costs one run. `GridDoses` always costs `n - 1` runs and can miss a narrow winner (on cmachine's translation fixture the quarter grid misses token 650 on `(0.0752, 0.2212)`, the envelope probes `1/8`); `BisectDoses` misses a middle winner whose ends agree. `liveness(doses=)` scales the reader row's reads of the binding's value cells by `1 - dose`; `symbol_runs.dose_sweep` moves every k/v cell through `edit_bindings`.
+- Ledger (`symbol_runs.lifetime_ledger`). Per binding and reader row, `mass` (sum over heads and layers of the native `p` of the row's reads of its value cells) and `peak` (the largest one-head sum) as column claims, `first`/`last` row with peak at or above `min_mass`, and a strip (`#`, `.`, `-`, `?`). It reads only `p`, so it covers a whole generation cheaply.
+- Identity across runs (`symbol_runs.interface_row`, `interface_compare`, `witnesses`; cmachine `cm_interface_compare`). A binding's interface row holds canonical bytes of its scope (model identity, execution profile, consumer or candidate sets, argument and result kinds, horizon, whether the run is edited, caller entries), its arguments (`"cells"`: the stored cell values in a position-free order; or a supplied abstract argument) and its result (`"content"`: per set the best token of its write; `"write"`: the float64 write; `"effect"`: its exact contribution to a scalar consumer; or a callable). Rows of different scope or arguments are not compared. Equal arguments with different results are a witness, a counterexample to the two bindings being one symbol over that interface; agreement on the pairs given is not a certificate.
 
 ## Foreign names and their verification status
 
@@ -62,7 +79,7 @@ Declaring candidate sets on the REPL: `candidates countries = countries.json`, `
 | pyvene spec, residual | `model.layers[l].output` (h_out) / `block_input` (h), unit `pos` | | measured the same way |
 | pyvene spec, key cell | | | no counterpart: pyvene's key components are k_proj's output, before k_norm and RoPE |
 | circuit-tracer nodes | feature `{l}_{f}_{pos}`, error `0_{l}_{pos}`, token `E_{tok}_{pos}`, logit `{L+1}_{tok}_{pos}` | | measured: equal to circuit-tracer 0.5.0's `Node` ids; its Qwen3 mapping's `mlp.hook_in`, `mlp.hook_out` and embed modules hold mdb's `t<r>.L<l>.n`, `t<r>.L<l>.m` and `t<r>.emb` (fp32 rounding). Import needs `interop.circuit_tracer_names.import_circuit_tracer()` under huggingface_hub 1.x; attribution itself is not checked under transformers 5.x |
-| Neuronpedia URL | | | supplied: built only from a caller-given `{release/sae_id: {model, source}}` mapping |
+| Neuronpedia URL | | | supplied: explicit `{release/sae_id: {model, source}}` mapping, local SAE metadata, then installed SAELens registry; automatic links include `origin` |
 
 ## Record kinds
 
@@ -152,6 +169,7 @@ effects, not direct ones. The record holds the first 64 edges inline, the map's 
 | `causal.verdict` | string | measured | effect, null or below_floor |
 | `causal.delta` | claim | measured | native consumer change with the consumer row's reads of the binding removed (p = 0, no renormalisation) at every layer and head |
 | `causal.floor` | claim | measured | |null arm - the run's stepped consumer| |
+| `causal.doses` | object | measured; envelope derived-exact on the secant path | the doses a DosePolicy picked (default the decision envelope): per dose the native consumer, delta from the null arm, greedy winner, the envelope's predicted winner and agrees; the envelope segments (derived-local as a forecast of the native dose path) |
 | `content.<set>.best` | integer | derived-exact P19 | best token of the set for the binding's write |
 | `content.<set>.score` | claim | derived-exact P19 | its readout rho gamma.W_U[t].w |
 | `content.<set>.margin` | claim | derived-exact P19 | best minus runner-up |
@@ -170,6 +188,11 @@ effects, not direct ones. The record holds the first 64 edges inline, the map's 
 | `hop.native_delta` | claim | measured | native consumer change under a supplied replacement of the binding |
 | `hop.direct_delta` | claim | derived-exact P19 | its direct-path change |
 | `hop.indirect_share` | claim | measured | 1 - direct/native |
+| `finite` | object | derived-exact P07/P15; remainders measured | finite split under an edit of the binding's cells (finite=): edit, credit, closure_max, indirect, full |
+| `finite.credit.<term>` | claim | derived-exact P07; remainder, native measured | routing (dp v0), payload (p0 dv), interaction (dp dv), each also _on_binding (the binding's own sources), through W_O,h^T c, summed over heads and layers; terms + remainder = native |
+| `finite.closure_max` | claim | derived-exact P07 | largest float64 gap of one head's split against mix(p1, v1) - mix(p0, v0) |
+| `finite.indirect.<part>` | claim | derived-exact P07/P15; remainders measured | native_delta = direct + attention_rest + mlp.{gate, up, interaction, mlp_remainder} + norm + stream_rounding + rounding; indirect_share = 1 - direct/native |
+| `finite.full` | object | structural | sha256-checked pointer to the per-layer detail (with the adjoint column, derived-local, under a margin) |
 | `foreign.cells` | array | measured (TL, nnsight) / unverified (pyvene) | per cell: TransformerLens hook + index, nnsight path + index, pyvene spec |
 | `components.<i>.components.<j>` | object | derived-exact P19; SAE weights supplied | feature bindings: activation, to_consumer, content, saelens ids, neuronpedia link |
 

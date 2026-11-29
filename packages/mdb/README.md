@@ -1124,6 +1124,13 @@ their span. Feature values ride the edit path (`set`, `whatif`, `compare`):
 `feature[ID]*X` (add `X d_ID`), `feature[ID,coef]*-1` (remove `a_ID d_ID`), `error*-1` (splice
 in the reconstruction), `recon`, `bias`, and `@RUN` for another run's value at the same site
 (`recon@rome-recon` swaps in the other run's feature part and keeps this run's error).
+Feature component tables can link to Neuronpedia without a hand-written id map: MDB reads
+layer-bound SAE metadata or the installed SAELens registry (`pip install '.[saelens]'` from
+this directory). Explicit mappings still override both. Missing mappings stay unresolved;
+MDB never guesses a source id. The browser draws saved component tables as feature → carrier
+→ consumer graphs with clickable feature links. [Example 08](examples/08-neuronpedia-links/)
+walks through a model-free preview and a local-model capture.
+
 A worked example on Qwen3-1.7B-Base with Qwen-Scope SAEs: [docs/SAE-WORKED-EXAMPLE.md](docs/SAE-WORKED-EXAMPLE.md)
 and [examples/01-sae-census-qwen3-1.7b](examples/01-sae-census-qwen3-1.7b/).
 

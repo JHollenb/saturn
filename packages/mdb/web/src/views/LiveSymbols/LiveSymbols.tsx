@@ -11,6 +11,7 @@ import { at, cellOf, int, isRec, recs, str, strs, type Rec } from '../../chrome/
 import type { FocusRead, Slot } from '../../state/inspect';
 import { SlotState } from '../Live/SlotState';
 import { DEFAULT_LEGEND, legendOf, markClass, parseStrip } from './strip';
+import { FeatureGraph } from './FeatureGraph';
 
 export interface SymbolsActions {
   /** Re-run the `symbols` op with these arguments. */
@@ -311,6 +312,7 @@ function Table({
       <Legend legend={legend} fromOp={legends !== null} />
       <Accounting accounting={result.accounting} />
       <NamedSymbols named={result.named} />
+      <FeatureGraph components={result.components} />
       {total !== null && readOnly && (
         <div className="symbols-page">
           bindings <Count n={total === 0 ? 0 : offset + 1} />–<Count n={offset + bindings.length} />{' '}

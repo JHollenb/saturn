@@ -99,6 +99,9 @@ COLUMN_NOTES = {
                     "report.sink); mass and to_consumer stay exact",
     "sink_ratio": "t0 only: its value-vector norm over the median row's, median over layers",
     "causal": "status unknown (observed only) or a measured liveness result (analysis.liveness)",
+    "finite": "finite split under an edit of the binding's cells (analysis.symbol_finite): "
+              "routing / payload / interaction credit at each attention output (P07) and the "
+              "indirect parts (attention rest, MLP gate / up / interaction, norm, rounding)",
 }
 _PORTS = ("k", "v")
 
@@ -800,7 +803,9 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
           derive: dict[str, str] | None = None, foreign: bool = False,
           causal: bool | str = False, min_effect: float = 0.0,
           components: list[Any] | None = None, subspaces: list[Any] | None = None,
-          neuronpedia: dict[str, Any] | None = None, store: Any = None) -> Table:
+          neuronpedia: dict[str, Any] | None = None, store: Any = None,
+          finite: Any = None, interactions: list[str] | None = None,
+          doses: Any = None, ledger: str | None = None) -> Table:
     """The symbol table at the cursor (see the module docstring); ``offset``/``limit`` page
     the bindings (declared symbols first, then token rows in order). ``pending``: declared
     symbols that cannot be bound on this run yet (name -> ``addresses``, ``reason``), listed
@@ -829,7 +834,19 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
       (e.g. measured IIA).
     * ``components``: ``components.ComponentBinding`` items (feature bindings): a separate
       ``components`` section with per-feature activation, direct effect, content, SAELens ids
-      and a Neuronpedia link from the supplied ``neuronpedia`` id mapping.
+      and Neuronpedia links resolved offline (explicit mapping, basis metadata, then the
+      installed SAELens registry).
+    * ``finite`` (``"zero"`` or a donor run, scalar consumer): per binding on this page a
+      ``finite`` cell (``symbol_finite.split``): its cells edited to zero (or to the donor's),
+      the key-cell credit (routing / payload / interaction per attention output) and the
+      indirect parts; with a margin the per-layer detail adds the adjoint column.
+    * ``interactions``: binding names (2..12): Moebius terms of their joint edits
+      (``symbol_finite.interactions``, pairs), under the same edit as ``finite`` (zero by
+      default).
+    * ``doses``: the ``symbol_runs.DosePolicy`` of the causal column (default: the decision
+      envelope, ``symbol_runs.EnvelopeDoses``).
+    * ``ledger`` (reader rows ``R``, ``A:B`` or ``all``): ``report.ledger``, one mass scalar per
+      binding on this page and reader row (``symbol_runs.lifetime_ledger``, only ``p`` read).
     * A binding with more than 64 rows or definitions keeps the compact form for display and
       its full lists behind ``full`` (a sha256-checked JSON blob in ``store``, else held in
       memory on the run; ``core.bounded.load_json`` reads it).
@@ -910,6 +927,17 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
                        "replacement": hop.get("replacement", "supplied by the caller")}
         if hop.get("edge") is not None:
             view["hop"]["edge"] = hop["edge"]
+    donor = None if finite in (None, "zero") else finite
+    if finite is not None or interactions:
+        if reader is None or not reader.scalar:
+            raise Refusal("finite= and interactions= need a scalar consumer (a margin or logit)")
+    if finite is not None:
+        from .symbol_finite import adjoints, compact, split
+
+        lam = adjoints(run, reader) if isinstance(reader.target, Margin) else None
+        for b in range(offset, min(offset + limit, n)):
+            entries[b]["view"]["finite"] = compact(
+                split(run, bindings[b], reader, donor=donor, through=lam), store=store, run=run)
     for b in range(offset, min(offset + limit, n)):
         view = entries[b]["view"]
         for name, path in (derive or {}).items():
@@ -932,7 +960,8 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
         from .liveness import liveness
 
         form = "mask" if causal is True else str(causal)
-        found_causal = liveness(run, page_bindings, reader, form=form, min_effect=min_effect)
+        found_causal = liveness(run, page_bindings, reader, form=form, min_effect=min_effect,
+                                doses=doses)
         for b in range(offset, min(offset + limit, n)):
             entries[b]["view"]["causal"] = found_causal[bindings[b].name]
     else:
@@ -1021,6 +1050,19 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
         from .subspace import table_row
 
         report["subspaces"] = [table_row(run, sb, consumer) for sb in subspaces][:PAGE]
+    if interactions:
+        from .symbol_finite import interactions as joint
+
+        by_name = {b.name: b for b in bindings}
+        missing = [name for name in interactions if name not in by_name]
+        if missing:
+            raise Refusal(f"interactions name no binding {missing[0]!r}")
+        report["interactions"] = joint(run, [by_name[name] for name in interactions], reader,
+                                       donor=donor)
+    if ledger is not None:
+        from .symbol_runs import lifetime_ledger
+
+        report["ledger"] = lifetime_ledger(run, page_bindings, rows=ledger, min_mass=min_mass)
     records = _records(run, report, session_id)
     report["records"] = [r["id"] for r in records]
     tensors = {"mass": grid.mass, "effect": grid.effect, "write": grid.write, "total_mass": grid.total,
@@ -1120,7 +1162,8 @@ def _component_row(run: Any, cb: Any, consumer: Any, sets: Any, tokenizer: Any,
         entry["saelens"] = {"release": ref.get("release"), "sae_id": ref.get("sae_id"),
                             "hook_name": ref.get("hook_name"), "feature": f}
         entry["neuronpedia"] = neuronpedia_url(neuronpedia, ref.get("release"),
-                                               ref.get("sae_id"), f)
+                                               ref.get("sae_id"), f,
+                                               metadata=(cb.basis or {}).get("source"))
         if (cb.basis or {}).get("transcoder"):
             entry["ct_node"] = ct_node(cb.layer, cb.row, f)
     row["kind"] = "feature"
@@ -1571,7 +1614,8 @@ def _records(run: Any, report: dict[str, Any], session_id: str | None) -> list[d
     body = {"schema": SCHEMA, **{k: report[k] for k in ("where", "consumer", "rows", "min_mass",
                                                          "bindings", "unbound", "page",
                                                          "accounting")}}
-    for key in ("labels", "derived_labels", "candidate_sets", "components", "subspaces"):
+    for key in ("labels", "derived_labels", "candidate_sets", "components", "subspaces",
+                "interactions", "ledger"):
         if key in report:
             body[key] = report[key]
     if "consumer_total" in report:

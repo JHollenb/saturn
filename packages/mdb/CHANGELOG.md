@@ -39,6 +39,21 @@ section below changes.
 
 ## [Unreleased]
 
+- `donors.whatif` accepts KV-cache cell addresses (`whatif_cells`, `cell_sites`): the cells
+  are swapped for each donor's values through `sweep.cell_sweep`, with a per-donor verdict.
+- `analysis.why_frames`: frame logic for a held-effect backtrace (residual units, chain and
+  influence-set frames, data/address channel typing, remainders, renderer). No model engine
+  is included.
+- Neuronpedia links resolve offline from explicit overrides, layer-bound SAE metadata, or
+  exact entries in the installed SAELens registry (`saelens` extra). Automatically resolved
+  links retain their metadata origin; registry resolutions include the file sha256. No ids
+  are guessed and nothing is downloaded. Existing explicit-mapping link records are unchanged.
+- Live/recorded symbol tables display feature → carrier → consumer graphs, with Neuronpedia
+  links, fixed-readout shares, error components and rounding terms. Graph-node and JSON
+  inspectors render recorded Neuronpedia metadata as external feature links.
+- Example 08 demonstrates the browser links with a model-free, explicitly illustrative
+  preview and a local-model capture workflow. See `examples/08-neuronpedia-links/README.md`.
+
 Config files. With no config file, nothing changes: `examples/00-hello-tiny` prints the same
 record id (`d0c1d6c733c4bfa1` with torch 2.13 and transformers 5.13.1), and so does a config
 file that holds only locations (serve, history, sink, project directory, storage). When a
@@ -200,6 +215,32 @@ intended: the record says what ran. A project file is trusted less than the user
   `LLM_MODELS_EXTRA_ROOT` still work. Setting an old and a new name to different values is an
   error.
 - Runtime dependency `tomli` on Python 3.10 (3.11 and later use `tomllib`).
+- Key-cell credit (`mdb.analysis.symbol_finite`): `edit_bindings(run, bindings, row, dose=,
+  donor=)` makes a fresh run with a binding's k/v cells moved to `x + dose (target - x)`
+  (target zero or a donor run's cell); `credit(run, edited, reader, binding)` splits every
+  attention output's change at the reader row into routing (`dp v0`), payload (`p0 dv`) and
+  interaction (P07 `transport_finite_split`, derived-exact) plus the measured native remainder,
+  each also on the binding's own sources, so a binding of `k` cells only now gets a read.
+  `symbols.table(finite="zero"|donor)` adds a `finite` cell per listed binding.
+- Indirect share explained: `symbol_finite.indirect` closes the native consumer change as direct
+  reads + rest of attention + per MLP layer gate / up / interaction (P15 `swiglu_finite_split`
+  through `W_down^T c`) + remainders + final-norm term + rounding, splitting
+  `hop.indirect_share` by layer and part; `adjoints` adds a derived-local column weighted by the
+  consumer adjoint through the remaining layers (`explain.consumer_gradient`).
+- Dose policies (`mdb.analysis.symbol_runs`): `DosePolicy` (abstract) with `EnvelopeDoses`
+  (default), `GridDoses` and `BisectDoses`; `decision_envelope` (exact rational upper hull of
+  readout lines, ported from cmachine `tools/decision_envelope.py`); `dose_sweep`; and
+  `liveness(doses=)` / `symbols.table(doses=)` add `causal.doses`. The envelope default runs no
+  dose beyond the null and full arms unless a token is predicted to win strictly between them.
+- Pairwise binding interactions: `symbol_finite.interactions(run, bindings, reader, order=2)`
+  (2..12 bindings): native joint edits of every subset up to `order` and their Moebius terms
+  (P29 `mobius`, checked by `mobius_inverse`); `symbols.table(interactions=[...])`.
+- Per-token lifetime: `symbol_runs.lifetime_ledger(run, rows="all")` gives one mass scalar per
+  binding and reader row across a generation from the native `p` only (column claims);
+  `symbols.table(ledger=)` adds it as `report.ledger`.
+- Symbol identity across runs: `symbol_runs.interface_row`, `interface_compare` and `witnesses`
+  (cmachine `cm_interface_compare`): equal scope and arguments with a different result is a
+  witness against two bindings being one symbol.
 
 ### Changed
 

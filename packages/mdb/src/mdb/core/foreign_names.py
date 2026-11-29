@@ -13,8 +13,8 @@ from typing import Any
 # ``verified`` says how a mapping is known: ``measured`` (tests/test_interop_symtab.py reads the
 # same value through the tool and mdb on tiny Qwen2/Qwen3, within float32 rounding), or
 # ``unverified`` (written from the library's documentation; not installed or not tested here).
-# A Neuronpedia link needs a supplied id mapping (Neuronpedia's model/source ids are not
-# SAELens's release/sae_id), so it is labelled ``supplied`` and only built when one is given.
+# Neuronpedia ids come from an explicit mapping, basis metadata or the local SAELens
+# registry. They remain labelled ``supplied``; model/source ids are never guessed.
 
 MEASURED_MAP = "measured"
 UNVERIFIED_MAP = "unverified"
@@ -90,17 +90,11 @@ def read_names(row: int, layer: int, head: int, source: int | None = None) -> di
 
 
 def neuronpedia_url(mapping: dict[str, Any] | None, release: str | None, sae_id: str | None,
-                    feature: int) -> dict[str, Any]:
-    """A Neuronpedia feature URL from a supplied mapping ``{"<release>/<sae_id>": {"model":
-    M, "source": S}}`` (``supplied``), or the reason there is none."""
-    key = f"{release}/{sae_id}"
-    found = (mapping or {}).get(key)
-    if not found:
-        return {"state": "unresolved",
-                "reason": f"no supplied Neuronpedia id mapping for {key} (Neuronpedia ids are "
-                          "not SAELens ids)"}
-    return {"url": f"https://www.neuronpedia.org/{found['model']}/{found['source']}/"
-                   f"{int(feature)}", "verified": SUPPLIED_MAP}
+                    feature: int, *, metadata: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Offline feature link: explicit mapping > basis metadata > installed SAELens registry."""
+    from .neuronpedia import feature_url
+
+    return feature_url(mapping, release, sae_id, feature, metadata=metadata)
 
 
 def ct_node(layer: int, row: int, feature: int) -> dict[str, Any]:

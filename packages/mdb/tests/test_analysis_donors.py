@@ -174,3 +174,43 @@ def test_crop_to_truncates_a_dynamic_cache_on_old_and_new_transformers():
     crop_to(cache, 3)  # already at length: no-op
     crop_to(cache, 9)  # longer than the cache: no-op
     assert cache.get_seq_length() == 3
+
+
+def test_whatif_cells_accepts_cache_cells_and_matches_set_cell():
+    """Request mdb-donors-whatif-cache-cells: a cache-cell address goes through cell_sweep with
+    one arm per donor; each donor's margin equals Run.set_cell on a stepped run, an identity
+    donor is uninformative, and the pooled verdict counts donors."""
+    from mdb.engine import Run
+    from saturn_pub.adapters.decoder import DecoderAdapter
+    from test_engine_ports import PROMPT, build_model
+
+    adapter = DecoderAdapter(build_model("qwen2", "fp32"), granularity="operation")
+    row = len(PROMPT) - 1
+    cons = Margin(row, 3, 9)
+    assert donors.cell_sites("cache.L1.kv[kv*,row=2:4]", 2) == [
+        (1, t, r, g) for t in ("k", "v") for r in (2, 3) for g in (0, 1)]
+    assert donors.cell_sites("t1.L2.h_out") is None
+
+    def at_row(tokens):
+        r = Run(adapter, tokens)
+        r.until(f"t{row}.L0.h")
+        return r
+
+    run = at_row(PROMPT)
+    others = [list(PROMPT), [(t + 1) % 50 for t in PROMPT[:3]] + list(PROMPT[3:]),
+              [(t + 7) % 50 for t in PROMPT[:3]] + list(PROMPT[3:])]
+    donor_runs = [at_row(tokens) for tokens in others]
+    out = donors.whatif(run, "cache.L1.v[kv1,row=2]", donor_runs, cons)
+    assert out["n_donors"] == 3 and out["n_informative"] == 2
+    assert out["per_donor"][0]["informative"] is False
+    assert abs(out["per_donor"][0]["delta"]) < 1e-5 and out["per_donor"][0]["verdict"] == "no effect"
+    for i, d in enumerate(donor_runs):
+        value = d.read_cache(1, "v", staged=False)[0, 1, 2]
+        stepped = at_row(PROMPT)
+        stepped.set_cell(1, "v", value.reshape(1, 1, 1, -1), rows=[2], kv=[1])
+        stepped.until(f"t{row}.logits")
+        lg = stepped.read().reshape(-1).float()
+        assert abs(out["per_donor"][i]["margin"] - float(lg[3] - lg[9])) < 1e-4
+    assert run.where == f"t{row}.L0.h" and not run.cells
+    with pytest.raises(ValueError):
+        donors.whatif(run, "cache.L1.v[kv1,row=2]", donor_runs, cons, path=True)

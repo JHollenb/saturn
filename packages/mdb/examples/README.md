@@ -17,6 +17,12 @@ are real experiments on Qwen3/Qwen2.5 checkpoints and need a CUDA GPU and local 
 | [`06-interchange-subspace-pyvene/`](06-interchange-subspace-pyvene/) | Interchange interventions at one cell: pyvene and mdb on the same flips; `SubspaceBinding` for a training-free SAE subspace (a negative result) and readout subspaces. | GPU (peak 3.9 GB VRAM); Qwen3-1.7B-Base; the Qwen-Scope SAE; pyvene 0.1.8; `matplotlib`. |
 | [`07-frozen-gradient-brackets-transcoders/`](07-frozen-gradient-brackets-transcoders/) | Transcoder nodes and a frozen-gradient edge from nnsight, measured natively with holds (frozen attention pattern and norm scales) as `Branches` arms: the edge explains 0.92-0.97 of the native effect; the direct edge overstates it about 1.6x. | GPU (peak 3.9 GB VRAM, 9.6 GB host RAM); Qwen3-1.7B-Base; Qwen3-1.7B transcoders; nnsight; `matplotlib`. |
 
+## 08: Neuronpedia links
+
+[`08-neuronpedia-links/`](08-neuronpedia-links/) saves a feature → carrier → consumer graph
+with clickable Neuronpedia links. Start with its model-free `--preview`, then use a supported
+local model and a matching residual SAE for a computed table. Missing mappings remain visible.
+
 ## 00: run it
 
 ```
