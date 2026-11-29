@@ -122,6 +122,12 @@ class Arm:
     result: dict[str, Any] | None = None
 
 
+# the verdict fields of an arm row: a batched arm re-measured stepped takes the stepped ones and
+# keeps the batched ones under ``batched``
+_VERDICT = ("M", "dM", "argmax", "magnitude", "floor", "effect_floors", "above_floor", "stability",
+            "k", "k_source", "kernel_path", "seconds")
+
+
 def _safe(value: Any, authority: str) -> Any:
     """A manifest made record-safe: floats (and negative ints) labelled, long lists capped."""
     import numbers
@@ -634,8 +640,10 @@ class Branches:
 
         ``recheck`` (module docstring): ``"band"`` (default) re-measures stepped only the arms
         whose effect is within the kernel-sensitive band and could flip, ``"all"`` every arm,
-        an int ``k`` the ``k`` of largest ``|dM|``, ``0`` none. A rechecked row keeps both
-        (``stepped`` on the row, ``kernel_delta`` = batched - stepped); every row carries
+        an int ``k`` the ``k`` of largest ``|dM|``, ``0`` none. A rechecked row's
+        ``M``, ``dM``, ``argmax``, floor and stability are the stepped measurement's (the
+        authority); the batched ones are under ``batched``, ``stepped`` holds the stepped
+        ``dM``/``argmax``/``kernel_path`` and ``kernel_delta`` = batched - stepped; every row carries
         ``recheck = {done, why}``. ``seconds`` of a batched row is the whole sweep's wall time
         divided by the arms (the batch is one measurement); a stepped arm's is its own."""
         from .stability import BATCHED
@@ -685,10 +693,13 @@ class Branches:
             rows.append(arm.result)
         for i, why in self._recheck_plan(rows, recheck).items():
             stepped = self._measure(chosen[i])
-            rows[i]["stepped"] = {"dM": stepped["dM"], "argmax": stepped["argmax"],
-                                  "kernel_path": stepped["kernel_path"]}
-            rows[i]["kernel_delta"] = num(rows[i]["dM"]["value"] - stepped["dM"]["value"],
-                                          MEASURED)
+            row = rows[i]
+            kernel_delta = row["dM"]["value"] - stepped["dM"]["value"]
+            row["batched"] = {k: row[k] for k in _VERDICT if k in row}
+            row.update({k: stepped[k] for k in _VERDICT if k in stepped})   # the authority
+            row["stepped"] = {"dM": stepped["dM"], "argmax": stepped["argmax"],
+                              "kernel_path": stepped["kernel_path"]}
+            row["kernel_delta"] = num(kernel_delta, MEASURED)
         _ = torch
         return rows
 
@@ -705,7 +716,8 @@ class Branches:
             raise Refusal("measure both arms first (run_arms)")
         diff = ra["M"]["value"] - rb["M"]["value"]
         out = {"a": a, "b": b, "difference": num(diff, MEASURED),
-               "kernel_paths": [ra["kernel_path"], rb["kernel_path"]]}
+               "kernel_paths": [ra["kernel_path"], rb["kernel_path"]],
+               "rechecked": [bool(r.get("recheck", {}).get("done")) for r in (ra, rb)]}
         if self.floor:
             out["floors"] = num(abs(diff) / self.floor, MEASURED)
             out["above_floor"] = abs(diff) > self.floor
@@ -714,7 +726,8 @@ class Branches:
     def table(self) -> list[dict[str, Any]]:
         """One row per measured arm (base first): name, kind, dM, argmax, floors, stability."""
         rows = [{"name": "base", "kind": "base", "M": self.M0, "dM": 0.0,
-                 "argmax": self.base_argmax, "effect_floors": 0.0, "kernel_path": self.kernel_path}]
+                 "argmax": self.base_argmax, "effect_floors": 0.0, "kernel_path": self.kernel_path,
+                 "rechecked": False}]
         for arm in self.arms.values():
             r = arm.result
             if r is None:
@@ -722,7 +735,8 @@ class Branches:
             rows.append({"name": arm.name, "kind": arm.kind, "M": r["M"]["value"],
                          "dM": r["dM"]["value"], "argmax": r["argmax"],
                          "effect_floors": (r.get("effect_floors") or {}).get("value"),
-                         "stability": r.get("stability"), "kernel_path": r["kernel_path"]})
+                         "stability": r.get("stability"), "kernel_path": r["kernel_path"],
+                         "rechecked": bool(r.get("recheck", {}).get("done"))})
         return rows
 
     def seal(self, *, session_id: str | None = None) -> dict[str, Any]:

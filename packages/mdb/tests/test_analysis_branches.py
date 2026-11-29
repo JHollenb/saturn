@@ -105,12 +105,13 @@ def test_batched_cell_arms_with_stepped_recheck(dbg, donor):
         cell = f"cache.L1.v[kv0,row={r}]"
         br.add(f"c{r}", [edit(cell, donor.ref(cell))])
     rows = br.run(mode="batched", recheck=2)
-    assert all(r["kernel_path"] == "batched" for r in rows)
+    assert all((r["kernel_path"] != "batched") == ("stepped" in r) for r in rows)
+    assert all(r["batched"]["kernel_path"] == "batched" for r in rows if "stepped" in r)
     rechecked = [r for r in rows if "stepped" in r]
     assert len(rechecked) == 2
     for r in rechecked:
         # measured 2026-11-14: bf16 0 exactly; fp32 <= 5.96e-8 = the floor (2 spacings + 2 x null)
-        assert abs(r["kernel_delta"]["value"]) <= r["floor"]["value"]
+        assert abs(r["kernel_delta"]["value"]) <= r["batched"]["floor"]["value"]
     # the null delta over the margin's own tokens is part of the whole-vocabulary one
     for r in rows:
         own = r["kernel_delta_null_consumer_tokens"]["value"]
@@ -257,18 +258,19 @@ def test_recheck_band_default_skips_stable_and_null(dbg, donor):
         br.add(f"g{i}", [edit(f"t{LAST}.L1.m", value, "add")])
     rows = br.run(mode="batched")                                 # the default is "band"
     k = rows[0]["k"]["value"]
-    inband = [1 / k <= r["effect_floors"]["value"] <= k for r in rows]
+    batched = [r.get("batched", r) for r in rows]             # the band is judged on batched numbers
+    inband = [1 / k <= b["effect_floors"]["value"] <= k for b in batched]
     assert [r["recheck"]["done"] for r in rows] == inband
     assert [("stepped" in r) for r in rows] == inband
-    nulls = [r for r in rows if r["effect_floors"]["value"] < 1 / k]
-    stable = [r for r in rows if r["effect_floors"]["value"] > k]
+    nulls = [r for r, b in zip(rows, batched) if b["effect_floors"]["value"] < 1 / k]
+    stable = [r for r, b in zip(rows, batched) if b["effect_floors"]["value"] > k]
     assert nulls and stable and any(inband)
     assert all("clearly null" in r["recheck"]["why"] for r in nulls)
     assert all("above the band" in r["recheck"]["why"] for r in stable)
     assert all("kernel-sensitive band" in r["recheck"]["why"] for r in rows if r["recheck"]["done"])
     for r in rows:
         if "stepped" in r:                                       # the recheck is still within floor
-            assert abs(r["kernel_delta"]["value"]) <= r["floor"]["value"]
+            assert abs(r["kernel_delta"]["value"]) <= r["batched"]["floor"]["value"]
     names = [r["name"] for r in rows]
     for option, count in ((0, 0), (None, 0), ("all", len(rows)), (3, 3)):
         got = br.run(mode="batched", recheck=option)
@@ -373,3 +375,27 @@ def test_batched_rows_record_edits_like_stepped(dbg, donor):
             assert got[k] == want[k], (name, k)
         assert set(got) <= set(want)
     assert all(r["seconds"]["value"] > 0 for r in batched.values())
+
+
+def test_rechecked_arm_reports_stepped_verdict(dbg, donor):
+    """A rechecked batched arm's M, dM, floor and stability are the stepped measurement's; the
+    batched numbers are under ``batched``; table() and compare() show it was rechecked."""
+    run = dbg.run(P, name="authority")
+    br = Branches(run, Margin(LAST, 3, 7))
+    _port_arms(dbg, donor, br, 1)
+    rows = br.run(mode="batched", recheck="all")
+    br.add("light", [edit(f"t{LAST}.L1.f[i=3|5]", 0.0, "scale")])
+    light = br.run(["light"], mode="batched", recheck=0)[0]
+    assert "batched" not in light and light["kernel_path"] == "batched"
+    assert [r["name"] for r in br.table() if r["rechecked"]] == [r["name"] for r in rows]
+    again = {r["name"]: r for r in br.run_arms([r["name"] for r in rows], again=True)}
+    rechecked = [a for a in rows if a["recheck"]["done"]]
+    assert rechecked
+    for r in rows:
+        want = again[r["name"]]
+        for k in ("M", "dM", "argmax", "floor", "effect_floors", "above_floor", "stability",
+                  "kernel_path"):
+            assert r[k] == want[k], (r["name"], k)
+        assert r["batched"]["kernel_path"] == "batched"
+        assert r["batched"]["dM"]["value"] - r["dM"]["value"] == r["kernel_delta"]["value"]
+        assert r["stepped"]["dM"] == r["dM"]
