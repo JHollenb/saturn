@@ -22,6 +22,10 @@ F32_SUBNORMAL = 2.0 ** -149   # spacing of float32 below its smallest normal (ab
 EXP_LIMIT = math.log(1.7976931348623157e308)   # exp() of more overflows float64 (709.78)
 LIBRARY_ULPS = 4          # premise: float32 exp, rsqrt, sin, cos within 4 ulp
 SILU_LIPSCHITZ = 1.1      # sup |silu'(g)| = 1.0998 (attained near g = 2.4)
+F32_MAX = (2.0 - 2.0 ** -23) * 2.0 ** 127
+# below g = -ln(F32_MAX) float32 exp(-g) is inf and SiLU's quotient -0, off by |g| e^g <=
+# ln(F32_MAX) / F32_MAX = 2.6e-37 (doubled: the library's ulps move that edge a little)
+SILU_OVERFLOW = 2 * math.log(F32_MAX) / F32_MAX
 NOT_INFORMATIVE = "worst-case rounding interval not informative from"
 NO_IDENTITY = {"start": "the token list is an input of the row, not a computed value"}
 
@@ -541,8 +545,8 @@ class RowModel:
         spread = bs.max(dim=-1, keepdim=True).values
         top, size = float(spread.max()), float(s.abs().max())
         if not 2 * top <= EXP_LIMIT:        # exp(2 x interval) overflows float64 (or nan)
-            self._vague = (f"score interval {top:.3g} at |s| {size:.3g}, softmax worst case "
-                           f"exp(2*{top:.3g}) = 1e{2 * top / math.log(10):.3g}, beyond float64")
+            self._vague = (f"score interval {top:.3g} at |s| {size:.3g}: the softmax worst "
+                           f"case exp(2*{top:.3g}) is beyond float64")
             return value, None
         self._vague = (f"score interval {top:.3g} at |s| {size:.3g}, softmax worst case "
                        f"exp(2*{top:.3g}) = {math.exp(2 * top):.2g}")
@@ -595,7 +599,14 @@ class RowModel:
         prop = SILU_LIPSCHITZ * bg
         rel = (1 + _gamma(3 + LIBRARY_ULPS, U32)) * (1 + self._out_round()) - 1
         self.premises.add("SiLU in float32 as g / (1 + exp(-g)), cast to the model dtype")
-        return value, prop + rel * (value.abs() + prop)
+        # absolute: exp(-g) overflowing, the quotient's underflow (half a float32 subnormal
+        # spacing) and the cast's (half the model dtype's subnormal spacing)
+        cast = 0.0
+        if self.out16:
+            info = torch.finfo(self.adapter.dtype)
+            cast = float(info.tiny) * float(info.eps) / 2
+        absolute = SILU_OVERFLOW + F32_SUBNORMAL / 2 + cast
+        return value, prop + rel * (value.abs() + prop) + absolute
 
     def _product(self, x: Any, bx: Any, y: Any, by: Any) -> tuple[Any, Any]:
         value = x * y

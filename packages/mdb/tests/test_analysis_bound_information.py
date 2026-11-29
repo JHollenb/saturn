@@ -69,6 +69,19 @@ def test_the_softmax_bound_contains_a_native_underflow_to_zero():
     assert bool(torch.isfinite(bound).all())
 
 
+def test_the_silu_bound_contains_a_native_exp_overflow_and_underflow_to_zero():
+    """float32 exp(-g) overflows below g = -88.72: native SiLU is -0 where the exact value is
+    -2e-37 (g = -89) or -9e-40 (g = -94.5); the bound's absolute term contains it (it was
+    relative only: `275/276 ... outside: t4.L27.sg by 3.71e-42` on Qwen3-0.6B bf16)."""
+    model = _row_model(attach(tiny_model("qwen2", "bf16")))
+    g = torch.tensor([3.0, -80.0, -89.0, -94.5, -107.0], dtype=torch.float64)
+    value, bound = model._silu(g, torch.zeros_like(g))
+    native = torch.nn.functional.silu(g.to(torch.bfloat16)).double()
+    assert float(native[2]) == 0.0 and float(value[2]) < -1e-37
+    assert bool(((native - value).abs() <= bound).all()), ((native - value).abs() - bound).max()
+    assert float(bound[0]) < 0.02          # still the relative bound at ordinary values
+
+
 def test_a_non_positive_softmax_denominator_is_a_stated_premise_failure():
     """A score shift of 2e7 makes 1 - worst - gamma negative: the bound is refused with the
     premise named (it was a negative or nan bound)."""
