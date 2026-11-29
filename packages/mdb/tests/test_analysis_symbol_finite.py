@@ -6,6 +6,7 @@
   quarter-spaced probes miss);
 * Moebius terms invert to the measured joint edits;
 * the ledger equals the table's mass row by row;
+* interface rows give a witness exactly when equal arguments meet different results.
 """
 
 import json
@@ -318,3 +319,31 @@ def test_ledger_equals_the_table_mass_row_by_row(debugger):
     verify_record(table.records[0])
     assert [b["symbol"] for b in table.report["ledger"]["bindings"]] == ["t0", "t1"]
     assert nums_values(table.report["ledger"]["mass"]).tolist() == mass[:2].tolist()
+
+
+# --------------------------------------------------------------------------- 6: identity
+
+
+def test_interface_witness_only_for_equal_arguments_and_different_results(debugger):
+    def row(prompt, name, **kw):
+        run = debugger.run(prompt, name=name)
+        run.until("t3.logits")
+        binding = next(b for b in _bindings(run) if b.name == "t1")
+        return sr.interface_row(run, binding, **kw)
+
+    a, same = row(PROMPT, "a"), row(PROMPT, "b")
+    other_reader = row([1, 5, 9, 7], "c")          # t1's cells unchanged, read by another row
+    other_cell = row([1, 6, 9, 3], "d")
+    assert sr.interface_compare(a, same) == "agrees"
+    assert sr.interface_compare(a, other_reader) == "witness"
+    assert sr.interface_compare(a, other_cell) == "other-arguments"
+    sets = [symbols.Candidates("small", (2, 3, 4))]
+    assert sr.interface_compare(a, row(PROMPT, "e", sets=sets)) == "other-scope"
+    found = sr.witnesses([a, same, other_reader, other_cell])
+    assert found["pairs"]["witness"] == 2 and found["pairs"]["agrees"] == 1
+    assert found["verdict"].startswith("counterexample")
+    supplied = [row(p, n, arguments={"x": 1}, sets=sets)
+                for p, n in ((PROMPT, "f"), ([1, 5, 9, 7], "g"))]
+    relation = sr.interface_compare(*supplied)
+    assert relation in ("agrees", "witness")
+    assert (relation == "agrees") == (supplied[0].shown["result"] == supplied[1].shown["result"])

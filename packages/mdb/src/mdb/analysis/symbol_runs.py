@@ -1,4 +1,4 @@
-"""A binding across doses and across the tokens of a generation.
+"""A binding across doses, across the tokens of a generation and across runs.
 
 Doses. A binding edit (``symbol_finite.edit_bindings``: cells moved to ``x + dose (target -
 x)``; ``liveness``: the reader row's reads of its value cells scaled by ``1 - dose``) is run
@@ -33,18 +33,29 @@ Per-token lifetime (``lifetime_ledger``): per binding and reader row, the attent
 row's reads of its value cells receive, summed over heads and layers (``sum p``, derived-exact
 from the native ``p``) and its largest single-head value. Only ``p`` is read, so it is cheap
 across a whole generation.
+
+Identity across runs (``interface_row``, ``interface_compare``, ``witnesses``; cmachine
+``cm_interface_compare``): a binding's interface row is a scope (model identity, execution
+profile, consumer, horizon, edits), its arguments and its result, each as canonical bytes.
+Rows of different scopes or arguments are not compared; equal arguments with equal results
+agree on that pair; equal arguments with different results are a witness: a counterexample to
+the two bindings being one symbol over that interface. Agreement is not a certificate of
+sufficiency, only the absence of a counterexample on the pairs given.
 """
 
 from __future__ import annotations
 
 import abc
+import hashlib
+import json
 import math
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Any
 
 from .finite import EXACT, LOCAL, MEASURED, SUPPLIED, f64, num
-from .forecast import Refusal
+from .forecast import Margin, Refusal
 
 SEGMENTS = 16          # envelope segments listed in a report (the rest counted)
 
@@ -492,6 +503,179 @@ def lifetime_ledger(run: Any, bindings: list[Any] | None = None, *, rows: str | 
                        "one-head sum (peak); rows are a half-open range"}
 
 
+# --------------------------------------------------------------------------- identity
+
+
+RELATIONS = ("other-scope", "other-arguments", "agrees", "witness")
+
+
+@dataclass(frozen=True)
+class InterfaceRow:
+    """One occurrence of a binding's interface: ``scope``, ``arguments`` and ``result`` as
+    canonical bytes (compared bytewise); ``shown`` a readable form of each (not compared)."""
+
+    scope: bytes
+    occurrence: str
+    arguments: bytes
+    result: bytes
+    shown: dict[str, Any] = field(default_factory=dict, compare=False)
+
+
+def interface_compare(a: InterfaceRow, b: InterfaceRow) -> str:
+    """``other-scope``, ``other-arguments``, ``agrees`` or ``witness`` (equal scope and
+    arguments, different result)."""
+    if a.scope != b.scope:
+        return "other-scope"
+    if a.arguments != b.arguments:
+        return "other-arguments"
+    return "agrees" if a.result == b.result else "witness"
+
+
+def _canon(value: Any) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def _sha(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _tensor_bytes(x: Any) -> bytes:
+    x = x.detach().to("cpu").contiguous()
+    return str(x.dtype).encode() + _canon(list(x.shape)) + x.reshape(-1).view(
+        _torch().uint8).numpy().tobytes()
+
+
+def cell_bytes(run: Any, binding: Any, row: int) -> bytes:
+    """The binding's k/v cells at rows ``<= row`` as stored (native dtype, post-RoPE keys), in
+    the order (layer, port, KV head, the cell's rank among the binding's rows): the bytes do
+    not depend on the absolute row numbers, only on the values."""
+    from .symbol_finite import binding_cells
+
+    adapter = run.adapter
+    cells = binding_cells(binding, row, adapter.layers, adapter.num_kv_heads)
+    rank = {s: i for i, s in enumerate(sorted({key[2] for key in cells}))}
+    parts = []
+    for (layer, port, s), heads in sorted(cells.items(), key=lambda kv: (kv[0][0], kv[0][1],
+                                                                        rank[kv[0][2]])):
+        cache = run.read_cache(layer, port)[0]
+        if cache.shape[1] > s:
+            block = cache[heads, s]
+        elif port == "v":
+            block = run.read(f"t{s}.L{layer}.v").reshape(adapter.num_kv_heads, -1)[heads]
+        else:
+            block = run.read(f"t{s}.L{layer}.kr")[0, heads, s]
+        parts.append(_canon([layer, port, heads, rank[s]]) + _tensor_bytes(block))
+    return b"".join(parts)
+
+
+def binding_write(run: Any, binding: Any, row: int) -> Any:
+    """The binding's write into reader row ``row``, summed over its reads (float64, ``(d,)``):
+    ``sum p[h, s] W_O,h v[kappa(h), s]`` over the value cells it holds (P06/P07)."""
+    from .reads import head_mix
+
+    torch = _torch()
+    total, weights = None, {}
+    for layer in range(run.adapter.layers):
+        mix = head_mix(run, row, layer, weights)
+        own = torch.tensor([[binding.covers(s, layer, g, "v") for s in range(mix.p.shape[1])]
+                            for g in range(run.adapter.num_kv_heads)], dtype=torch.bool)
+        parts = mix.o_parts()[own[mix.kappa]].sum(0)
+        total = parts if total is None else total + parts
+    return total
+
+
+def _consumer(consumer: Any) -> Any:
+    if isinstance(consumer, Margin):
+        return {"kind": "margin", "a": int(consumer.a), "b": int(consumer.b)}
+    if consumer is None:
+        return None
+    return {"kind": type(consumer).__name__.lower(), "text": getattr(consumer, "text",
+                                                                     str(consumer))}
+
+
+def interface_row(run: Any, binding: Any, *, row: int | None = None,
+                  arguments: Any = "cells", result: Any = None, sets: list[Any] | None = None,
+                  consumer: Any = None, scope: dict[str, Any] | None = None) -> InterfaceRow:
+    """The interface row of ``binding`` read at reader row ``row`` (default the cursor's).
+
+    ``arguments``: ``"cells"`` (``cell_bytes``), a JSON-able value the caller supplies (the
+    abstract argument, e.g. ``{"country": "France"}``) or a callable ``(run, binding) ->``
+    JSON-able. ``result``: ``"content"`` (per candidate set of ``sets``, the best token of the
+    binding's write; ``symbols.content``), ``"write"`` (the float64 bytes of ``binding_write``),
+    ``"effect"`` (the float64 bytes of its exact contribution to the scalar ``consumer``) or a
+    callable; default ``"content"`` with ``sets``, else ``"write"``. The scope binds the model
+    identity, the execution profile, the consumer or sets, the result and argument kinds, the
+    horizon (the cursor's stop, row-relative) and whether the run carries edits; ``scope`` adds
+    caller entries (an intervention class, a task, the edit applied)."""
+    from .reads import readout
+    from .symbols import content, readout_basis
+
+    torch = _torch()
+    j = int(run.where.split(".")[0][1:]) if row is None else int(row)
+    result = ("content" if sets else "write") if result is None else result
+    if isinstance(arguments, str) and arguments == "cells":
+        args = cell_bytes(run, binding, j)
+        shown_args: Any = {"cells_sha256": _sha(args)}
+    else:
+        value = arguments(run, binding) if callable(arguments) else arguments
+        args, shown_args = _canon(value), value
+    if callable(result):
+        value = result(run, binding)
+        res, shown_res = _canon(value), value
+    elif result == "content":
+        if not sets:
+            raise Refusal("a content result needs candidate sets")
+        found = content(run, binding_write(run, binding, j), sets, readout_basis(run, j))
+        shown_res = {c.name: found[c.name]["best"] for c in sets}
+        res = _canon(shown_res)
+    elif result == "write":
+        res = binding_write(run, binding, j).numpy().tobytes()
+        shown_res = {"write_sha256": _sha(res)}
+    elif result == "effect":
+        reader = readout(run, consumer)
+        if not reader.scalar:
+            raise Refusal("an effect result needs a scalar consumer")
+        effect = float(f64(reader.vector) @ binding_write(run, binding, j))
+        res = torch.tensor(effect, dtype=torch.float64).numpy().tobytes()
+        shown_res = {"effect": effect}
+    else:
+        raise Refusal(f"result is content, write, effect or a callable, not {result!r}")
+    stop = run.where.split(".", 1)[1]
+    body = {"model": run.adapter.model_identity, "execution": dict(run.adapter.execution),
+            "consumer": _consumer(consumer),
+            "sets": None if not sets else [[c.name, list(c.tokens)] for c in sets],
+            "arguments": arguments if isinstance(arguments, str) else
+            "callable" if callable(arguments) else "supplied",
+            "result": result if isinstance(result, str) else "callable",
+            "horizon": stop, "edited": bool(run.edited), **(scope or {})}
+    return InterfaceRow(_canon(body), f"{getattr(run, 'name', None) or 'run'}:{binding.name}"
+                        f"@t{j}", args, res,
+                        {"arguments": shown_args, "result": shown_res, "scope": _sha(_canon(body))})
+
+
+def witnesses(rows: list[InterfaceRow], *, limit: int = 16) -> dict[str, Any]:
+    """Compare every pair of interface rows; report the count of each relation and the
+    witnesses (equal scope and arguments, different results), at most ``limit`` listed."""
+    counts = dict.fromkeys(RELATIONS, 0)
+    found = []
+    for i in range(len(rows)):
+        for k in range(i + 1, len(rows)):
+            relation = interface_compare(rows[i], rows[k])
+            counts[relation] += 1
+            if relation == "witness":
+                found.append({"a": rows[i].occurrence, "b": rows[k].occurrence,
+                              "scope_sha256": _sha(rows[i].scope),
+                              "arguments_sha256": _sha(rows[i].arguments),
+                              "results": [rows[i].shown.get("result"),
+                                          rows[k].shown.get("result")]})
+    return {"rows": len(rows), "pairs": counts, "witnesses": found[:limit],
+            "omitted": max(0, len(found) - limit),
+            "verdict": ("counterexample: not one symbol over this interface" if found else
+                        "no counterexample on these pairs (not a certificate)")}
+
+
 __all__ = ["BisectDoses", "DosePolicy", "DoseProbe", "EnvelopeDoses", "GridDoses",
-           "REGIME", "decision_envelope", "dose_sweep", "envelope_winner",
-           "lifetime_ledger", "rational", "secant_lines", "sweep"]
+           "InterfaceRow", "RELATIONS", "REGIME", "binding_write", "cell_bytes",
+           "decision_envelope", "dose_sweep", "envelope_winner", "interface_compare",
+           "interface_row", "lifetime_ledger", "rational", "secant_lines", "sweep",
+           "witnesses"]

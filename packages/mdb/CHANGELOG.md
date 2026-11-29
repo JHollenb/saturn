@@ -188,6 +188,9 @@ intended: the record says what ran. A project file is trusted less than the user
 - Per-token lifetime: `symbol_runs.lifetime_ledger(run, rows="all")` gives one mass scalar per
   binding and reader row across a generation from the native `p` only (column claims);
   `symbols.table(ledger=)` adds it as `report.ledger`.
+- Symbol identity across runs: `symbol_runs.interface_row`, `interface_compare` and `witnesses`
+  (cmachine `cm_interface_compare`): equal scope and arguments with a different result is a
+  witness against two bindings being one symbol.
 
 ### Changed
 
