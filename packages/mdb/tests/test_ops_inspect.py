@@ -155,6 +155,9 @@ def test_seek_by_stored_recipe(tmp_path):
 def test_shell_parsers():
     assert parse("compare", "L1.m = 0.5 add L0.v=0.25 --consumer M[4,9]") == {
         "a": "L1.m=0.5 add", "b": "L0.v=0.25", "consumer": "M[4,9]"}
+    assert parse("compare", "L1.m=0 L1.o=0 consumer=M[4,9]") == parse(
+        "compare", "L1.m=0 L1.o=0 --consumer=M[4,9]") == {
+        "a": "L1.m=0", "b": "L1.o=0", "consumer": "M[4,9]"}
     assert parse("compare", "here L1.m=0.5 scale") == {"a": "here", "b": "L1.m=0.5 scale"}
     with pytest.raises(BadArgs):
         parse("compare", "L1.m=0.5")

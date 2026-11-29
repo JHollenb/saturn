@@ -284,14 +284,14 @@ def _condition_args(text: str) -> dict[str, Any]:
 
 
 def _consumer_option(text: str) -> tuple[str | None, str]:
-    """Take ``--consumer C`` (or ``--consumer=C``) out of a command line."""
+    """Take ``consumer=C`` (or ``--consumer C``, ``--consumer=C``) out of a command line."""
     words = split(text)
     consumer, kept, i = None, [], 0
     while i < len(words):
         word = words[i][0]
         if word == "--consumer" and i + 1 < len(words):
             consumer, i = words[i + 1][0], i + 2
-        elif word.startswith("--consumer="):
+        elif word.startswith(("consumer=", "--consumer=")):
             consumer, i = word.split("=", 1)[1], i + 1
         else:
             kept.append(words[i])
@@ -311,13 +311,13 @@ def _with_consumer(name: str):
     return parse_args
 
 
-_COMPARE_USAGE = ("write compare A B [--consumer C]; a side is ADDR=VALUE [op] (ADDR += X ...) "
+_COMPARE_USAGE = ("write compare A B [consumer=C]; a side is ADDR=VALUE [op] (ADDR += X ...) "
                   "or a checkpoint")
 _OP_WORDS = ("replace", "add", "scale", "mix")
 
 
 def _compare_args(text: str) -> dict[str, Any]:
-    """``compare A B [--consumer C]``: a side is ``ADDR=VALUE [replace|add|scale|mix DOSE]``
+    """``compare A B [consumer=C]`` (or ``--consumer C``): a side is ``ADDR=VALUE [replace|add|scale|mix DOSE]``
     (spaces around ``=`` allowed; ``ADDR += X`` and the other sugar too) or a checkpoint
     name."""
     consumer, rest = _consumer_option(text)
