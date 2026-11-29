@@ -103,7 +103,7 @@ print(f"model loaded in {time.monotonic() - T0:.0f}s; head_dim {DH}, {KV} KV gro
 # %%
 import pyvene as pv
 
-from mdb.analysis.features import sae
+from mdb.analysis.features import basis as sae
 from mdb.analysis.symbols import circuit_map as cm
 from mdb.interop.clone import shared_clone
 from mdb.interop.pyvene_compat import register_qwen3, value_cell_config

@@ -102,7 +102,7 @@ log(f"model loaded; custody script {str(custody['script_sha256'])[:12]} "
 # `L19.h_out`, which is mdb's `L20.h`, the residual the carrier cell is a linear image of.
 
 # %%
-from mdb.analysis.features import sae
+from mdb.analysis.features import basis as sae
 
 DATA = json.load(open(HERE / "items.json"))
 CEN = json.load(open(HERE / "census.json"))

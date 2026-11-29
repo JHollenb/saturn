@@ -13,6 +13,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
+from mdb.analysis.features import basis as _basis
 from mdb.analysis.features import sae
 from mdb.analysis.features import watch as features  # noqa: E402
 from mdb.analysis.measure.readout import head_mix, readout  # noqa: E402
@@ -45,7 +46,7 @@ def basis(tmp_path_factory, debugger):
                     "W_dec": torch.randn(width, F, generator=g) / 8,
                     "b_dec": torch.randn(width, generator=g) * 0.1}, d / f"layer{layer}.sae.pt")
     (d / "config.json").write_text(json.dumps({"k": K, "hook_point": "resid_post"}))
-    return sae.open_set("s", str(d)).get(0)          # L0.h_out = L1.h
+    return _basis.open_set("s", str(d)).get(0)          # L0.h_out = L1.h
 
 
 def _run(debugger, where="t4.logits"):
@@ -268,7 +269,7 @@ def test_symbol_table_record_holds_a_wide_feature_binding_by_pointer(tmp_path):
                     "b_dec": torch.randn(width, generator=g) * 0.1},
                    tmp_path / f"layer{layer}.sae.pt")
     (tmp_path / "config.json").write_text(json.dumps({"k": wide_k, "hook_point": "resid_post"}))
-    wide = sae.open_set("w", str(tmp_path)).get(0)
+    wide = _basis.open_set("w", str(tmp_path)).get(0)
     run = _run(debugger)
     cb = symbols.Binding.component(run, "carrier", "cache.L1.v[kv0,row=2]", wide)
     tab = symbols.table(run, consumer=Margin(4, 4, 9), components=[cb])

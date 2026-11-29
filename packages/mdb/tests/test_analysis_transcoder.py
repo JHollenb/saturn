@@ -14,7 +14,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 safetensors = pytest.importorskip("safetensors.torch")
 
-from mdb.analysis.features import sae
+from mdb.analysis.features import basis
 from mdb.analysis.features import watch as features  # noqa: E402
 from mdb.analysis.numerics.labels import f64  # noqa: E402
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
@@ -38,7 +38,7 @@ def setup(request, tmp_path_factory):
     path = tmp_path_factory.mktemp("tc")
     safetensors.save_file({k: v.to(torch.bfloat16) for k, v in state.items()},
                           str(path / f"layer_{LAYER}.safetensors"))
-    tset = sae.open_transcoders("tiny-tc", str(path))
+    tset = basis.open_transcoders("tiny-tc", str(path))
     run = dbg.run(P, name="tc")
     run.until("t4.logits")
     return dbg, tset, run

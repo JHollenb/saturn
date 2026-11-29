@@ -70,7 +70,7 @@ def test_registry_can_resolve_exact_repository_file_without_a_release_alias(regi
 def test_loaded_basis_metadata_survives_into_sealed_component_table(tmp_path):
     torch = pytest.importorskip("torch")
     from mdb import open_tiny
-    from mdb.analysis.features import sae
+    from mdb.analysis.features import basis as _basis
     from mdb.analysis.predict.consumers import Margin
     from mdb.analysis.symbols import table as symbols
     from mdb.core.records import verify_record
@@ -84,7 +84,7 @@ def test_loaded_basis_metadata_survives_into_sealed_component_table(tmp_path):
     (tmp_path / "config.json").write_text(json.dumps({"k": 2, "hook_point": "resid_post",
         "neuronpedia_ids": {"layer0": "test-model/0-test-source"},
         "saelens_release": "test-suite", "saelens_ids": {"layer0": "exact-id"}}))
-    basis = sae.open_set("test", str(tmp_path)).get(0)
+    basis = _basis.open_set("test", str(tmp_path)).get(0)
     assert basis.describe()["saelens"]["sae_id"] == "exact-id"
     run = dbg.run([1, 5, 9, 3, 7], prefill=1)
     run.until("t4.logits")
@@ -96,4 +96,4 @@ def test_loaded_basis_metadata_survives_into_sealed_component_table(tmp_path):
     assert all(c["neuronpedia"]["url"].endswith(f"/0-test-source/{c['feature']}") for c in features)
     assert all(c["neuronpedia"]["origin"]["kind"] == "sae-metadata" for c in features)
     # Layer-scoped metadata must not attach the same source to a different layer.
-    assert "neuronpedia_id" not in sae._link_metadata({"neuronpedia_ids": {"layer0": "a/b"}}, 1)
+    assert "neuronpedia_id" not in _basis._link_metadata({"neuronpedia_ids": {"layer0": "a/b"}}, 1)

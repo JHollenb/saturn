@@ -11,6 +11,7 @@ pytest.importorskip("transformers")
 
 from test_ops_predict import unlabelled  # noqa: E402
 
+from mdb.analysis.features import basis as _basis  # noqa: E402
 from mdb.analysis.features import sae  # noqa: E402
 from mdb.analysis.measure.readout import readout  # noqa: E402
 from mdb.analysis.predict.consumers import Margin  # noqa: E402
@@ -51,7 +52,7 @@ def _ctx(debugger, sae_dir, where="t3.logits"):
 
 
 def test_identity_and_error_row(debugger, sae_dir):
-    found = sae.open_set("s", str(sae_dir))
+    found = _basis.open_set("s", str(sae_dir))
     basis = found.get(0)
     run = debugger.run(PROMPT)
     run.until("t3.logits")
@@ -74,7 +75,7 @@ def test_identity_and_error_row(debugger, sae_dir):
 
 
 def test_margin_split_closes_exactly(debugger, sae_dir):
-    found = sae.open_set("s", str(sae_dir))
+    found = _basis.open_set("s", str(sae_dir))
     run = debugger.run(PROMPT)
     run.until("t3.logits")
     reader = readout(run, Margin(3, 4, 9))
@@ -95,7 +96,7 @@ def test_margin_split_closes_exactly(debugger, sae_dir):
 
 def test_feature_edit_equals_decoder_direction_add(debugger, sae_dir):
     ctx = _ctx(debugger, sae_dir, "t3.L0.h")
-    basis = sae.open_set("s", str(sae_dir)).get(0)
+    basis = _basis.open_set("s", str(sae_dir)).get(0)
     result = dispatch(ctx, "set", {"target": "L0.h_out", "value": "feature[5]*2", "op": "add"})
     assert result["source"].startswith("feature[5]*2")
     ctx.run.until("t3.logits")
@@ -129,7 +130,7 @@ def test_ops_labelled_closure_and_error_node(debugger, sae_dir):
 
 def test_whatif_error_splice_and_coef_ablation(debugger, sae_dir):
     ctx = _ctx(debugger, sae_dir)
-    basis = sae.open_set("s", str(sae_dir)).get(0)
+    basis = _basis.open_set("s", str(sae_dir)).get(0)
     dec = basis.decompose(ctx.run.read("t3.L0.h_out"))
     f = dec.ids[0]
     out = dispatch(ctx, "whatif", {"target": "L0.h_out", "value": f"feature[{f},coef]*-1",
@@ -161,7 +162,7 @@ def test_cross_run_terms_and_refusals(debugger, sae_dir):
     with pytest.raises(Refused):
         dispatch(ctx, "features", {"address": "L0.q", "consumer": "M[4,9]"})
     # the whole other-run residual equals its native value bit for bit after the cast
-    found = sae.open_set("s", str(sae_dir)).get(0)
+    found = _basis.open_set("s", str(sae_dir)).get(0)
     x_b = debugger.runs["b"].read("t3.L0.h_out")
     value = sae.edit_vector(found, sae.parse_terms("recon@b+error@b"), {"b": x_b})
     assert torch.equal(value.to(x_b.dtype), x_b.reshape(-1))
@@ -183,7 +184,7 @@ def test_parse_terms():
 
 def test_feature_trace_writers_sum_to_probe(debugger, sae_dir):
     ctx = _ctx(debugger, sae_dir)
-    basis = sae.open_set("s", str(sae_dir)).get(0)
+    basis = _basis.open_set("s", str(sae_dir)).get(0)
     dec = basis.decompose(ctx.run.read("t3.L0.h_out"))
     out = dispatch(ctx, "feature", {"feature": dec.ids[0], "layer": 0, "top": 2})
     assert unlabelled(out) == []
@@ -196,11 +197,11 @@ def test_feature_trace_writers_sum_to_probe(debugger, sae_dir):
 
 
 def test_saelens_names_and_first_row_caveat(debugger, sae_dir):
-    ref = sae.saelens_ref("Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50", 14, "h_out")
+    ref = _basis.saelens_ref("Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50", 14, "h_out")
     assert ref == {"hook_name": "blocks.14.hook_resid_post",
                    "release": "qwen-scope-3-1.7b-base-w32k-l50", "sae_id": "layer14",
                    "model": "Qwen/Qwen3-1.7B-Base"}
-    assert sae.saelens_ref(None, 3, "h") == {"hook_name": "blocks.3.hook_resid_pre"}
+    assert _basis.saelens_ref(None, 3, "h") == {"hook_name": "blocks.3.hook_resid_pre"}
     run = debugger.run(PROMPT[:1])
     run.until("t0.logits")
     ctx = debugger.ops(run)
@@ -215,7 +216,7 @@ def test_to_saelens_matches_the_identity(debugger, sae_dir):
     """The same weights as a SAELens TopKSAE (strict load): same nonzero set, same
     reconstruction (float32) as mdb's float64 identity."""
     pytest.importorskip("sae_lens")
-    basis = sae.open_set("s", str(sae_dir)).get(1)
+    basis = _basis.open_set("s", str(sae_dir)).get(1)
     run = debugger.run(PROMPT)
     run.until("t3.logits")
     x = run.read("t3.L1.h_out").reshape(-1)
@@ -239,10 +240,10 @@ def test_saelens_from_local_equals_featurebasis(tmp_path):
              "W_dec": torch.randn(d, f, generator=g) / 8, "b_dec": torch.randn(d, generator=g) * 0.1}
     torch.save(state, tmp_path / "layer19.sae.pt")
     (tmp_path / "config.json").write_text(json.dumps({"k": k, "hook_point": "resid_post"}))
-    theirs = sae.saelens_from_local(
+    theirs = _basis.saelens_from_local(
         "qwen-scope-3-1.7b-base-w32k-l50", "layer19", str(tmp_path),
         cfg_overrides={"d_in": d, "d_sae": f, "activation_fn_kwargs": {"k": k}})
-    basis = sae.open_set("s", str(tmp_path)).get(19)
+    basis = _basis.open_set("s", str(tmp_path)).get(19)
     assert theirs.cfg.metadata.hook_name == "blocks.19.hook_resid_post"
     assert torch.equal(theirs.W_enc, basis.W_enc.T) and torch.equal(theirs.W_dec, basis.W_dec.T)
     assert torch.equal(theirs.b_enc, basis.b_enc) and torch.equal(theirs.b_dec, basis.b_dec)

@@ -46,7 +46,7 @@ def preview(project_path):
 def capture(args):
     import mdb
     from mdb.analysis import Margin
-    from mdb.analysis.features import sae
+    from mdb.analysis.features import basis as sae
     from mdb.analysis.symbols import table as symbols
     from mdb.engine.models import load_local
 

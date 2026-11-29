@@ -35,7 +35,7 @@ def _sets(ctx) -> dict[str, Any]:
 
 
 def _sae_error():
-    from mdb.analysis.features.sae import SaeError
+    from mdb.analysis.features.basis import SaeError
 
     return SaeError
 
@@ -154,7 +154,7 @@ def _layers(text: str | None) -> list[int] | None:
 
 
 def _sae(ctx, action, name, path, layers, k, port, cache, verify, layer):
-    from mdb.analysis.features.sae import open_set
+    from mdb.analysis.features.basis import open_set
 
     sets = _sets(ctx)
     if action == "list":

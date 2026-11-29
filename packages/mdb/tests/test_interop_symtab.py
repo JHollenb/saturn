@@ -93,7 +93,7 @@ def test_cell_and_read_names_index_the_same_values_in_tl_and_nnsight(family):
 
 def test_feature_bindings_carry_saelens_ids_that_saelens_agrees_with(tmp_path):
     pytest.importorskip("sae_lens")
-    from mdb.analysis.features import sae
+    from mdb.analysis.features import basis as _basis
     from mdb.analysis.predict.consumers import Margin
     from mdb.analysis.symbols import table as symbols
     from mdb.ops.debugger import open_tiny
@@ -110,7 +110,7 @@ def test_feature_bindings_carry_saelens_ids_that_saelens_agrees_with(tmp_path):
     repo = "Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50"
     (tmp_path / "config.json").write_text(json.dumps({"k": K, "hook_point": "resid_post",
                                                       "hf_repo_id": repo}))
-    basis = sae.open_set("s", str(tmp_path)).get(0)
+    basis = _basis.open_set("s", str(tmp_path)).get(0)
     run = debugger.run([1, 5, 9, 3, 7], prefill=1)
     run.until("t4.logits")
     cb = symbols.Binding.component(run, "carrier", "cache.L1.v[kv0,row=2]", basis)

@@ -116,7 +116,7 @@ log(f"model loaded: {NL} layers, d_model {dbg.adapter.hidden_size}")
 
 # %%
 from mdb.analysis import Margin, f64, readout
-from mdb.analysis.features import sae
+from mdb.analysis.features import basis as sae
 from mdb.analysis.symbols import components
 
 TSET = sae.open_transcoders("lowl0", TC_DIR, layers=LAYERS, cache=len(LAYERS))

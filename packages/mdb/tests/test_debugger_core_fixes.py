@@ -9,7 +9,10 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 safetensors = pytest.importorskip("safetensors.torch")
 
-from mdb.analysis.features import sae  # noqa: E402
+from mdb.analysis.features import (
+    basis,  # noqa: E402
+    sae,  # noqa: E402
+)
 from mdb.analysis.measure.branches import edit  # noqa: E402
 from mdb.analysis.measure.pools import Pool  # noqa: E402
 from mdb.analysis.numerics.labels import f64  # noqa: E402
@@ -320,7 +323,7 @@ def _open(tmp_path, state, config=None, fname="config.json"):
     safetensors.save_file(state, str(tmp_path / "layer_1.safetensors"))
     if config is not None:
         (tmp_path / fname).write_text(config)
-    return sae.open_transcoders("t", str(tmp_path))
+    return basis.open_transcoders("t", str(tmp_path))
 
 
 def test_f10_active_set_chosen_in_float32(tmp_path):

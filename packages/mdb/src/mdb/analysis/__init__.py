@@ -16,7 +16,7 @@ Importing this package does not import torch; functions import it when called.
 """
 
 from . import circuits, features, measure, numerics, predict, symbols
-from .features.sae import open_set
+from .features.basis import open_set
 from .measure.branches import edit
 from .measure.readout import readout
 from .numerics.finite import IDENTITIES, IdentityResult, list_identities

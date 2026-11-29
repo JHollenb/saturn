@@ -278,7 +278,7 @@ def residual_names(layer: int, port: str = "h_out", *, repo: str | None = None,
                    row: int | None = None) -> dict[str, Any]:
     """Foreign names of a residual site ``L<layer>.<port>`` (``h`` or ``h_out``): TL hook,
     nnsight path and, for a Qwen-Scope repo SAELens lists, its ``release``/``sae_id``."""
-    from mdb.analysis.features.sae import saelens_ref
+    from mdb.analysis.features.basis import saelens_ref
 
     index = "" if row is None else f"[:, {row}]"
     return {"address": f"L{layer}.{port}" if row is None else f"t{row}.L{layer}.{port}",
