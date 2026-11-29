@@ -140,7 +140,7 @@ class Debugger:
         command, *rest = args
         if command == "info" and rest == ["steps"]:
             cut = self.session.capture(retain=False)
-            state, _ = self.session._cut_state(cut)
+            _, state, _ = self.session._cut_state(cut)
             return {
                 "point": dict(cut.execution_point or {}),
                 "next_transition": self.session.adapter.transition(state).to_dict(),

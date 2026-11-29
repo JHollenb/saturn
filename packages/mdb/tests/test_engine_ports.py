@@ -990,8 +990,11 @@ def test_selfcheck_model_path_goes_through_load_local(tmp_path, monkeypatch):
         return selfcheck.tiny_model("qwen2", dtype)
 
     monkeypatch.setattr(selfcheck, "load_local", fake)
-    code, report = _selfcheck(tmp_path, "--model", str(tmp_path), "--token-ids", "1,2,3,4,5,6", "--tokens", "1")
-    assert code == 0 and seen["path"] == str(tmp_path) and report["source"] == "checkpoint"
+    (tmp_path / "config.json").write_text("{}")   # locate_model wants a checkpoint directory
+    code, report = _selfcheck(tmp_path, "--model", str(tmp_path), "--token-ids", "1,2,3,4,5,6",
+                              "--tokens", "1")
+    assert code == 0 and seen["path"] == str(tmp_path.resolve())
+    assert report["source"] == "checkpoint"
     assert report["labels"]["exactness.expected_layer_calls"] == "derived-exact"
     assert report["labels"]["generated"] == "supplied" and report["labels"]["prompt_tokens"] == "supplied"
 
