@@ -401,6 +401,9 @@ class Branches:
         from .reads import readout
 
         c = f64(readout(self.reference, self.consumer).vector).reshape(-1).cpu()
+        if not float(c.norm()):
+            raise Refusal("an answer null needs a nonzero readout direction: the consumer's "
+                          "readout vector has zero norm (a == b, or degenerate weights)")
         u = c / float(c.norm())
         flat = delta.reshape(-1, delta.shape[-1])
         rows = []

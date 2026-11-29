@@ -399,3 +399,12 @@ def test_rechecked_arm_reports_stepped_verdict(dbg, donor):
         assert r["batched"]["kernel_path"] == "batched"
         assert r["batched"]["dM"]["value"] - r["dM"]["value"] == r["kernel_delta"]["value"]
         assert r["stepped"]["dM"] == r["dM"]
+
+
+def test_answer_null_refuses_zero_readout(dbg):
+    """a == b makes the readout direction zero: the answer null is refused, not NaN."""
+    run = dbg.run(P, name="zero")
+    br = Branches(run, Margin(LAST, 3, 3))
+    br.add("R", [edit(f"t{LAST}.L1.h", 0.5, "add")])
+    with pytest.raises(Refusal, match="zero norm"):
+        br.add_null("a", "answer", like="R")
