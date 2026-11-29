@@ -115,6 +115,11 @@ section below changes.
   `records.plugins` / `MDB_RECORDS_PLUGINS` (names or `all`; not from a project file) turns it
   on. A sink that fails to load or raises is warned about once and sealing goes on. Nothing is
   looked up while the setting is empty. See `docs/RECORDS.md`.
+- Checkpoint JSON Schemas (draft 2020-12): `mdb.core.checkpoint_schema.json_schema` for the state
+  document (`mdb-checkpoint-v2`) and the `checkpoint-state` record body, built in code like the
+  symbol-table ones and torch-free. `docs/CHECKPOINT-SCHEMA.md` lists every field, part
+  addressing and the hydrate path. `engine.checkpoint.SCHEMA`/`FILE_SCHEMA`/`KIND` now come
+  from that module; the format and every record id are unchanged.
 - `donors.whatif` accepts KV-cache cell addresses (`whatif_cells`, `cell_sites`): the cells
   are swapped for each donor's values through `sweep.cell_sweep`, with a per-donor verdict.
 - `analysis.why_frames`: frame logic for a held-effect backtrace (residual units, chain and

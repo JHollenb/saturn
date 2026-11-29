@@ -130,6 +130,8 @@ v3 record of kind `checkpoint-state`. The tensors are not in the record. It poin
  "store": {"uri"}}                                          # only when published to a store
 ```
 
+Every field, the state document and the JSON Schemas of both: [CHECKPOINT-SCHEMA.md](CHECKPOINT-SCHEMA.md).
+
 `store.uri` names the checkpoint store the blobs were published to (`s3://bucket/prefix` or a
 directory; no credentials). A record written without a store has no `store` field.
 

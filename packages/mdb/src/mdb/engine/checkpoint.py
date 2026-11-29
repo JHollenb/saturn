@@ -53,15 +53,17 @@ from typing import Any
 
 import torch
 
+# the state document, a self-contained file, the record kind; their JSON Schemas:
+# mdb.core.checkpoint_schema (docs/CHECKPOINT-SCHEMA.md)
+from mdb.core.checkpoint_schema import DOCUMENT as SCHEMA
+from mdb.core.checkpoint_schema import FILE as FILE_SCHEMA
+from mdb.core.checkpoint_schema import FILE_KEYS, KIND
+from mdb.core.checkpoint_store import find_record  # (lives in core: stores use it)
+
 from .ports import tensor_digest
 
-SCHEMA = "mdb-checkpoint-v2"            # the state document
-FILE_SCHEMA = "mdb-checkpoint-file-v2"  # a self-contained checkpoint file
-KIND = "checkpoint-state"               # the record kind (declared in mdb.core.kinds)
-
-from mdb.core.checkpoint_store import find_record  # noqa: E402 (lives in core: stores use it)
 HISTORIES = ("cursor", "row", "root")
-_FILE_KEYS = {"schema", "record", "document", "tensors"}
+_FILE_KEYS = set(FILE_KEYS)
 _SHAS_PER_TEXT = 60                     # packed sha256 hex per record string (<= 4 KiB)
 _MAX_INLINE_SHAS = 60 * _SHAS_PER_TEXT  # beyond: the record holds their digest only (the
                                         # sealed document lists them)
