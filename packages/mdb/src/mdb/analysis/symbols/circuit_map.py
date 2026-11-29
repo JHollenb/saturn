@@ -549,7 +549,7 @@ def group_writer(adapter: Any, layer: int, kv: int | None = None) -> Any:
     version counter, so no cache key can see them, and the sum is one reshape): ``(kv, d_model,
     head_dim)`` float64, or one group's ``(d_model, head_dim)`` when ``kv`` is given. Replaces
     the per-script ``W_O`` sums."""
-    from ..measure.reads import layer_module
+    from ..measure.readout import layer_module
 
     weight = layer_module(adapter, layer).self_attn.o_proj.weight
     writers = group_writers(weight, adapter.num_heads, adapter.num_kv_heads)

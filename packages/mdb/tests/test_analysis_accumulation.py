@@ -11,7 +11,8 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb.analysis.circuits import build as circuits  # noqa: E402
-from mdb.analysis.measure.reads import head_mix, reads  # noqa: E402
+from mdb.analysis.measure.readout import head_mix  # noqa: E402
+from mdb.analysis.measure.reads import reads  # noqa: E402
 from mdb.analysis.numerics.accumulation import (  # noqa: E402
     PREMISE_FAILS,
     U32,
@@ -95,12 +96,12 @@ def test_whatif_bound_takes_the_reduced_precision_premise_under_cuda(debugger, m
 def no_gamma(monkeypatch):
     """Every analysis module sees an accumulation with no ``gamma_n`` for any sum (``u = 1``):
     the tiny models are too narrow (n u < 1 at bf16) to reach the refusal on their own."""
-    from mdb.analysis.measure import reads as reads_module
+    from mdb.analysis.measure import readout as readout_module
     from mdb.analysis.numerics import accumulation as module
     from mdb.analysis.predict import forecast
 
     coarse = Accumulation(1.0, "test premise: partial sums at u = 1", reduced=True)
-    for target in (module, forecast, reads_module, circuits):
+    for target in (module, forecast, readout_module, circuits):
         monkeypatch.setattr(target, "accumulation", lambda *a, **k: coarse)
     return coarse
 

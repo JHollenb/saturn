@@ -15,7 +15,7 @@ pytest.importorskip("transformers")
 
 from mdb.analysis.features import sae
 from mdb.analysis.features import watch as features  # noqa: E402
-from mdb.analysis.measure.reads import head_mix, readout  # noqa: E402
+from mdb.analysis.measure.readout import head_mix, readout  # noqa: E402
 from mdb.analysis.predict import supplied  # noqa: E402
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
 from mdb.analysis.symbols import components  # noqa: E402

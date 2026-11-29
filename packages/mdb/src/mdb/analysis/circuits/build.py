@@ -47,7 +47,7 @@ from mdb.core.kinds import CIRCUIT, procedure
 from mdb.core.pointers import RecordError, check_bounded
 from mdb.core.records import num, seal_record
 
-from ..measure.reads import (
+from ..measure.readout import (
     claim,
     computed,
     head_mask,

@@ -12,7 +12,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis.measure.reads import head_mix  # noqa: E402
+from mdb.analysis.measure.readout import head_mix  # noqa: E402
 from mdb.analysis.numerics import summary  # noqa: E402
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
 from mdb.analysis.symbols import candidates as cs  # noqa: E402
@@ -125,7 +125,7 @@ def test_contrast_mask_delta_and_nonsink_mass_equal_hand_arithmetic(debugger):
     margin = Margin(5, 4, 9)
     tab = symbols.table(run, consumer=margin)
     check_bounded(tab.report)
-    reader = __import__("mdb.analysis.measure.reads", fromlist=["readout"]).readout(run, margin)
+    reader = __import__("mdb.analysis.measure.readout", fromlist=["readout"]).readout(run, margin)
     layers, heads = run.adapter.layers, run.adapter.num_heads
     hand_c = {s: 0.0 for s in range(6)}
     hand_m = {s: 0.0 for s in range(6)}

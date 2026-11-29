@@ -181,7 +181,6 @@ ALLOWED_LOCAL_UPWARD = {
     ("mdb.analysis.numerics.verdict", "mdb.analysis.measure.donors"),
     ("mdb.analysis.predict.propagate", "mdb.analysis.measure.donors"),
     ("mdb.analysis.symbols.components", "mdb.analysis.features.sae"),
-    ("mdb.analysis.symbols.table", "mdb.analysis.features.sae"),
 }
 
 

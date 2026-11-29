@@ -76,7 +76,7 @@ def _text(ctx, token: int) -> str | None:
 
 
 def _promotes(ctx, run, basis, feature: int, lens: int) -> dict[str, Any]:
-    from mdb.analysis.features.sae import logit_lens
+    from mdb.analysis.measure.readout import logit_lens
 
     ids = logit_lens(run, basis.direction(feature), lens)
     return {"authority": _LOCAL, "value": None, "meaning": "top tokens of W_U (gamma . d_f), "
@@ -228,7 +228,7 @@ def _feature_rows(ctx, run, basis, split, dec, top, lens, by_effect):
 
 
 def _consumer(ctx, text):
-    from mdb.analysis.measure.reads import readout
+    from mdb.analysis.measure.readout import readout
 
     from .predict import parse_consumer
 

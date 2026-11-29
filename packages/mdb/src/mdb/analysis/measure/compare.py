@@ -31,7 +31,7 @@ from ..numerics.labels import MEASURED, f64
 from ..numerics.verdict import decide, magnitude
 from ..predict.consumers import Logit, Margin, Refusal
 from ..predict.propagate import Edit, plan, stage, state_digest
-from .reads import claim
+from .readout import claim
 
 
 def _guard(run: Any, checkpoints: list[dict[str, Any]]) -> None:

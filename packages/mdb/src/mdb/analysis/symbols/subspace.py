@@ -196,7 +196,7 @@ def readout_directions(adapter: Any, layer: int, kv: int, tokens: list[int]) -> 
     (``symbols.content``, P19 at unit final rho) of a KV-group write, mapped into the cell
     (``W_g`` = the group's summed ``W_O`` blocks, ``circuit_map.group_writers``)."""
     torch = _torch()
-    from ..measure.reads import layer_module
+    from ..measure.readout import layer_module
     from .circuit_map import group_writers
 
     final = getattr(adapter.backbone, adapter.spec.final_norm)
@@ -360,7 +360,7 @@ def table_row(run: Any, sb: SubspaceBinding, consumer: Any = None) -> dict[str, 
                    for k, (val, auth) in sb.labels.items()},
         "mass_native": sb.mass(v)}
     if consumer is not None:
-        from ..measure.reads import readout
+        from ..measure.readout import readout
         from .components import write_of
 
         reader = readout(run, consumer)

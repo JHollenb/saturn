@@ -722,30 +722,6 @@ def open_set(name: str, path: str, *, layers: Sequence[int] | None = None, k: in
 # --------------------------------------------------------------------------- analysis
 
 
-def logit_lens(run: Any, vector: Any, top: int = 5) -> list[int]:
-    """Token ids whose readout ``W_U (gamma . v)`` is largest for direction ``v``: float32
-    ranking on the head's device, head read in row chunks (sliced, then cast), never whole."""
-    torch = _torch()
-    adapter = run.adapter
-    weight = adapter.model.lm_head.weight
-    norm = getattr(adapter.backbone, adapter.spec.final_norm)
-    v = (f64(norm.weight).reshape(-1) * f64(vector).reshape(-1)).to(torch.float32)
-    v = v.to(weight.device)
-    best_vals, best_ids = None, None
-    chunk = 16384
-    for start in range(0, int(weight.shape[0]), chunk):
-        part = weight[start:start + chunk].to(torch.float32) @ v
-        vals, ids = torch.topk(part, min(top, int(part.numel())))
-        ids = ids + start
-        if best_vals is None:
-            best_vals, best_ids = vals, ids
-        else:
-            joined_v, joined_i = torch.cat((best_vals, vals)), torch.cat((best_ids, ids))
-            order = torch.topk(joined_v, min(top, int(joined_v.numel()))).indices
-            best_vals, best_ids = joined_v[order], joined_i[order]
-    return [int(i) for i in best_ids.tolist()]
-
-
 def margin_split(run: Any, reader: Any, basis: FeatureBasis, layer: int, port: str,
                  dec: Decomposition | None = None) -> dict[str, Any]:
     """Exact split of a scalar consumer (margin or logit of ``reader.row``) at the site value
@@ -882,7 +858,7 @@ def circuit(run: Any, reader: Any, split: dict[str, Any], basis: FeatureBasis, *
     from mdb.core.records import num, seal_record
 
     from ..circuits import build as C
-    from ..measure.reads import claim, size
+    from ..measure.readout import claim, size
     from ..predict.consumers import Refusal, run_session_id
 
     if not 1 <= top <= 8:
@@ -959,7 +935,7 @@ def unit_vector(run: Any, row: int, text: str) -> tuple[Any, str]:
     ``W_down[:, N]`` (a weight column: per unit of ``f``), ``L<l>.A[hH]`` head ``H``'s write
     ``W_o,h A_h`` at ``row``, ``L<l>.A[hH,src=S]`` the part of it read from source row ``S``
     (``p[h,S] W_o,h v[kappa(h),S]``, P06/P07). Returns ``(vector, meaning)``."""
-    from ..measure.reads import head_mix, layer_module
+    from ..measure.readout import head_mix, layer_module
 
     torch = _torch()
     match = re.fullmatch(r"L(?P<l>\d+)\.(?:f\[i=(?P<i>\d+)\]|A\[h(?P<h>\d+)(?:,src=(?P<s>\d+))?\])",
@@ -1020,7 +996,7 @@ def trace_feature(run: Any, basis: FeatureBasis, feature: int, row: int, *,
     active pre-activation at the SAE's own site (the top-k threshold there): above it at the
     site means active. Off the site the probe is the same linear map on another layer's
     stream (no claim that the SAE is trained there)."""
-    from ..measure.reads import head_mix, layer_module
+    from ..measure.readout import head_mix, layer_module
 
     torch = _torch()
     w = basis.W_enc[int(feature)].to(torch.float64)
@@ -1063,5 +1039,6 @@ def trace_feature(run: Any, basis: FeatureBasis, feature: int, row: int, *,
 
 
 __all__ = ["Decomposition", "FIRST_ROW_CAVEAT", "FeatureBasis", "TranscoderBasis", "TranscoderSet",
-           "open_transcoders", "circuit", "saelens_ref", "match_unit", "trace_feature", "unit_vector", "SaeError", "SaeSet", "edit_vector", "is_expression",
-           "logit_lens", "margin_split", "open_set", "parse_terms", "SCHEMA", "SUPPLIED", "LOCAL"]
+           "open_transcoders", "circuit", "saelens_ref", "match_unit", "trace_feature",
+           "unit_vector", "SaeError", "SaeSet", "edit_vector", "is_expression", "margin_split",
+           "open_set", "parse_terms", "SCHEMA", "SUPPLIED", "LOCAL"]

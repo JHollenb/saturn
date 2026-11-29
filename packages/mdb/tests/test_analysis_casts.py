@@ -21,7 +21,7 @@ pytest.importorskip("transformers")
 import mdb.analysis  # noqa: E402
 from mdb.analysis.circuits import build as circuits  # noqa: E402
 from mdb.analysis.measure import compare, reads  # noqa: E402
-from mdb.analysis.measure.reads import layer_module  # noqa: E402
+from mdb.analysis.measure.readout import layer_module  # noqa: E402
 from mdb.analysis.numerics import finite  # noqa: E402
 from mdb.analysis.predict import explain, forecast, propagate  # noqa: E402
 from mdb.analysis.predict.consumers import Margin  # noqa: E402

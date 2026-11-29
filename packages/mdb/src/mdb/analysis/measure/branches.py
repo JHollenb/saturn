@@ -398,7 +398,7 @@ class Branches:
         if change["cell"] or change["port"] not in RESIDUAL_PORTS:
             raise Refusal(f"an answer null writes along the readout direction: residual-stream "
                           f"ports only ({', '.join(RESIDUAL_PORTS)}), not {e.target}")
-        from .reads import readout
+        from .readout import readout
 
         c = f64(readout(self.reference, self.consumer).vector).reshape(-1).cpu()
         if not float(c.norm()):

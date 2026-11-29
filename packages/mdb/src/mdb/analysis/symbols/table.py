@@ -65,20 +65,18 @@ from typing import Any
 from mdb.core.kinds import SYMBOL_TABLE, procedure
 from mdb.core.records import RecordError, seal_record
 
-from ..measure.reads import (
-    Source,
+from ..measure.readout import (
     claim,
     computed,
     edited_block,
     first_row,
     head_mix,
-    parse_source,
     readout,
     refused,
     size,
-    source_label,
     unit_roundoff,
 )
+from ..measure.reads import Source, parse_source, source_label
 from ..numerics.labels import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
 from ..predict.consumers import Margin, Refusal, run_session_id
 
@@ -248,7 +246,7 @@ def content(run: Any, write: Any, sets: list[Candidates], basis: tuple[float, An
             tokenizer: Any = None, top: int = 5, flags: bool = False) -> dict[str, Any]:
     """The content readout of one binding's write (see the module docstring). ``flags``: add
     ``truth`` and the candidate flags (``candidates.content_flags``) per set."""
-    from ..features.sae import logit_lens
+    from ..measure.readout import logit_lens
     from .candidates import content_flags
 
     out: dict[str, Any] = {}
@@ -343,7 +341,7 @@ def _cell_direction(run: Any, target: CellTarget) -> Any:
     final = getattr(adapter.backbone, adapter.spec.final_norm)
     w_u = adapter.model.lm_head.weight
     d = f64(final.weight).reshape(-1) * (f64(w_u[target.a]) - f64(w_u[target.b])).cpu()
-    from ..measure.reads import layer_module
+    from ..measure.readout import layer_module
     o_weight = layer_module(adapter, target.layer).self_attn.o_proj.weight
     w_g = group_writers(o_weight, adapter.num_heads, adapter.num_kv_heads)[target.kv]
     return w_g.T @ d
@@ -364,7 +362,7 @@ def cell_readout(run: Any, target: CellTarget) -> Any:
     ``bias = d . W_g b_V^g`` (0 without a V bias, e.g. Qwen3; Qwen2 has one). The bias cancels
     in every difference, so ``hop_edge`` uses ``c`` alone (derived-exact). ``native`` is ``C``
     read from the cache cell."""
-    from ..measure.reads import Readout, layer_module
+    from ..measure.readout import Readout, layer_module
 
     module = layer_module(run.adapter, target.layer)
     if getattr(module.self_attn, "v_norm", None) is not None:
@@ -422,7 +420,7 @@ def hop_edge(run: Any, edited: Any, reader: Any, *, cell_layer: int, top_neurons
     per-neuron split, ``exact``/``linear`` per layer and ``spectral`` are omitted.
     """
     torch = _torch()
-    from ..measure.reads import layer_module
+    from ..measure.readout import layer_module
 
     if reader is None or not (reader.scalar or reader.kind == "cell"):
         raise Refusal("hop_edge needs a scalar consumer (a margin, a logit or a cell)")
@@ -630,7 +628,7 @@ def gate_switch_forecast(run: Any, edited: Any, reader: Any, *, cell_layer: int,
     ``F1``/``F2`` MLP terms, and the per-layer count of base-run gate sign switches
     (``sign(g1) != sign(g0)``) as measured on the edited run."""
     torch = _torch()
-    from ..measure.reads import layer_module
+    from ..measure.readout import layer_module
 
     if reader is None or not reader.scalar:
         raise Refusal("gate_switch_forecast needs a scalar consumer (a margin or a logit)")

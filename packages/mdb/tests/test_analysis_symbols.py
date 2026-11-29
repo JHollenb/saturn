@@ -16,7 +16,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 import mdb  # noqa: E402
-from mdb.analysis.measure.reads import head_mask, readout  # noqa: E402
+from mdb.analysis.measure.readout import head_mask, readout  # noqa: E402
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
 from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.core import index  # noqa: E402
@@ -188,7 +188,7 @@ def test_content_readout_equals_a_hand_projection_of_the_bindings_write(debugger
     _sums(table)                                  # the content fields leave the partition intact
     view = next(b for b in table.report["bindings"] if b["symbol"] == "cell")
     # by hand: the cell's write is the reads of row 1 through KV head 0 at layer 1
-    from mdb.analysis.measure.reads import head_mix
+    from mdb.analysis.measure.readout import head_mix
     mix = head_mix(run, 3, 1, {})
     write = sum(mix.o_parts()[h, 1] for h in range(mix.p.shape[0]) if mix.kappa[h] == 0)
     rho, gamma = symbols.readout_basis(run, 3)
@@ -247,7 +247,7 @@ def test_hop_edge_ladder_closes_and_its_parts_match_hand_computations(debugger):
     fp32 = run.adapter.model.lm_head.weight.dtype == torch.float32
     tol = 1e-4 if fp32 else 5e-2
     assert edge["upstream"]["value"] == 0.0               # the cell layer's input row is untouched
-    from mdb.analysis.measure.reads import head_mix
+    from mdb.analysis.measure.readout import head_mix
     w = [sum(head_mix(r, 3, 0, {}).o_parts()[h, 1] for h in range(run.adapter.num_heads)
              if head_mix(r, 3, 0, {}).kappa[h] == 0) for r in (run, edited)]
     hand = float(reader.vector @ (w[1] - w[0]).double().reshape(-1))
@@ -350,7 +350,7 @@ def test_unbound_remainder_is_the_measured_value_and_the_bound_is_labelled():
 def _reference_grid(run, bindings, reader, row):
     """The table's per-(layer, head) mass and scalar effect per binding, by brute force over
     every (head, source) read with the full (H, T, d) value mix (the pre-vectorisation rule)."""
-    from mdb.analysis.measure.reads import head_mix
+    from mdb.analysis.measure.readout import head_mix
 
     out = {}
     for layer in range(run.adapter.layers):
@@ -370,7 +370,7 @@ def _reference_grid(run, bindings, reader, row):
 
 @pytest.mark.parametrize("cells", [["t1", "t2"], ["t1", "cache.L0.v[kv0,row=2]"]])
 def test_vectorised_grid_equals_brute_force_reads(debugger, cells):
-    from mdb.analysis.measure.reads import readout
+    from mdb.analysis.measure.readout import readout
 
     prompt = [1, 5, 9, 3, 7, 2, 11, 4, 6, 8]
     run = debugger.run(prompt)
@@ -396,7 +396,7 @@ def test_vectorised_grid_equals_brute_force_reads(debugger, cells):
 
 
 def test_scalar_parts_equal_o_parts_through_the_readout(debugger):
-    from mdb.analysis.measure.reads import head_mix, readout
+    from mdb.analysis.measure.readout import head_mix, readout
 
     run = debugger.run(PROMPT)
     run.until("t3.logits")

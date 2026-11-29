@@ -12,7 +12,8 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis.measure.reads import head_mask, head_mix, reads  # noqa: E402
+from mdb.analysis.measure.readout import head_mask, head_mix  # noqa: E402
+from mdb.analysis.measure.reads import reads  # noqa: E402
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
 from mdb.analysis.predict.propagate import state_digest  # noqa: E402
 from mdb.core.pointers import AUTHORITIES, check_bounded  # noqa: E402
@@ -205,7 +206,8 @@ def test_causal_verdicts_share_one_excursion_and_equal_one_whatif_per_read():
     """top=6 reads on a 12-layer tiny model: each verdict (delta, effect, record id) is bit for
     bit what a solo ``whatif`` of that read gives, the session ends where it started, and the
     whole call makes at most 70 native layer calls (one whatif per read: 127; measured 62)."""
-    from mdb.analysis.measure.reads import layer_module, verdict
+    from mdb.analysis.measure.readout import layer_module
+    from mdb.analysis.measure.reads import verdict
     from mdb.engine.models import tiny_model
     from mdb.ops.debugger import attach
 

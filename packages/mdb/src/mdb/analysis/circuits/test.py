@@ -60,7 +60,7 @@ from mdb.core.kinds import CIRCUIT_TEST, procedure
 from mdb.core.pointers import RecordError, check_bounded
 from mdb.core.records import num, seal_record
 
-from ..measure.reads import layer_module
+from ..measure.readout import layer_module
 from ..numerics.labels import EXACT, MEASURED, f64
 from ..predict.consumers import Logit, Margin, Refusal, run_session_id
 from ..predict.propagate import Edit

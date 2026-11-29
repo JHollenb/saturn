@@ -146,7 +146,7 @@ class FeatureContext:
     def content(self, run: Any, name: str) -> int:
         """Best token of candidate set ``name`` read from the cell's current value (ranking:
         ``gamma_F * W_U[t] . W_g v``, rho-free)."""
-        from ..measure.reads import layer_module
+        from ..measure.readout import layer_module
         from ..symbols.circuit_map import group_writers
 
         if self.kv is None:
