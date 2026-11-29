@@ -16,7 +16,6 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis import symbols  # noqa: E402
 from mdb.analysis.circuits import build as circuits  # noqa: E402
 from mdb.analysis.measure import compare, reads  # noqa: E402
 from mdb.analysis.measure.reads import layer_module  # noqa: E402
@@ -24,6 +23,7 @@ from mdb.analysis.numerics import finite  # noqa: E402
 from mdb.analysis.predict import explain, forecast, propagate  # noqa: E402
 from mdb.analysis.predict.forecast import Margin, RowModel  # noqa: E402
 from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
+from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.ops.debugger import attach, open_tiny  # noqa: E402
 

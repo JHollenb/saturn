@@ -337,9 +337,9 @@ def ledger(session, limit: int = LEDGER_LIMIT) -> tuple[LiveLedger, list[Omitted
     ``limit`` of each, within ``LEDGER_BYTES`` (what is left out is named in ``more``). Read
     from the ledgers the ``circuit``, ``forecast`` and ``symbol`` ops keep on the run; nothing is
     recomputed. Without a run every list is empty."""
-    from mdb.analysis import symbols
     from mdb.analysis.circuits import build as circuits
     from mdb.analysis.predict import forecast
+    from mdb.analysis.symbols import table as symbols
 
     run = session.ctx.run
     rows: dict[str, list] = {"circuits": [], "forecasts": [], "symbols": []}

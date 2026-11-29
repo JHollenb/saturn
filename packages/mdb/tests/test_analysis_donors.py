@@ -14,12 +14,12 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 import mdb  # noqa: E402
-from mdb.analysis.liveness import liveness  # noqa: E402
 from mdb.analysis.measure import donors, paths  # noqa: E402
 from mdb.analysis.measure.compare import Side, compare  # noqa: E402
 from mdb.analysis.measure.reads import readout, reads  # noqa: E402
 from mdb.analysis.predict.forecast import Margin  # noqa: E402
 from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
+from mdb.analysis.symbols.liveness import liveness  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.ops import dispatch  # noqa: E402
 
@@ -165,7 +165,7 @@ def test_paired_effects_self_patch_and_large_edit(dbg):
 def test_crop_to_truncates_a_dynamic_cache_on_old_and_new_transformers():
     from transformers import DynamicCache
 
-    from mdb.analysis.rows import crop_to
+    from mdb.analysis.symbols.rows import crop_to
 
     cache = DynamicCache()
     cache.update(torch.zeros(1, 2, 5, 4), torch.zeros(1, 2, 5, 4), 0)

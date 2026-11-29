@@ -34,7 +34,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .predict.forecast import Margin, Refusal
+from ..predict.forecast import Margin, Refusal
 
 LETTERS = "ABCDEFGH"
 
@@ -72,15 +72,15 @@ class Trace:
 
     def seal(self, *, session_id: str, run: Any = None, store: Any = None,
              **identity: Any) -> dict[str, Any]:
-        """This trace as a sealed ``trace`` record (``analysis.sealed.seal_trace``): the step
-        records in a sha256-checked blob (``store``: a project or its store), so "sealed
+        """This trace as a sealed ``trace`` record (``analysis.symbols.sealed.seal_trace``): the
+        step records in a sha256-checked blob (``store``: a project or its store), so "sealed
         before scoring" is a record, not a file time."""
         from .sealed import seal_trace
 
         return seal_trace(self, session_id=session_id, run=run, store=store, **identity)
 
     def to_frame(self, table: str | None = None) -> Any:
-        """The records as a long pandas DataFrame (``analysis.frame.trace_frame``)."""
+        """The records as a long pandas DataFrame (``analysis.symbols.frame.trace_frame``)."""
         from .frame import trace_frame
 
         return trace_frame(self, table)
@@ -164,7 +164,7 @@ def _masks(bindings: dict[str, list[int]], T: int, device: Any) -> Any:
 def _bindings_of(run: Any, bindings: dict[str, list[int]] | None) -> dict[str, list[int]]:
     if bindings is not None:
         return {name: sorted(int(r) for r in rows) for name, rows in bindings.items()}
-    from . import symbols
+    from . import table as symbols
     out = {}
     for name, binding in symbols.declared(run).items():
         rows = sorted({c.row for c in binding.cells})
@@ -382,7 +382,7 @@ class _zero_appended_values:
 
 def _check_against_symbols(run: Any, binds: dict[str, list[int]], ids: list[int], xi: int,
                            ri: int, last: dict[str, Any]) -> float:
-    from . import symbols
+    from . import table as symbols
 
     row = len(run.tokens) - 1
     run.until(f"t{row}.logits")

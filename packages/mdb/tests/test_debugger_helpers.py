@@ -8,8 +8,8 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis import circuit_map  # noqa: E402
 from mdb.analysis.numerics import verdict  # noqa: E402
+from mdb.analysis.symbols import circuit_map  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 from mdb.ops.errors import Refused  # noqa: E402
 from mdb.ops.sets import roles_from_text  # noqa: E402

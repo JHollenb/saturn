@@ -38,8 +38,8 @@ from __future__ import annotations
 import itertools
 from typing import Any
 
-from .measure.reads import head_mix, layer_module
-from .numerics.finite import (
+from ..measure.reads import head_mix, layer_module
+from ..numerics.finite import (
     EXACT,
     LOCAL,
     MEASURED,
@@ -51,7 +51,7 @@ from .numerics.finite import (
     swiglu_finite_split,
     transport_finite_split,
 )
-from .predict.forecast import Margin, Refusal
+from ..predict.forecast import Margin, Refusal
 
 MAX_BINDINGS = 12
 _PORTS = ("k", "v")
@@ -64,7 +64,7 @@ def _torch():
 
 
 def _tokens(run: Any, row: int) -> list[int]:
-    from .symbols import _token_at
+    from .table import _token_at
 
     return [_token_at(run, r) for r in range(row + 1)]
 
@@ -227,7 +227,7 @@ def adjoints(run: Any, reader: Any) -> list[Any]:
     entering layer ``l`` (``l = L``: the final state). ``explain.consumer_gradient`` (model-dtype
     autograd, past K/V fixed, on a fresh session of the same tokens) for ``l < L``; the float64
     RMS-readout gradient ``c - rho_0^2/d (c . h) h`` for ``l = L``. Margins only."""
-    from .predict.explain import consumer_gradient
+    from ..predict.explain import consumer_gradient
 
     if not isinstance(reader.target, Margin):
         raise Refusal("the adjoint column needs a margin consumer M[a,b]")
@@ -319,7 +319,7 @@ def _pullback(run: Any, j: int, layer: int, ld: Any, lam: Any) -> Any:
     """``(I + J_M)^T lam`` at the native ``r`` of the layer (``finite.mlp_pullback``, P14) as
     a vector product: ``ld = W_down^T lam``, ``y = W_gate^T (u S'(g) ld) + W_up^T (S(g) ld)``,
     ``J_N^T y = rho gamma y - rho^3/d ((gamma r) . y) r``; the matrices are never formed."""
-    from .numerics.finite import silu, silu_d1
+    from ..numerics.finite import silu, silu_d1
 
     module = layer_module(run.adapter, layer)
     norm = module.post_attention_layernorm

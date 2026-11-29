@@ -125,7 +125,7 @@ def test_batched_cell_arms_with_stepped_recheck(dbg, donor):
 
 
 def test_interchange_rides_on_branches(dbg):
-    from mdb.analysis import subspace
+    from mdb.analysis.symbols import subspace
 
     dh = dbg.adapter.head_dim
     full = subspace.subspace_binding("f", 1, 0, torch.eye(dh, dtype=torch.float64))

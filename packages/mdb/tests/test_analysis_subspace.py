@@ -12,8 +12,9 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis import subspace, symbols  # noqa: E402
 from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.symbols import subspace  # noqa: E402
+from mdb.analysis.symbols import table as symbols
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
 PROMPT = [1, 5, 9, 3, 7]
@@ -134,7 +135,7 @@ def test_interchange_full_basis_is_whole_cell_and_table_reports(debugger):
 
 
 def test_decompose_is_a_component_binding_that_closes(debugger):
-    from mdb.analysis import components
+    from mdb.analysis.symbols import components
 
     ad = debugger.adapter
     run = debugger.run(PROMPT)

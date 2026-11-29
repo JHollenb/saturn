@@ -116,7 +116,7 @@ so on this subset they are printed for information only (all three hold here).
 
 ### mdb source changes made for this example
 
-- `analysis/symbols.py` `_records`: when a symbol-table record with a `components` section
+- `analysis/symbols/table.py` `_records`: when a symbol-table record with a `components` section
   exceeds the record bound, each section keeps its totals and partition, and its component rows
   are stored behind a sha256 pointer (`components_full`, `core.bounded.put_json`).
   `table.report` keeps every row. Test:

@@ -1,4 +1,4 @@
-"""``analysis.symbols`` on tiny Qwen2/Qwen3: the table is a partition.
+"""``analysis.symbols.table`` on tiny Qwen2/Qwen3: the table is a partition.
 
 Per head, listed bindings plus ``Unbound`` hold all the attention mass at the reader row (the
 native ``sum_s p``, which is 1 within the stated bound), and the bindings' contributions plus
@@ -16,9 +16,9 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 import mdb  # noqa: E402
-from mdb.analysis import symbols  # noqa: E402
 from mdb.analysis.measure.reads import head_mask, readout  # noqa: E402
 from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.core import index  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402
 from mdb.core.project import Project  # noqa: E402

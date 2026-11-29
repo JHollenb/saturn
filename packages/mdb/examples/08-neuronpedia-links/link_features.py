@@ -45,7 +45,8 @@ def preview(project_path):
 
 def capture(args):
     import mdb
-    from mdb.analysis import Margin, sae, symbols
+    from mdb.analysis import Margin, sae
+    from mdb.analysis.symbols import table as symbols
     from mdb.engine.models import load_local
 
     model = load_local(args.model, dtype=args.dtype, device=args.device)

@@ -7,7 +7,7 @@ torch-free; each op imports the analysis layer when it runs.
 - ``reads SOURCE``: the attention reads of a source row (``t2``, ``t2.L0.v``,
   ``cache.L1.v[row=2]``) at the cursor's row (``rows=`` for later rows), with mass, exact
   contribution and a native causal verdict (``analysis.measure.reads``).
-- ``symbols``: the symbol table at the cursor (``analysis.symbols``); ``symbol NAME =
+- ``symbols``: the symbol table at the cursor (``analysis.symbols.table``); ``symbol NAME =
   ADDR[,ADDR...]`` declares a user symbol over cache rows; ``symbol NAME = whatif`` (or
   ``compare.a|b``, ``EACH:ITEM``) a named symbol from a transplant result (``ops.named``),
   listed under ``named`` by ``symbols``, shown by ``symbol show NAME``.
@@ -110,7 +110,7 @@ def _symbol_store(ctx) -> dict[str, list[str]]:
 def _bind_declared(ctx) -> dict[str, dict[str, Any]]:
     """Declare on the current run every symbol of the debugger it does not hold yet; those that
     cannot be bound (rows not computed) are returned with the reason."""
-    from mdb.analysis import symbols
+    from mdb.analysis.symbols import table as symbols
 
     held = symbols.declared(ctx.run)
     pending = {}
@@ -150,7 +150,7 @@ def _pairs(text: str | None, what: str) -> list[tuple[str, str]]:
 def _table_options(ctx, sets, truth, content_layers, hops, sink, co, lexical_null, switch,
                    labels, derive, foreign, causal, min_effect) -> dict[str, Any]:
     """The ``symbols`` op line's options as ``symbols.table`` arguments."""
-    from mdb.analysis import candidates as cands
+    from mdb.analysis.symbols import candidates as cands
 
     out: dict[str, Any] = {}
     store = candidate_store(ctx)
@@ -236,7 +236,7 @@ def _symbols(ctx, consumer, rows, min_mass, readers, offset, limit, sets=None, t
              content_layers=False, hops=None, sink=None, co=None, lexical_null=False,
              switch=None, labels=None, derive=None, foreign=False, causal=None,
              min_effect=0.0):
-    from mdb.analysis import symbols
+    from mdb.analysis.symbols import table as symbols
 
     pending = _bind_declared(ctx)
     options = _table_options(ctx, sets, truth, content_layers, hops, sink, co, lexical_null,
@@ -261,9 +261,9 @@ def _symbols(ctx, consumer, rows, min_mass, readers, offset, limit, sets=None, t
 
 def _candidates(ctx, name, source=None, action="declare", rule="first", paired=None):
     """``candidates NAME = FILE|W1,W2,...|#ID,#ID [rule=first|single] [paired=SET]`` declares a
-    candidate set (``analysis.candidates``); ``candidates show|delete NAME``; ``candidates
+    candidate set (``analysis.symbols.candidates``); ``candidates show|delete NAME``; ``candidates
     list``. The truth is given per table (``symbols sets=NAME truth=NAME:$var``), never here."""
-    from mdb.analysis import candidates as cands
+    from mdb.analysis.symbols import candidates as cands
 
     store = candidate_store(ctx)
     if action == "list":
@@ -308,7 +308,7 @@ def _candidates(ctx, name, source=None, action="declare", rule="first", paired=N
 
 def _symbol(ctx, name, addresses=None, result=None, action="declare", role=None, readers=6,
             causal=True):
-    from mdb.analysis import symbols
+    from mdb.analysis.symbols import table as symbols
 
     if action == "show":
         return named.show(ctx, name)

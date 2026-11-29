@@ -65,7 +65,7 @@ from typing import Any
 from mdb.core.kinds import SYMBOL_TABLE, procedure
 from mdb.core.records import RecordError, seal_record
 
-from .measure.reads import (
+from ..measure.reads import (
     Source,
     claim,
     computed,
@@ -79,8 +79,8 @@ from .measure.reads import (
     source_label,
     unit_roundoff,
 )
-from .numerics.finite import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
-from .predict.forecast import Margin, Refusal, run_session_id
+from ..numerics.finite import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
+from ..predict.forecast import Margin, Refusal, run_session_id
 
 SCHEMA = "mdb-symbol-table-v1"
 PAGE = 16
@@ -98,8 +98,9 @@ COLUMN_NOTES = {
     "mass_nonsink": "mass renormalised per head over the non-sink sources (sink rows: "
                     "report.sink); mass and to_consumer stay exact",
     "sink_ratio": "t0 only: its value-vector norm over the median row's, median over layers",
-    "causal": "status unknown (observed only) or a measured liveness result (analysis.liveness)",
-    "finite": "finite split under an edit of the binding's cells (analysis.symbol_finite): "
+    "causal": ("status unknown (observed only) or a measured liveness result "
+               "(analysis.symbols.liveness)"),
+    "finite": "finite split under an edit of the binding's cells (analysis.symbols.symbol_finite): "
               "routing / payload / interaction credit at each attention output (P07) and the "
               "indirect parts (attention rest, MLP gate / up / interaction, norm, rounding)",
 }
@@ -143,7 +144,7 @@ class Binding:
     def component(cls, run: Any, name: str, cell: str, basis: Any, *,
                   features: list[int] | None = None) -> Any:
         """A sub-cell binding: the value cell ``cell`` split over a residual feature basis into
-        per-feature components, the decoder bias and the error (``analysis.components``). It
+        per-feature components, the decoder bias and the error (``analysis.symbols.components``). It
         holds no cells of its own (the partition of value cells is unchanged); its components
         add up to the cell's float64 image exactly."""
         from .components import component_binding
@@ -155,7 +156,7 @@ class Binding:
                  provenance: dict[str, Any] | None = None, row: int | None = None) -> Any:
         """A sub-cell binding: a named subspace of the value cell ``cache.L<layer>.v[kv<kv>]``
         with its basis authority (``fitted`` / ``derived-exact`` / ``supplied``) and provenance
-        (``analysis.subspace``). It holds no cells of its own."""
+        (``analysis.symbols.subspace``). It holds no cells of its own."""
         from .subspace import subspace_binding
 
         return subspace_binding(name, layer, kv, basis, authority=authority,
@@ -247,8 +248,8 @@ def content(run: Any, write: Any, sets: list[Candidates], basis: tuple[float, An
             tokenizer: Any = None, top: int = 5, flags: bool = False) -> dict[str, Any]:
     """The content readout of one binding's write (see the module docstring). ``flags``: add
     ``truth`` and the candidate flags (``candidates.content_flags``) per set."""
+    from ..sae import logit_lens
     from .candidates import content_flags
-    from .sae import logit_lens
 
     out: dict[str, Any] = {}
     for cand in sets:
@@ -342,7 +343,7 @@ def _cell_direction(run: Any, target: CellTarget) -> Any:
     final = getattr(adapter.backbone, adapter.spec.final_norm)
     w_u = adapter.model.lm_head.weight
     d = f64(final.weight).reshape(-1) * (f64(w_u[target.a]) - f64(w_u[target.b])).cpu()
-    from .measure.reads import layer_module
+    from ..measure.reads import layer_module
     o_weight = layer_module(adapter, target.layer).self_attn.o_proj.weight
     w_g = group_writers(o_weight, adapter.num_heads, adapter.num_kv_heads)[target.kv]
     return w_g.T @ d
@@ -363,7 +364,7 @@ def cell_readout(run: Any, target: CellTarget) -> Any:
     ``bias = d . W_g b_V^g`` (0 without a V bias, e.g. Qwen3; Qwen2 has one). The bias cancels
     in every difference, so ``hop_edge`` uses ``c`` alone (derived-exact). ``native`` is ``C``
     read from the cache cell."""
-    from .measure.reads import Readout, layer_module
+    from ..measure.reads import Readout, layer_module
 
     module = layer_module(run.adapter, target.layer)
     if getattr(module.self_attn, "v_norm", None) is not None:
@@ -421,7 +422,7 @@ def hop_edge(run: Any, edited: Any, reader: Any, *, cell_layer: int, top_neurons
     per-neuron split, ``exact``/``linear`` per layer and ``spectral`` are omitted.
     """
     torch = _torch()
-    from .measure.reads import layer_module
+    from ..measure.reads import layer_module
 
     if reader is None or not (reader.scalar or reader.kind == "cell"):
         raise Refusal("hop_edge needs a scalar consumer (a margin, a logit or a cell)")
@@ -629,7 +630,7 @@ def gate_switch_forecast(run: Any, edited: Any, reader: Any, *, cell_layer: int,
     ``F1``/``F2`` MLP terms, and the per-layer count of base-run gate sign switches
     (``sign(g1) != sign(g0)``) as measured on the edited run."""
     torch = _torch()
-    from .measure.reads import layer_module
+    from ..measure.reads import layer_module
 
     if reader is None or not reader.scalar:
         raise Refusal("gate_switch_forecast needs a scalar consumer (a margin or a logit)")
@@ -776,7 +777,7 @@ class Table:
 
     def to_frame(self, level: str = "binding", *, item: str | None = None,
                  foreign: bool = False) -> Any:
-        """A long pandas DataFrame (``analysis.frame.to_frame``: binding, read or head)."""
+        """A long pandas DataFrame (``analysis.symbols.frame.to_frame``: binding, read or head)."""
         from .frame import to_frame
 
         return to_frame(self, level, item=item, foreign=foreign)
@@ -826,8 +827,8 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
       ``content.countries.best``), a derived label per binding.
     * ``foreign``: TransformerLens / nnsight / pyvene names per binding and per read.
     * ``causal`` (``True``, ``"mask"`` or ``"zero"``): the causal-liveness column
-      (``analysis.liveness``), per binding on this page; without it every binding's ``causal``
-      is ``unknown``.
+      (``analysis.symbols.liveness``), per binding on this page; without it every binding's
+      ``causal`` is ``unknown``.
     * ``subspaces``: ``subspace.SubspaceBinding`` items bound to a row: a ``subspaces`` section
       with basis authority, provenance, digest, the native cell's mass in the subspace, the
       direct consumer share of the in-subspace part (scalar consumer) and attached labels
@@ -851,7 +852,7 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
       its full lists behind ``full`` (a sha256-checked JSON blob in ``store``, else held in
       memory on the run; ``core.bounded.load_json`` reads it).
     """
-    from .measure.reads import reader_rows
+    from ..measure.reads import reader_rows
 
     if not 0 <= min_mass <= 1:
         raise Refusal("min_mass must be in 0..1")
@@ -942,7 +943,7 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
         view = entries[b]["view"]
         for name, path in (derive or {}).items():
             try:
-                from .numerics.summary import leaf
+                from ..numerics.summary import leaf
 
                 value = leaf(view, path)
             except (KeyError, IndexError, ValueError, TypeError):
@@ -1180,7 +1181,7 @@ def _remainder_bound(rest: Any) -> dict[str, Any]:
 
 def _unbound_parts(run: Any, reader: Any, listed_effect: float) -> dict[str, Any]:
     """The consumer minus the listed bindings' reads, by part (see the module docstring)."""
-    from .circuits.build import terms, top_gap
+    from ..circuits.build import terms, top_gap
 
     listed = terms(run, reader, 1, 1)
     native = float(f64(reader.native))

@@ -1,5 +1,5 @@
-"""``analysis.circuit_map`` (frozen cross-item map), ``summary.modes`` and the cell consumer of
-``symbols.hop_edge`` on tiny models.
+"""``analysis.symbols.circuit_map`` (frozen cross-item map), ``summary.modes`` and the cell consumer
+of ``symbols.hop_edge`` on tiny models.
 
 A slot binds the rows its rule names (R_argmax equals a hand argmax of the reader's heads), the
 bound slots are ordinary declared symbols (the table still partitions the mass), ``freeze``
@@ -15,11 +15,11 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis import circuit_map as cm  # noqa: E402
-from mdb.analysis import symbols  # noqa: E402
 from mdb.analysis.measure.reads import layer_module  # noqa: E402
 from mdb.analysis.numerics import summary  # noqa: E402
 from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.symbols import circuit_map as cm  # noqa: E402
+from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
 PROMPT = [1, 5, 9, 3, 7, 2]

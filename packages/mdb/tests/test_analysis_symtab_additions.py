@@ -12,13 +12,14 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis import candidates as cs  # noqa: E402
-from mdb.analysis import circuit_map as cm  # noqa: E402
-from mdb.analysis import frame as fr  # noqa: E402
-from mdb.analysis import sealed, symbols  # noqa: E402
 from mdb.analysis.measure.reads import head_mix  # noqa: E402
 from mdb.analysis.numerics import summary  # noqa: E402
 from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.symbols import candidates as cs  # noqa: E402
+from mdb.analysis.symbols import circuit_map as cm  # noqa: E402
+from mdb.analysis.symbols import frame as fr  # noqa: E402
+from mdb.analysis.symbols import sealed  # noqa: E402
+from mdb.analysis.symbols import table as symbols
 from mdb.core.pointers import check_bounded  # noqa: E402
 from mdb.core.records import verify_record  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
@@ -261,7 +262,7 @@ def test_co_readout_removes_the_whole_subspace_and_reports_the_lexical_null(debu
 
 
 def test_causal_liveness_equals_the_row_table_arm(debugger):
-    from mdb.analysis.rows import row_table
+    from mdb.analysis.symbols.rows import row_table
 
     run = debugger.run(PROMPT)
     run.until("t5.logits")
@@ -335,7 +336,7 @@ def test_loo_position_mean_excludes_the_row_itself():
 
 
 def test_sealed_trace_replays_from_its_record_and_map_round_trips(debugger):
-    from mdb.analysis.rows import row_table
+    from mdb.analysis.symbols.rows import row_table
     from mdb.engine.breakpoints import replay
 
     run = debugger.run(PROMPT)
@@ -447,7 +448,7 @@ def test_label_symbols_hide_invisible_labels_and_bound_cardinality(debugger):
 
 
 def test_replay_by_record_id_and_co_permutation_null(debugger, tmp_path):
-    from mdb.analysis.rows import row_table
+    from mdb.analysis.symbols.rows import row_table
     from mdb.core import index
     from mdb.engine.breakpoints import replay
     from mdb.ops.debugger import open_tiny

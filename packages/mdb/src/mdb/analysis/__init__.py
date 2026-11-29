@@ -21,7 +21,10 @@ from .measure.reads import readout
 from .numerics.finite import IDENTITIES, IdentityResult, f64, list_identities
 from .numerics.verdict import floors, margin_floor
 from .predict.forecast import Logit, Margin, Refusal
+from .symbols.components import component_binding, component_table
+from .symbols.table import Binding, Candidates
 
 __all__ = ["IDENTITIES", "IdentityResult", "list_identities", "f64", "floors", "margin_floor",
-           "Logit", "Margin", "Refusal", "edit", "readout", "numerics", "predict", "measure",
-           "circuits", "symbols"]
+           "Logit", "Margin", "Refusal", "edit", "readout", "Binding", "Candidates",
+           "component_binding", "component_table", "numerics", "predict", "measure", "circuits",
+           "symbols"]

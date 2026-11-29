@@ -32,9 +32,9 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
-from .numerics.finite import EXACT, MEASURED, f64, num
-from .predict.forecast import Refusal
-from .symbols import Binding
+from ..numerics.finite import EXACT, MEASURED, f64, num
+from ..predict.forecast import Refusal
+from .table import Binding
 
 BASIS_AUTHORITIES = ("fitted", "derived-exact", "derived-local", "supplied")
 SCHEMA = "mdb-subspace-binding-v1"
@@ -196,8 +196,8 @@ def readout_directions(adapter: Any, layer: int, kv: int, tokens: list[int]) -> 
     (``symbols.content``, P19 at unit final rho) of a KV-group write, mapped into the cell
     (``W_g`` = the group's summed ``W_O`` blocks, ``circuit_map.group_writers``)."""
     torch = _torch()
+    from ..measure.reads import layer_module
     from .circuit_map import group_writers
-    from .measure.reads import layer_module
 
     final = getattr(adapter.backbone, adapter.spec.final_norm)
     gamma = f64(final.weight).reshape(-1)
@@ -271,7 +271,7 @@ def interchange(debugger: Any, sb: SubspaceBinding, ids: list[int], row: int, so
     ``source_value``: a ``d_h`` tensor, or a ``ValueRef`` (``donor.ref("t<r>.L<l>.v[kv<g>]")``):
     then both arms are selector edits ``t<row>.L<l>.v[kv<g>]`` whose origin carries the ref's
     pointer under ``source`` (the donor run, address, sha256, cut)."""
-    from .measure.branches import Branches, edit
+    from ..measure.branches import Branches, edit
 
     torch = _torch()
     adapter = debugger.adapter
@@ -360,8 +360,8 @@ def table_row(run: Any, sb: SubspaceBinding, consumer: Any = None) -> dict[str, 
                    for k, (val, auth) in sb.labels.items()},
         "mass_native": sb.mass(v)}
     if consumer is not None:
+        from ..measure.reads import readout
         from .components import write_of
-        from .measure.reads import readout
 
         reader = readout(run, consumer)
         if reader.scalar:

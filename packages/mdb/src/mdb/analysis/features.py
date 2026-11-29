@@ -6,8 +6,8 @@ Address forms (``parse_feature_address``):
   site holds ``t<r>.L<l>.h`` (0 when ``f`` is not active; float64, ``derived-exact`` over the
   native residual);
 * ``feature[f]@cache.L<l>.v[kv<g>,row=<r>]``: feature ``f``'s component of that value cell
-  (``analysis.components``): its value (d_h,) or, with a ``CellTarget``-style token pair, its
-  content readout ``d . W_g v_f``.
+  (``analysis.symbols.components``): its value (d_h,) or, with a ``CellTarget``-style token pair,
+  its content readout ``d . W_g v_f``.
 
 ``FeatureCondition`` is a watch/break predicate (an ``engine.breakpoints.Condition``) that also
 understands ``feature[f]`` (activation at the context's site), ``best_feature(SET)`` (the label
@@ -97,14 +97,14 @@ def feature_value(run: Any, address: FeatureAddress | str, basis: Any, *,
         address = parse_feature_address(address)
     if address.form == "h":
         return activations(run, basis, address.row, address.layer).get(address.feature, 0.0)
-    from .components import component_binding
+    from .symbols.components import component_binding
 
     cb = component_binding(run, "watch", f"cache.L{address.layer}.v[kv{address.kv},"
                            f"row={address.row}]", basis, features=[address.feature])
     value = cb.components[0].value
     if target is None:
         return value
-    from .symbols import _cell_direction
+    from .symbols.table import _cell_direction
 
     return float(_cell_direction(run, target) @ value)
 
@@ -146,8 +146,8 @@ class FeatureContext:
     def content(self, run: Any, name: str) -> int:
         """Best token of candidate set ``name`` read from the cell's current value (ranking:
         ``gamma_F * W_U[t] . W_g v``, rho-free)."""
-        from .circuit_map import group_writers
         from .measure.reads import layer_module
+        from .symbols.circuit_map import group_writers
 
         if self.kv is None:
             raise ConditionError("content(SET) needs a context cell (kv)")

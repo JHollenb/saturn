@@ -9,7 +9,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis.circuit_map import EDGE_KINDS  # noqa: E402
+from mdb.analysis.symbols.circuit_map import EDGE_KINDS  # noqa: E402
 from mdb.interop import circuit_tracer_graph as ctg  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 

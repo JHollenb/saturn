@@ -43,9 +43,9 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from .numerics.finite import EXACT, MEASURED, f64, num
-from .predict.forecast import Refusal
-from .symbols import Binding, Candidates, content, readout_basis
+from ..numerics.finite import EXACT, MEASURED, f64, num
+from ..predict.forecast import Refusal
+from .table import Binding, Candidates, content, readout_basis
 
 _CELL = re.compile(r"^cache\.L(\d+)\.v\[kv(\d+),row=(\d+)\]$")
 
@@ -199,7 +199,7 @@ def component_binding(run: Any, name: str, cell: str, basis: Any, *,
     cell comes from ``capture.values`` when held, else from ``run.read_cache``; with neither the
     refusal says so. The result is bitwise the live binding when the capture holds the live
     run's ``h`` and cache."""
-    from .measure.reads import layer_module
+    from ..measure.reads import layer_module
 
     torch = _torch()
     match = _CELL.match(cell.replace(" ", ""))
@@ -214,7 +214,7 @@ def component_binding(run: Any, name: str, cell: str, basis: Any, *,
     if capture is not None and run is not None and adapter is not run.adapter:
         raise Refusal("the supplied adapter is not the run's")
     if row == 0:
-        from .sae import FIRST_ROW_CAVEAT
+        from ..sae import FIRST_ROW_CAVEAT
 
         raise Refusal(f"{cell}: {FIRST_ROW_CAVEAT}")
     if capture is not None:
@@ -334,7 +334,7 @@ def transcoder_binding(run: Any, name: str, site: str, basis: Any, *,
 
 def _group(run: Any, binding: ComponentBinding, reader_row: int) -> tuple[Any, list[int], Any]:
     """``(p[h, r] for heads of the group, heads, W_O blocks (H_g, d, d_h))`` at reader row."""
-    from .measure.reads import head_mix, layer_module
+    from ..measure.reads import head_mix, layer_module
 
     mix = head_mix(run, reader_row, binding.layer, lazy=True)
     heads = [h for h, g in enumerate(mix.kappa) if g == binding.kv]
@@ -366,7 +366,7 @@ def component_table(run: Any, binding: ComponentBinding, consumer: Any = None, *
                     sets: list[Candidates] | None = None, tokenizer: Any = None) -> dict[str, Any]:
     """Per component: the exact share of a scalar consumer at fixed attention weights, the
     share of the cell's native read, and optionally the content readout of its write."""
-    from .measure.reads import readout
+    from ..measure.reads import readout
 
     if consumer is None:
         raise Refusal("component_table needs a scalar consumer (Margin or Logit)")

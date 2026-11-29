@@ -91,8 +91,8 @@ def graph_edges(source: Any, *, min_abs: float = 0.0) -> list[dict[str, Any]]:
     """Every nonzero edge (``|weight| > min_abs``) as ``{src, dst, weight, edge}``: the
     endpoints as foreign names, the weight ``supplied`` by circuit-tracer, ``edge`` the
     ``circuit_map.Edge`` over the node ids."""
-    from mdb.analysis.circuit_map import Edge
     from mdb.analysis.numerics.finite import SUPPLIED, num
+    from mdb.analysis.symbols.circuit_map import Edge
 
     graph = read_graph(source)
     named = nodes(graph)

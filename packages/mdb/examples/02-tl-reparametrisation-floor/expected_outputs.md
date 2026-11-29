@@ -123,9 +123,9 @@ Differences from the original run, and why they do not move a number:
 
 ## mdb source changes made for this example
 
-- `analysis/circuit_map.py`: `group_heads(adapter, kv)`, the query heads of a KV group (the grouping
-  `group_writers` sums over), for a per-model `Slot(rule_heads=...)`. `Slot` itself already took
-  layers and kv per model; only the head list had no accessor.
+- `analysis/symbols/circuit_map.py`: `group_heads(adapter, kv)`, the query heads of a KV group (the
+  grouping `group_writers` sums over), for a per-model `Slot(rule_heads=...)`. `Slot` itself already
+  took layers and kv per model; only the head list had no accessor.
 - `analysis/measure/branches.py`: every arm row of a `Margin`/`Logit` consumer records `magnitude`
   (the consumer's `|logit|` size on that arm, `verdict.magnitude`), so a floor over an item's arms
   comes from the rows.

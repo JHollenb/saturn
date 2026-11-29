@@ -43,8 +43,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .numerics.finite import EXACT, SUPPLIED, f64, num
-from .predict.forecast import Refusal
+from ..numerics.finite import EXACT, SUPPLIED, f64, num
+from ..predict.forecast import Refusal
 
 SCHEMA = "mdb-candidate-set-v1"
 RULES = ("first", "single")
@@ -95,7 +95,7 @@ class CandidateSet:
 
     def candidates(self, truth: Any = None) -> Any:
         """The ``symbols.Candidates`` of this set; ``truth`` a word of the set or a token id."""
-        from .symbols import Candidates
+        from .table import Candidates
 
         if isinstance(truth, str):
             truth = self.token(truth)

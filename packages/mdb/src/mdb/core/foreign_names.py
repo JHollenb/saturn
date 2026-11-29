@@ -1,6 +1,6 @@
 """Foreign names of mdb cells, rows and reads.
 
-Pure text, no imports above ``core``: ``analysis.symbols`` attaches these to every table row,
+Pure text, no imports above ``core``: ``analysis.symbols.table`` attaches these to every table row,
 ``interop.names`` re-exports them beside its port table (``residual_names`` lives there, since
 it needs the port table). TransformerLens names are the bridge-native hooks of
 ``interop.names.NAMES``; nnsight paths are module paths of a Hugging Face Qwen2/Qwen3/Llama.

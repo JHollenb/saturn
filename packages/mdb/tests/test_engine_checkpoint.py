@@ -688,7 +688,7 @@ def test_records_sealed_from_python_on_a_checkpoint_run_carry_custody(dbg, saved
     each, Pool, forecast, whatif, trace, sweep; a run of the prompt adds nothing."""
     from mdb.analysis.predict import forecast
     from mdb.analysis.predict.propagate import Edit, whatif
-    from mdb.analysis.rows import row_table
+    from mdb.analysis.symbols.rows import row_table
     from mdb.core import custody
     from mdb.ops.sweep import sweep
 

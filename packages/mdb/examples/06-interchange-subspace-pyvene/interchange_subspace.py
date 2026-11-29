@@ -103,8 +103,8 @@ print(f"model loaded in {time.monotonic() - T0:.0f}s; head_dim {DH}, {KV} KV gro
 # %%
 import pyvene as pv
 
-from mdb.analysis import circuit_map as cm
 from mdb.analysis import sae
+from mdb.analysis.symbols import circuit_map as cm
 from mdb.interop.clone import shared_clone
 from mdb.interop.pyvene_compat import register_qwen3, value_cell_config
 
@@ -205,8 +205,8 @@ def donor_ref(pair):
 #   follow-up (section 7), re-measured here on the same pairs.
 
 # %%
-from mdb.analysis import subspace as sub
-from mdb.analysis.components import component_binding
+from mdb.analysis import component_binding
+from mdb.analysis.symbols import subspace as sub
 
 READOUT = {name: sub.readout_subspace(ad, f"readout-{name}", CL, CG, DATA["readout_tokens"][name],
                                       32, set_name=name)
@@ -393,7 +393,7 @@ print(json.dumps(summary, indent=1))
 # panel IIA). The table is sealed as a record like every other.
 
 # %%
-from mdb.analysis import symbols
+from mdb.analysis.symbols import table as symbols
 
 show = KEEP["row"]
 bindings = []

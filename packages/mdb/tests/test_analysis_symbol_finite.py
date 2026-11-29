@@ -19,11 +19,11 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis import symbol_finite as sf  # noqa: E402
-from mdb.analysis import symbol_runs as sr  # noqa: E402
-from mdb.analysis import symbols  # noqa: E402
 from mdb.analysis.measure.reads import readout  # noqa: E402
 from mdb.analysis.predict.forecast import Logit, Margin, Refusal  # noqa: E402
+from mdb.analysis.symbols import symbol_finite as sf  # noqa: E402
+from mdb.analysis.symbols import symbol_runs as sr  # noqa: E402
+from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402
 from mdb.core.records import nums_values, verify_record  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402

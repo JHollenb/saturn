@@ -38,10 +38,10 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from .numerics import summary as summ
-from .numerics.finite import f64
-from .predict.forecast import Refusal
-from .symbols import Binding, Candidates, declare, declared
+from ..numerics import summary as summ
+from ..numerics.finite import f64
+from ..predict.forecast import Refusal
+from .table import Binding, Candidates, declare, declared
 
 ROLES = ("carrier", "descriptor", "reader", "composer", "consumer")
 ROW_RULES = ("gt", "R_argmax", "R_last", "R_first", "rest")
@@ -237,7 +237,7 @@ def item_report(m: Map, run: Any, item: dict[str, Any], *, consumer: Any = None,
     ``options``: passed to ``symbols.table`` (``co``, ``lexical_null``, ``switch``, ``derive``,
     ``sink``, ``foreign``, ``causal``). The report lists ``unbound_slots`` (slots that bound no
     row on this item) and, with ``frame``, keeps the ``Table`` under ``"_table"`` (not JSON)."""
-    from .symbols import table
+    from .table import table
 
     labels = dict(item.get("labels") or {}, **(labels or {}))
     bound = bind(m, run, item)
@@ -259,7 +259,7 @@ def item_report(m: Map, run: Any, item: dict[str, Any], *, consumer: Any = None,
                "unbound_slots": [s for s in cache_slots(m) if s not in bound],
                "map_digest": m.digest()}
         if labels:
-            from .symbols import label_claim
+            from .table import label_claim
 
             out["labels"] = {k: label_claim(v) for k, v in labels.items()}
             _hide_labels(m, item, bound, tab.report)
@@ -549,7 +549,7 @@ def group_writer(adapter: Any, layer: int, kv: int | None = None) -> Any:
     version counter, so no cache key can see them, and the sum is one reshape): ``(kv, d_model,
     head_dim)`` float64, or one group's ``(d_model, head_dim)`` when ``kv`` is given. Replaces
     the per-script ``W_O`` sums."""
-    from .measure.reads import layer_module
+    from ..measure.reads import layer_module
 
     weight = layer_module(adapter, layer).self_attn.o_proj.weight
     writers = group_writers(weight, adapter.num_heads, adapter.num_kv_heads)

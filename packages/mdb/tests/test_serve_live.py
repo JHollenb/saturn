@@ -956,9 +956,9 @@ def _ledger(c, sid, **params):
 
 
 def test_the_ledger_lists_the_circuits_forecasts_and_symbols_the_ops_made(live):
-    from mdb.analysis import symbols
     from mdb.analysis.circuits import build as circuits
     from mdb.analysis.predict import forecast
+    from mdb.analysis.symbols import table as symbols
 
     c = _client(create_app(live.debugger.project.root, port=PORT, live=live))
     sid = live.sid
