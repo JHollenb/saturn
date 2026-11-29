@@ -347,6 +347,13 @@ the module by device only; `cast_weights` (used by `tiny_model`) casts parameter
 `module.to(dtype)` would round RoPE's float32 `inv_freq` to bf16, a different model from the one
 Hugging Face runs (on Qwen2.5-1.5B one margin moved by a bf16 step).
 
+The analysis library is `mdb.analysis`, in six sublayers: `numerics`, `predict`, `measure`,
+`circuits`, `symbols`, `features`. 0.3.0 moved its modules there with no aliases, so a 0.2 path
+such as `import mdb.analysis.forecast` fails with `ModuleNotFoundError`; the old to new map is
+in [CHANGELOG.md, 0.3.0, "Changed: module paths"](CHANGELOG.md#changed-module-paths)
+(`forecast` became `predict.consumers`, `predict.rowmodel`, `predict.verify` and
+`predict.forecast`, `finite` became `numerics.finite`, ...).
+
 ## Addresses
 
 One string names a value everywhere: on the command line, in records and in the web viewer.
