@@ -770,13 +770,13 @@ exists:
   whose gate `sg` is active but whose contribution through `u` is ~0, which contribution ranking
   never lists (`machines.x86.mlp.attribute` names them on the binary's dispatch).
 
-Two library modules from the same work have no REPL verb. `mdb.analysis.bridge` runs a batched
-functional forward over a small Llama-family Hugging Face model (`Fwd(model, allow=None)`, with
-`edit`/`hold`/`capture` at sites `t{r}.h{lev}` and `t{r}.L{l}.v{h}`) and the instruments built on
-it: `transplant` (a donor's value at one site), `paired` (total against frozen-selection effect;
+Two library modules from the same work have no REPL verb. `mdb.analysis.measure.bridge` runs a
+batched functional forward over a small Llama-family Hugging Face model (`Fwd(model, allow=None)`,
+with `edit`/`hold`/`capture` at sites `t{r}.h{lev}` and `t{r}.L{l}.v{h}`) and the instruments built
+on it: `transplant` (a donor's value at one site), `paired` (total against frozen-selection effect;
 `channel` names the ratio), `class_swap`, `bridge_verdict` (not read / side by side / abstract /
 joint answers for a row several answer rows read), `pairs` (base/donor pairs) and `attach_mask`.
-`mdb.analysis.novelty` asks whether a cell's value is new or a re-encoding of the input:
+`mdb.analysis.measure.novelty` asks whether a cell's value is new or a re-encoding of the input:
 `bridge_share` (the part of a cell's cross-item variation a bridge label explains, family held
 fixed), `novelty` (`novel`, `input re-encoding`, `no bridge code` or `undecidable` against a
 reference representation of the input), `permutation_null`, `answer_separable` and `walk_back`

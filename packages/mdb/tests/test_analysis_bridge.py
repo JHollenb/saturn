@@ -1,12 +1,12 @@
-"""mdb.analysis.bridge on a tiny random Llama: functional forward = HF (masked and causal), transplant and paired
-mechanics, bridge_verdict runs end to end."""
+"""mdb.analysis.measure.bridge on a tiny random Llama: functional forward = HF (masked and causal),
+transplant and paired mechanics, bridge_verdict runs end to end."""
 import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
 transformers = pytest.importorskip("transformers")
 
-from mdb.analysis import bridge as B  # noqa: E402
+from mdb.analysis.measure import bridge as B  # noqa: E402
 
 
 def tiny(seed=0):

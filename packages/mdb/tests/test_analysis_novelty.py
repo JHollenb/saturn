@@ -1,11 +1,12 @@
-"""Novelty stage (``mdb.analysis.novelty``): a bridge-coded cell is novel, an input copy is not,
-a shortcut whose input names the bridge is never novel, and the walk stops at the first pass."""
+"""Novelty stage (``mdb.analysis.measure.novelty``): a bridge-coded cell is novel, an input copy is
+not, a shortcut whose input names the bridge is never novel, and the walk stops at the first
+pass."""
 
 import pytest
 
 torch = pytest.importorskip("torch")
 
-from mdb.analysis import novelty as nv  # noqa: E402
+from mdb.analysis.measure import novelty as nv  # noqa: E402
 
 BRIDGES = ["A", "A", "A", "B", "B", "B", "C", "C", "C"]
 FAMILY = ["f", "g", "h", "f", "g", "h", "f", "g", "h"]   # every bridge once per family
