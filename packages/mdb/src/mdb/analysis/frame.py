@@ -87,6 +87,10 @@ COLUMNS: list[tuple[str, str, str, str]] = [
     ("causal.delta", "claim", "measured", "native consumer change with the consumer row's reads "
      "of the binding removed (p = 0, no renormalisation) at every layer and head"),
     ("causal.floor", "claim", "measured", "|null arm - the run's stepped consumer|"),
+    ("causal.doses", "object", "measured; envelope derived-exact on the secant path",
+     "the doses a DosePolicy picked (default the decision envelope): per dose the native "
+     "consumer, delta from the null arm, greedy winner, the envelope's predicted winner and "
+     "agrees; the envelope segments (derived-local as a forecast of the native dose path)"),
     ("content.<set>.best", "integer", "derived-exact P19", "best token of the set for the "
      "binding's write"),
     ("content.<set>.score", "claim", "derived-exact P19", "its readout rho gamma.W_U[t].w"),

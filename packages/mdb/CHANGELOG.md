@@ -177,6 +177,11 @@ intended: the record says what ran. A project file is trusted less than the user
   through `W_down^T c`) + remainders + final-norm term + rounding, splitting
   `hop.indirect_share` by layer and part; `adjoints` adds a derived-local column weighted by the
   consumer adjoint through the remaining layers (`explain.consumer_gradient`).
+- Dose policies (`mdb.analysis.symbol_runs`): `DosePolicy` (abstract) with `EnvelopeDoses`
+  (default), `GridDoses` and `BisectDoses`; `decision_envelope` (exact rational upper hull of
+  readout lines, ported from cmachine `tools/decision_envelope.py`); `dose_sweep`; and
+  `liveness(doses=)` / `symbols.table(doses=)` add `causal.doses`. The envelope default runs no
+  dose beyond the null and full arms unless a token is predicted to win strictly between them.
 
 ### Changed
 

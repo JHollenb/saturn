@@ -32,6 +32,15 @@ binding when any of its cells differs from the base's. The binding's result gain
 carries ``donors`` and a ``label``: the zero/mask arm is one donor, informative when a zeroed
 cell was not already zero. A donor shorter than ``j + 1`` rows is refused.
 
+Doses (``doses=``, a ``symbol_runs.DosePolicy``; default ``symbol_runs.EnvelopeDoses``): the
+same arm at dose ``alpha`` scales the row's reads of the binding's value cells by ``1 - alpha``
+(``v_s -> v_s + alpha (target - v_s)``, target 0 or the donor's), so dose 0 is the null arm and
+dose 1 the arm above. Each binding's result gains ``doses`` (``symbol_runs.sweep``): the doses
+the policy picked, each a measured native run (consumer value, delta from the null arm, greedy
+winner), with the decision envelope of the final state between the two endpoint runs and its
+predicted winner per dose. The envelope runs no dose beyond the two arms unless a token is
+predicted to win strictly between them; ``delta`` and ``verdict`` stay the dose-1 numbers.
+
 Refusals: a run carrying edits (the fresh forward would not hold them), a consumer that is not
 a margin or a logit of row ``j``'s logits.
 """
@@ -88,10 +97,12 @@ def _cells(binding: Any, j: int, layers: int, kv: int) -> dict[int, list[tuple[i
 
 
 def liveness(run: Any, bindings: list[Any], reader: Any, *, form: str = "mask",
-             min_effect: float = 0.0, donors: Sequence[Any] = ()) -> dict[str, dict[str, Any]]:
+             min_effect: float = 0.0, donors: Sequence[Any] = (),
+             doses: Any = None) -> dict[str, dict[str, Any]]:
     """Per binding name, the causal result (module docstring)."""
     torch = _torch()
     from .rows import decoder_parts
+    from .symbol_runs import DoseProbe, sweep
 
     if form not in FORMS:
         raise Refusal(f"causal form is one of {FORMS}, not {form!r}")
@@ -132,25 +143,34 @@ def liveness(run: Any, bindings: list[Any], reader: Any, *, form: str = "mask",
 
         full = [two_step(ids) for ids in [tokens, *donor_tokens]]
 
-        def arm(cells: dict[int, list[tuple[int, int]]], source: Any = None) -> float:
-            saved, patched = [], []
+        final: dict[str, Any] = {}
+
+        def capture(module: Any, args: Any) -> None:
+            final["h"] = args[0][0, -1].detach()
+
+        def arm(cells: dict[int, list[tuple[int, int]]], source: Any = None,
+                dose: float = 1.0) -> dict[str, Any]:
+            saved, patched = [], [base.norm.register_forward_pre_hook(capture).remove]
             try:
                 for layer, found in cells.items():
                     for g, row in found:
                         if row < j:
                             values = cache.layers[layer].values
                             saved.append((layer, g, row, values[0, g, row].clone()))
-                            values[0, g, row] = (0 if source is None else
-                                                 source.layers[layer].values[0, g, row])
+                            values[0, g, row] = _dosed(
+                                values[0, g, row], None if source is None else
+                                source.layers[layer].values[0, g, row], dose)
                 own = {layer: sorted({g for g, row in found if row == j})
                        for layer, found in cells.items()}
                 own = {layer: gs for layer, gs in own.items() if gs}
                 if own:
-                    patched = _zero_own(base, own, source, j)
+                    patched += _zero_own(base, own, source, j, dose)
                 out = model(input_ids=torch.tensor([[tokens[j]]], device=device),
                             past_key_values=cache,
                             position_ids=torch.tensor([[j]], device=device), use_cache=True)
-                value = _value(reader.target, out.logits[0, -1])
+                logits = out.logits[0, -1]
+                value = {"value": _value(reader.target, logits),
+                         "winner": int(logits.double().argmax()), "h": final.pop("h")}
             finally:
                 for restore in patched:
                     restore()
@@ -162,7 +182,8 @@ def liveness(run: Any, bindings: list[Any], reader: Any, *, form: str = "mask",
                         cache.layers[layer].values[0, g, row] = keep
             return value
 
-        null = arm({})
+        null_point = arm({})
+        null = null_point["value"]
         floor = abs(null - stepped)
         out: dict[str, dict[str, Any]] = {}
         for binding in bindings:
@@ -173,7 +194,8 @@ def liveness(run: Any, bindings: list[Any], reader: Any, *, form: str = "mask",
                                      "delta": num(0.0, MEASURED),
                                      "reason": "the binding holds no value cell read by row j"}
                 continue
-            value = arm(cells)
+            full_point = arm(cells)
+            value = full_point["value"]
             delta = value - null
             verdict = _verdict(delta, floor, min_effect)
             nonzero = int(any(bool(full[0].layers[layer].values[0, g, row].ne(0).any())
@@ -187,10 +209,13 @@ def liveness(run: Any, bindings: list[Any], reader: Any, *, form: str = "mask",
                 "numerics": "batch 1, stepped from a fresh prefix cache; floor = |null arm - "
                             "the run's stepped consumer|",
                 **_stamp(verdict, 1, nonzero)}
+            probe = DoseProbe(run, lambda dose, cells=cells: arm(cells, dose=dose),
+                              measured={0.0: null_point, 1.0: full_point})
+            out[binding.name]["doses"] = sweep(probe, doses)
             if donors:
                 rows = []
                 for source in full[1:]:
-                    d = arm(cells, source) - null
+                    d = arm(cells, source)["value"] - null
                     k = any(not torch.equal(source.layers[layer].values[0, g, row],
                                             full[0].layers[layer].values[0, g, row])
                             for layer, found in cells.items() for g, row in found)
@@ -224,11 +249,20 @@ def _length(run: Any) -> int:
     return max(len(run.tokens), len(held))
 
 
-def _zero_own(base: Any, own: dict[int, list[int]], source: Any = None, j: int = 0
-              ) -> list[Any]:
+def _dosed(x: Any, target: Any, dose: float) -> Any:
+    """``x + dose (target - x)`` (target None: 0) in float64, cast once to ``x``'s dtype; dose
+    1 writes the target itself."""
+    if dose == 1.0:
+        return 0 if target is None else target
+    goal = 0.0 if target is None else target.double()
+    return (x.double() + dose * (goal - x.double())).to(x.dtype)
+
+
+def _zero_own(base: Any, own: dict[int, list[int]], source: Any = None, j: int = 0,
+              dose: float = 1.0) -> list[Any]:
     """Zero (or, with a donor ``source`` cache, write the donor's row-``j`` value into) the
-    appended value rows of KV heads ``own[layer]`` (row j's own cells) as they are stored;
-    returns the restore callables."""
+    appended value rows of KV heads ``own[layer]`` (row j's own cells) as they are stored, at
+    ``dose`` (``_dosed``); returns the restore callables."""
     restores = []
     for layer, groups in own.items():
         attn = base.layers[layer].self_attn
@@ -237,8 +271,10 @@ def _zero_own(base: Any, own: dict[int, list[int]], source: Any = None, j: int =
         def hook(mod, inp, out, groups=groups, head_dim=head_dim, layer=layer):
             out = out.clone()
             for g in groups:
-                out[..., -1:, g * head_dim:(g + 1) * head_dim] = (
-                    0 if source is None else source.layers[layer].values[0, g, j].to(out.dtype))
+                block = out[..., -1:, g * head_dim:(g + 1) * head_dim]
+                out[..., -1:, g * head_dim:(g + 1) * head_dim] = _dosed(
+                    block, None if source is None else
+                    source.layers[layer].values[0, g, j].to(out.dtype), dose)
             return out
         handle = attn.v_proj.register_forward_hook(hook)
         restores.append(handle.remove)

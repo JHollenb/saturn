@@ -2,7 +2,14 @@
 
 * key-cell credit closes to the native change at every attention output;
 * the indirect parts close to the native consumer change;
+* the decision envelope reproduces cmachine's retained translation fixture (a winner
+  quarter-spaced probes miss);
 """
+
+import json
+import random
+from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
@@ -10,6 +17,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb.analysis import symbol_finite as sf  # noqa: E402
+from mdb.analysis import symbol_runs as sr  # noqa: E402
 from mdb.analysis import symbols  # noqa: E402
 from mdb.analysis.forecast import Logit, Margin, Refusal  # noqa: E402
 from mdb.analysis.reads import readout  # noqa: E402
@@ -146,3 +154,106 @@ def test_indirect_parts_close_to_the_native_consumer_change(debugger):
         assert rel < (1e-5 if _fp32(run) else 5e-2)  # captured g, u vs float64 recomputed
     with pytest.raises(Refusal, match="margin"):
         sf.adjoints(run, readout(run, Logit(3, 4)))
+
+
+# --------------------------------------------------------------------------- 3: doses
+
+
+FIXTURE = {"lines": [{"token_id": 220, "intercept": 39.05930130026209,
+                      "slope": -8.940445101123268},
+                     {"token_id": 650, "intercept": 38.48291824576094,
+                      "slope": -1.2740947328682815},
+                     {"token_id": 6236, "intercept": 35.52944136028461,
+                      "slope": 12.076538554331787}]}
+CMACHINE = Path("/Users/user/domains/cmachine/tests/fixtures/translation-envelope.json")
+
+
+def _winner(rows, dose):
+    scores = [(Fraction(r["intercept"]) + dose * Fraction(r["slope"]), r["token_id"])
+              for r in rows]
+    best = max(s for s, _ in scores)
+    return sorted(i for s, i in scores if s == best)
+
+
+class _Lines(sr.DoseProbe):
+    """A model-free probe: the supplied lines are the readout, ``measure`` their winner."""
+
+    def __init__(self, rows):
+        super().__init__(None, lambda d: {"value": 0.0, "winner": _winner(rows, Fraction(d))[0]})
+        self.rows = rows
+
+    def envelope(self, tokens=None):
+        return sr.decision_envelope(self.rows)
+
+
+def test_envelope_reproduces_the_translation_fixture_quarter_probes_miss():
+    if CMACHINE.is_file():
+        assert json.loads(CMACHINE.read_text())["lines"] == FIXTURE["lines"]
+    rows = FIXTURE["lines"]
+    report = sr.decision_envelope(rows)
+    assert report["coverage"] == "provided-lines-only"
+    middle = report["segments"][1]
+    assert middle["winner"] == 650
+    assert middle["left"] == "324474813684256/4315771582720603"
+    assert middle["right"] == "207832459388728/939467298396787"
+    assert middle["probe"]["binary64_dose"] == 0.125
+    grid = sr.sweep(_Lines(rows), sr.GridDoses(4))
+    assert 650 not in grid["winners"] and grid["runs"] == 5
+    found = sr.sweep(_Lines(rows), sr.EnvelopeDoses())
+    assert 650 in found["winners"] and found["runs"] == 3           # endpoints + one probe
+    assert all(p["agrees"] for p in found["points"])
+    assert sr.sweep(_Lines(rows))["policy"]["name"] == "envelope"    # the default
+
+
+def test_envelope_ties_and_random_hulls_against_full_competition():
+    rows = [{"token_id": i, "intercept": 0, "slope": s} for i, s in [(9, -1), (0, 0), (8, 1)]]
+    report = sr.decision_envelope(rows, -1, 1)
+    assert [s["winner"] for s in report["segments"]] == [9, 8]
+    assert next(p for p in report["points"] if p["dose"] == "0")["tied_token_ids"] == [0, 8, 9]
+    rng = random.Random(239)
+    for _ in range(30):
+        rows = [{"token_id": i, "intercept": rng.randint(-20, 20), "slope": rng.randint(-10, 10)}
+                for i in range(24)]
+        found = sr.decision_envelope(rows, -2, 3, vocabulary_size=24)
+        for seg in found["segments"]:
+            left, right = Fraction(seg["left"]), Fraction(seg["right"])
+            assert _winner(rows, (left + right) / 2) == seg["tied_line_ids"]
+            assert left < Fraction(seg["probe"]["binary64_dose"]) < right
+        for point in found["points"]:
+            assert _winner(rows, Fraction(point["dose"])) == point["tied_token_ids"]
+    with pytest.raises(ValueError):
+        sr.decision_envelope(rows[:1], vocabulary_size=2)
+
+
+class _Thirds(sr.DosePolicy):
+    name = "thirds"
+
+    def doses(self, probe):
+        return [probe.lower, 1 / 3, 2 / 3, probe.upper]
+
+
+def test_liveness_doses_and_a_user_policy_on_a_tiny_model(debugger):
+    run = _native(debugger)
+    reader = readout(run, M)
+    table = symbols.table(run, consumer=M, causal=True)
+    check_bounded(table.report)
+    verify_record(table.records[0])
+    for view in table.report["bindings"]:
+        doses = view["causal"]["doses"]
+        assert doses["policy"]["name"] == "envelope"
+        one = next(p for p in doses["points"] if p["dose"]["value"] == 1.0)
+        assert one["delta"]["value"] == view["causal"]["delta"]["value"]   # the same arm
+        assert doses["runs"] >= 2
+        if _fp32(run):
+            assert all(p["agrees"] for p in doses["points"] if p["dose"]["value"] in (0, 1))
+    binding = next(b for b in _bindings(run) if b.name == "t2")
+    mine = sr.dose_sweep(run, binding, reader, policy=_Thirds())
+    assert [p["dose"]["value"] for p in mine["points"]] == [0.0, 1 / 3, 2 / 3, 1.0]
+    edited = sf.edit_bindings(run, [binding], 3, dose=1 / 3)
+    third = float(edited.read("t3.logits").reshape(-1).double()[4]
+                  - edited.read("t3.logits").reshape(-1).double()[9])
+    edited.close()
+    assert mine["points"][1]["value"]["value"] == third
+    assert mine["points"][0]["delta"]["value"] == 0.0
+    bisect = sr.dose_sweep(run, binding, reader, policy=sr.BisectDoses(budget=4))
+    assert bisect["runs"] <= 4

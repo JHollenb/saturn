@@ -804,7 +804,8 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
           causal: bool | str = False, min_effect: float = 0.0,
           components: list[Any] | None = None, subspaces: list[Any] | None = None,
           neuronpedia: dict[str, Any] | None = None, store: Any = None,
-          finite: Any = None) -> Table:
+          finite: Any = None,
+          doses: Any = None) -> Table:
     """The symbol table at the cursor (see the module docstring); ``offset``/``limit`` page
     the bindings (declared symbols first, then token rows in order). ``pending``: declared
     symbols that cannot be bound on this run yet (name -> ``addresses``, ``reason``), listed
@@ -838,6 +839,8 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
       ``finite`` cell (``symbol_finite.split``): its cells edited to zero (or to the donor's),
       the key-cell credit (routing / payload / interaction per attention output) and the
       indirect parts; with a margin the per-layer detail adds the adjoint column.
+    * ``doses``: the ``symbol_runs.DosePolicy`` of the causal column (default: the decision
+      envelope, ``symbol_runs.EnvelopeDoses``).
     * A binding with more than 64 rows or definitions keeps the compact form for display and
       its full lists behind ``full`` (a sha256-checked JSON blob in ``store``, else held in
       memory on the run; ``core.bounded.load_json`` reads it).
@@ -951,7 +954,8 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
         from .liveness import liveness
 
         form = "mask" if causal is True else str(causal)
-        found_causal = liveness(run, page_bindings, reader, form=form, min_effect=min_effect)
+        found_causal = liveness(run, page_bindings, reader, form=form, min_effect=min_effect,
+                                doses=doses)
         for b in range(offset, min(offset + limit, n)):
             entries[b]["view"]["causal"] = found_causal[bindings[b].name]
     else:
