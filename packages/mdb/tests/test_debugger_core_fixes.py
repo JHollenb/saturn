@@ -9,7 +9,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 safetensors = pytest.importorskip("safetensors.torch")
 
-from mdb.analysis import sae  # noqa: E402
+from mdb.analysis.features import sae  # noqa: E402
 from mdb.analysis.measure.branches import edit  # noqa: E402
 from mdb.analysis.measure.pools import Pool  # noqa: E402
 from mdb.analysis.numerics.finite import f64  # noqa: E402

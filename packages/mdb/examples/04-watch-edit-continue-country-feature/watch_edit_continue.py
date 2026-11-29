@@ -102,7 +102,7 @@ log(f"model loaded; custody script {str(custody['script_sha256'])[:12]} "
 # `L19.h_out`, which is mdb's `L20.h`, the residual the carrier cell is a linear image of.
 
 # %%
-from mdb.analysis import sae
+from mdb.analysis.features import sae
 
 DATA = json.load(open(HERE / "items.json"))
 CEN = json.load(open(HERE / "census.json"))
@@ -199,7 +199,7 @@ def donor_order(item):
 
 # %%
 from mdb.analysis import Margin, Refusal, component_binding, edit
-from mdb.analysis.features import FeatureCondition, FeatureContext
+from mdb.analysis.features.watch import FeatureCondition, FeatureContext
 from mdb.analysis.symbols import circuit_map as cm
 from mdb.engine import breakpoints as bp
 

@@ -37,8 +37,8 @@ from typing import Any
 
 from mdb.engine.breakpoints import Condition, ConditionError
 
-from .numerics.finite import f64
-from .predict.forecast import Refusal
+from ..numerics.finite import f64
+from ..predict.forecast import Refusal
 
 _ADDRESS = re.compile(r"^feature\[(\d+)\]@(?:t(\d+)\.L(\d+)\.h|cache\.L(\d+)\.v\[kv(\d+),row=(\d+)\])$")
 FUNCTIONS = ("best_feature", "content")
@@ -97,14 +97,14 @@ def feature_value(run: Any, address: FeatureAddress | str, basis: Any, *,
         address = parse_feature_address(address)
     if address.form == "h":
         return activations(run, basis, address.row, address.layer).get(address.feature, 0.0)
-    from .symbols.components import component_binding
+    from ..symbols.components import component_binding
 
     cb = component_binding(run, "watch", f"cache.L{address.layer}.v[kv{address.kv},"
                            f"row={address.row}]", basis, features=[address.feature])
     value = cb.components[0].value
     if target is None:
         return value
-    from .symbols.table import _cell_direction
+    from ..symbols.table import _cell_direction
 
     return float(_cell_direction(run, target) @ value)
 
@@ -146,8 +146,8 @@ class FeatureContext:
     def content(self, run: Any, name: str) -> int:
         """Best token of candidate set ``name`` read from the cell's current value (ranking:
         ``gamma_F * W_U[t] . W_g v``, rho-free)."""
-        from .measure.reads import layer_module
-        from .symbols.circuit_map import group_writers
+        from ..measure.reads import layer_module
+        from ..symbols.circuit_map import group_writers
 
         if self.kv is None:
             raise ConditionError("content(SET) needs a context cell (kv)")

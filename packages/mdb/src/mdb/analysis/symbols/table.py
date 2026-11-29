@@ -248,7 +248,7 @@ def content(run: Any, write: Any, sets: list[Candidates], basis: tuple[float, An
             tokenizer: Any = None, top: int = 5, flags: bool = False) -> dict[str, Any]:
     """The content readout of one binding's write (see the module docstring). ``flags``: add
     ``truth`` and the candidate flags (``candidates.content_flags``) per set."""
-    from ..sae import logit_lens
+    from ..features.sae import logit_lens
     from .candidates import content_flags
 
     out: dict[str, Any] = {}

@@ -93,7 +93,7 @@ def test_cell_and_read_names_index_the_same_values_in_tl_and_nnsight(family):
 
 def test_feature_bindings_carry_saelens_ids_that_saelens_agrees_with(tmp_path):
     pytest.importorskip("sae_lens")
-    from mdb.analysis import sae
+    from mdb.analysis.features import sae
     from mdb.analysis.predict.forecast import Margin
     from mdb.analysis.symbols import table as symbols
     from mdb.ops.debugger import open_tiny

@@ -15,7 +15,8 @@ refused or unresolved ``IdentityResult.summary()`` makes no claim: its top-level
 Importing this package does not import torch; functions import it when called.
 """
 
-from . import circuits, measure, numerics, predict, symbols
+from . import circuits, features, measure, numerics, predict, symbols
+from .features.sae import open_set
 from .measure.branches import edit
 from .measure.reads import readout
 from .numerics.finite import IDENTITIES, IdentityResult, f64, list_identities
@@ -26,5 +27,5 @@ from .symbols.table import Binding, Candidates
 
 __all__ = ["IDENTITIES", "IdentityResult", "list_identities", "f64", "floors", "margin_floor",
            "Logit", "Margin", "Refusal", "edit", "readout", "Binding", "Candidates",
-           "component_binding", "component_table", "numerics", "predict", "measure", "circuits",
-           "symbols"]
+           "component_binding", "component_table", "open_set", "numerics", "predict", "measure",
+           "circuits", "symbols", "features"]

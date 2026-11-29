@@ -70,7 +70,7 @@ def test_registry_can_resolve_exact_repository_file_without_a_release_alias(regi
 def test_loaded_basis_metadata_survives_into_sealed_component_table(tmp_path):
     torch = pytest.importorskip("torch")
     from mdb import open_tiny
-    from mdb.analysis import sae
+    from mdb.analysis.features import sae
     from mdb.analysis.predict.forecast import Margin
     from mdb.analysis.symbols import table as symbols
     from mdb.core.records import verify_record

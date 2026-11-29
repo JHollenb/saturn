@@ -214,7 +214,7 @@ def component_binding(run: Any, name: str, cell: str, basis: Any, *,
     if capture is not None and run is not None and adapter is not run.adapter:
         raise Refusal("the supplied adapter is not the run's")
     if row == 0:
-        from ..sae import FIRST_ROW_CAVEAT
+        from ..features.sae import FIRST_ROW_CAVEAT
 
         raise Refusal(f"{cell}: {FIRST_ROW_CAVEAT}")
     if capture is not None:

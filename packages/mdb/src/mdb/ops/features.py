@@ -35,7 +35,7 @@ def _sets(ctx) -> dict[str, Any]:
 
 
 def _sae_error():
-    from mdb.analysis.sae import SaeError
+    from mdb.analysis.features.sae import SaeError
 
     return SaeError
 
@@ -76,7 +76,7 @@ def _text(ctx, token: int) -> str | None:
 
 
 def _promotes(ctx, run, basis, feature: int, lens: int) -> dict[str, Any]:
-    from mdb.analysis.sae import logit_lens
+    from mdb.analysis.features.sae import logit_lens
 
     ids = logit_lens(run, basis.direction(feature), lens)
     return {"authority": _LOCAL, "value": None, "meaning": "top tokens of W_U (gamma . d_f), "
@@ -88,7 +88,7 @@ def _promotes(ctx, run, basis, feature: int, lens: int) -> dict[str, Any]:
 
 
 def is_feature_expression(value: Any) -> bool:
-    from mdb.analysis.sae import is_expression
+    from mdb.analysis.features.sae import is_expression
 
     return is_expression(value)
 
@@ -99,7 +99,7 @@ def feature_value(ctx, target: Target, value: str):
     read the site's current value (it must be computed)."""
     import torch
 
-    from mdb.analysis.sae import edit_vector, parse_terms
+    from mdb.analysis.features.sae import edit_vector, parse_terms
 
     if target.layer_port is None:
         raise Refused(f"feature values apply to residual ports, not {target.text}")
@@ -154,7 +154,7 @@ def _layers(text: str | None) -> list[int] | None:
 
 
 def _sae(ctx, action, name, path, layers, k, port, cache, verify, layer):
-    from mdb.analysis.sae import open_set
+    from mdb.analysis.features.sae import open_set
 
     sets = _sets(ctx)
     if action == "list":
@@ -273,7 +273,7 @@ def _split_json(split, reader):
 
 
 def _profile(ctx, target_text, name, reader, shift=0):
-    from mdb.analysis.sae import margin_split
+    from mdb.analysis.features.sae import margin_split
 
     run = ctx.run
     port = target_text.rsplit(".", 1)[1]
@@ -308,7 +308,7 @@ def _profile(ctx, target_text, name, reader, shift=0):
 
 
 def _match(ctx, run, target, basis, text, top, lens, dec):
-    from mdb.analysis.sae import match_unit, unit_vector
+    from mdb.analysis.features.sae import match_unit, unit_vector
 
     try:
         vector, meaning = unit_vector(run, target.row, text)
@@ -338,7 +338,7 @@ def _match(ctx, run, target, basis, text, top, lens, dec):
 
 
 def _features(ctx, address, top, sae, consumer, lens, circuit, match=None, shift=0):
-    from mdb.analysis.sae import margin_split
+    from mdb.analysis.features.sae import margin_split
 
     run = ctx.run
     if run is None:
@@ -386,7 +386,7 @@ def _features(ctx, address, top, sae, consumer, lens, circuit, match=None, shift
         "active": stats["active"], "identity_closure": stats["identity_closure"],
         "where": run.where}
     if found_target.row == 0:
-        from mdb.analysis.sae import FIRST_ROW_CAVEAT
+        from mdb.analysis.features.sae import FIRST_ROW_CAVEAT
 
         out["caveat"] = FIRST_ROW_CAVEAT
     if match:
@@ -400,7 +400,7 @@ def _features(ctx, address, top, sae, consumer, lens, circuit, match=None, shift
         error_row["effect"] = accounting["error"]
         out["bias"]["effect"] = accounting["bias"]
         if circuit:
-            from mdb.analysis.sae import circuit as build
+            from mdb.analysis.features.sae import circuit as build
 
             from .inspect import _session_id, _store
             from .predict import record_view
@@ -456,7 +456,7 @@ register(Op("features", "SAE features at a residual port with the error row; wit
 
 
 def _feature(ctx, feature, layer, sae, top):
-    from mdb.analysis.sae import trace_feature
+    from mdb.analysis.features.sae import trace_feature
 
     run = ctx.run
     if run is None:

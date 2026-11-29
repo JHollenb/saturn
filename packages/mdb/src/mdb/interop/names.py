@@ -259,8 +259,18 @@ def tl_hook(port: str, fn: Any) -> Any:
 # --- foreign names of cells, rows and reads: ``mdb.core.foreign_names`` (re-exported here;
 # analysis attaches them to symbol-table rows and may not import this layer) ---
 from mdb.core.foreign_names import (  # noqa: E402,F401
-    MEASURED_MAP, SUPPLIED_MAP, UNVERIFIED_MAP, binding_names, cell_names, ct_error_node,
-    ct_logit_node, ct_node, ct_token_node, neuronpedia_url, read_names, row_names,
+    MEASURED_MAP,
+    SUPPLIED_MAP,
+    UNVERIFIED_MAP,
+    binding_names,
+    cell_names,
+    ct_error_node,
+    ct_logit_node,
+    ct_node,
+    ct_token_node,
+    neuronpedia_url,
+    read_names,
+    row_names,
 )
 
 
@@ -268,7 +278,7 @@ def residual_names(layer: int, port: str = "h_out", *, repo: str | None = None,
                    row: int | None = None) -> dict[str, Any]:
     """Foreign names of a residual site ``L<layer>.<port>`` (``h`` or ``h_out``): TL hook,
     nnsight path and, for a Qwen-Scope repo SAELens lists, its ``release``/``sae_id``."""
-    from mdb.analysis.sae import saelens_ref
+    from mdb.analysis.features.sae import saelens_ref
 
     index = "" if row is None else f"[:, {row}]"
     return {"address": f"L{layer}.{port}" if row is None else f"t{row}.L{layer}.{port}",

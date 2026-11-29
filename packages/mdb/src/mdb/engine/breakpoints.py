@@ -402,8 +402,8 @@ class Condition:
     """A parsed, whitelisted condition over reductions of one port value.
 
     ``sites`` (None for an ordinary condition) is the set of layers a MULTI-SITE condition
-    (``analysis.features.FeatureCondition`` over several contexts) reads: the item only stops at
-    those layers, keeps one watch memory per layer (so an edge or change watch over L0..Ln is
+    (``analysis.features.watch.FeatureCondition`` over several contexts) reads: the item only stops
+    at those layers, keeps one watch memory per layer (so an edge or change watch over L0..Ln is
     the same as one watch per layer) and reports the stop it fired at (``site``, ``layer``)."""
 
     sites: frozenset[int] | None = None
@@ -879,8 +879,8 @@ class Table:
         self, pattern: str, program: Any, *, condition: str | None = None,
         temporary: bool = False, adapter: Any = None, compiled: Condition | None = None,
     ) -> Breakpoint:
-        """``compiled``: a prebuilt ``Condition`` (e.g. ``analysis.features.FeatureCondition``)
-        instead of ``condition`` text."""
+        """``compiled``: a prebuilt ``Condition`` (e.g.
+        ``analysis.features.watch.FeatureCondition``) instead of ``condition`` text."""
         parsed = parse_pattern(pattern, program)
         if compiled is None:
             compiled = None if condition is None else Condition(condition)
@@ -894,8 +894,8 @@ class Table:
         self, pattern: str, program: Any, *, predicate: str | None = None, mode: str = "change",
         adapter: Any = None, compiled: Condition | None = None,
     ) -> Watch:
-        """``compiled``: a prebuilt ``Condition`` (e.g. ``analysis.features.FeatureCondition``)
-        instead of ``predicate`` text."""
+        """``compiled``: a prebuilt ``Condition`` (e.g.
+        ``analysis.features.watch.FeatureCondition``) instead of ``predicate`` text."""
         if mode not in WATCH_MODES:
             raise ValueError(f"watch mode is one of {', '.join(WATCH_MODES)}")
         if mode != "change" and predicate is None and compiled is None:
@@ -1418,7 +1418,7 @@ def replay(predicate: TraceCondition | str, steps: Any, *, X: str | None = None,
         steps = index.get_record(project, session_id, steps)
         store = project.store if store is None else store
     if isinstance(steps, dict) and steps.get("kind") == "trace":
-        from mdb.core.bounded import load_json      # the sealed trace's blob, sha256-checked
+        from mdb.core.bounded import load_json  # the sealed trace's blob, sha256-checked
 
         data = load_json(steps["body"]["payload"], store=getattr(store, "store", store))
         meta, steps = dict(data["meta"]), data["records"]

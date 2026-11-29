@@ -1,6 +1,6 @@
 # SAE worked example: a variable census and causal error accounting
 
-This page shows how to use mdb with a sparse autoencoder (SAE) suite, using the Qwen3-1.7B-Base and Qwen-Scope result as the example. Every command and function below exists in `mdb.ops.features` and `mdb.analysis.sae`; every number was measured on the developers' GPU (one RTX 4080, bf16, eager) and is not
+This page shows how to use mdb with a sparse autoencoder (SAE) suite, using the Qwen3-1.7B-Base and Qwen-Scope result as the example. Every command and function below exists in `mdb.ops.features` and `mdb.analysis.features.sae`; every number was measured on the developers' GPU (one RTX 4080, bf16, eager) and is not
 reproducible from this package alone; [example 01](../examples/01-sae-census-qwen3-1.7b/) reruns
 the census part on six pairs.
 

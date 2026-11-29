@@ -255,7 +255,7 @@ through an ssh tunnel): a dump at `t4.L1.p` published 17 blobs and the record (2
 cache fetched and rehydrated it by a 12-digit record prefix in 0.29 s, and its Branches arms
 were equal to those on the source run.
 
-## Transcoders in the decomposition family (`analysis/sae.py`, `components.py`)
+## Transcoders in the decomposition family (`analysis/features/sae.py`, `components.py`)
 
 ```python
 tset = sae.open_transcoders("lowl0", "/path/to/qwen3-1.7b-transcoders-lowl0")
@@ -294,6 +294,6 @@ Execution lines. A v3 record keeps the session's execution profile by sha256, so
 
 Not built: feature lifetime strips, sealed suspect lists and verdict statistics. (`each` from Python is `Debugger.each(prompts, line, core=...)`, and the REPL starts from a checkpoint with `start from=ID|PATH`: see [Checkpoints](#checkpoints-enginecheckpointpy-core-files).) A checkpoint re-arms active holds from the donor values snapshotted at save time, not from a live source run. Holds on the final norm act through `final_held_logits` only, not as a run-wide switch.
 
-## Multi-site feature watch (`analysis/features.py`, `engine/breakpoints.py`)
+## Multi-site feature watch (`analysis/features/watch.py`, `engine/breakpoints.py`)
 
 A `FeatureContext` is one site (one basis, one layer). `FeatureCondition(text, contexts)` also takes several contexts (a sequence or `{layer: context}`; `features.feature_sites({layer: basis}, row=r, sets=..., constants=...)` builds one per layer): the condition reads, at each stop, the context of that stop's layer, the watch stops only at those layers, keeps one memory per layer, and each hit names its stop (`hit["site"]`, `hit["layer"]`). `table.add_watch("t4.L*.h", program, mode="edge", compiled=cond)` therefore equals one watch `t4.L<l>.h` per layer run one by one (edge, level and change modes), with the same stop reasons (`watch`, `watch+breakpoint`) and reverse walk. Every context must declare the sets, labels and constants the text names. Tested on tiny qwen2 bf16 and qwen3 fp32 with a random `FeatureBasis` per layer (`tests/test_analysis_components.py`).

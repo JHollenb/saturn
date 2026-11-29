@@ -115,7 +115,7 @@ def margin(a, b):
 # check that below.
 
 # %%
-from mdb.analysis.sae import open_set
+from mdb.analysis import open_set
 
 res = op("sae", {"action": "load", "name": "qs", "path": SAE, "cache": 6})
 print("mdb sae load:", res.get("error") or "ok")

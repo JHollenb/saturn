@@ -109,7 +109,7 @@ log(f"model loaded; custody script {str(custody['script_sha256'])[:12]} "
 # Face hub; offline it fails (the original run recorded `LocalEntryNotFoundError`).
 
 # %%
-from mdb.analysis import sae
+from mdb.analysis.features import sae
 
 need = sorted(set(LINEAGE) | {x - 1 for x in SWEEP_LAYERS})
 SAES = sae.open_set("qwen-scope", SAE, layers=need, cache=len(need) + 1)
