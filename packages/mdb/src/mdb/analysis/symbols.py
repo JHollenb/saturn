@@ -99,6 +99,8 @@ COLUMN_NOTES = {
                     "report.sink); mass and to_consumer stay exact",
     "sink_ratio": "t0 only: its value-vector norm over the median row's, median over layers",
     "causal": "status unknown (observed only) or a measured liveness result (analysis.liveness)",
+    "finite": "finite split under an edit of the binding's cells (analysis.symbol_finite): "
+              "routing / payload / interaction credit at each attention output (P07)",
 }
 _PORTS = ("k", "v")
 
@@ -800,7 +802,8 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
           derive: dict[str, str] | None = None, foreign: bool = False,
           causal: bool | str = False, min_effect: float = 0.0,
           components: list[Any] | None = None, subspaces: list[Any] | None = None,
-          neuronpedia: dict[str, Any] | None = None, store: Any = None) -> Table:
+          neuronpedia: dict[str, Any] | None = None, store: Any = None,
+          finite: Any = None) -> Table:
     """The symbol table at the cursor (see the module docstring); ``offset``/``limit`` page
     the bindings (declared symbols first, then token rows in order). ``pending``: declared
     symbols that cannot be bound on this run yet (name -> ``addresses``, ``reason``), listed
@@ -830,6 +833,9 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
     * ``components``: ``components.ComponentBinding`` items (feature bindings): a separate
       ``components`` section with per-feature activation, direct effect, content, SAELens ids
       and a Neuronpedia link from the supplied ``neuronpedia`` id mapping.
+    * ``finite`` (``"zero"`` or a donor run, scalar consumer): per binding on this page a
+      ``finite`` cell (``symbol_finite.split``): its cells edited to zero (or to the donor's),
+      the key-cell credit (routing / payload / interaction per attention output).
     * A binding with more than 64 rows or definitions keeps the compact form for display and
       its full lists behind ``full`` (a sha256-checked JSON blob in ``store``, else held in
       memory on the run; ``core.bounded.load_json`` reads it).
@@ -910,6 +916,16 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
                        "replacement": hop.get("replacement", "supplied by the caller")}
         if hop.get("edge") is not None:
             view["hop"]["edge"] = hop["edge"]
+    donor = None if finite in (None, "zero") else finite
+    if finite is not None:
+        if reader is None or not reader.scalar:
+            raise Refusal("finite= needs a scalar consumer (a margin or a logit)")
+    if finite is not None:
+        from .symbol_finite import compact, split
+
+        for b in range(offset, min(offset + limit, n)):
+            entries[b]["view"]["finite"] = compact(
+                split(run, bindings[b], reader, donor=donor), store=store, run=run)
     for b in range(offset, min(offset + limit, n)):
         view = entries[b]["view"]
         for name, path in (derive or {}).items():

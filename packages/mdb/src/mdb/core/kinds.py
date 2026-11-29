@@ -103,6 +103,7 @@ SYMBOL_TABLE = declare_kind(
                    "bindings.*.labels.**", "bindings.*.position", "bindings.*.full.bytes",
                    "bindings.*.full.tensor.shape.*",
                    "bindings.*.pieces_of_word.index", "bindings.*.pieces_of_word.count", "bindings.*.foreign.**", "bindings.*.readers.*.foreign.**",
+                   "bindings.*.finite.full.bytes", "bindings.*.finite.full.tensor.shape.*",
                    "labels.**", "candidate_sets.*.size", "candidate_sets.*.truth",
                    "candidate_sets.*.words_collide_within", "candidate_sets.*.multi_piece_words",
                    "candidate_sets.*.first_tokens_shared_across",

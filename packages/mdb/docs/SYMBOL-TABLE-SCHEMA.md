@@ -32,6 +32,7 @@ Structural fields (names, rows, token ids, counts) are plain values. In the fram
 | `derive={k: path}` | `derive=K:PATH` | derived `labels.<k>`, `report.derived_labels` |
 | `foreign=True` | `foreign=true` | `foreign` per binding, `readers[*].foreign` |
 | `causal=True\|"mask"\|"zero"` | `causal=true\|mask\|zero` | measured `causal` per listed binding (else `status: unknown`) |
+| `finite="zero"\|donor run` | (Python only) | `finite` per listed binding: key-cell credit under an edit of its cells |
 | `components=[ComponentBinding]`, `neuronpedia={...}` | (Python only) | `report.components`: feature bindings |
 | `store=` | (the project's store) | `full` blob pointer for bindings past 64 rows/definitions |
 
@@ -46,7 +47,14 @@ Declaring candidate sets on the REPL: `candidates countries = countries.json`, `
 - `share` flips sign with a negative margin; `share_of_abs` divides by `|consumer_total|` instead.
 - A co-readout projects out the whole span of the other set (or its top-k principal directions with `:K`), not one direction. Projecting one direction leaves the true country in the write (measured on a real model). The removed part's own readout is reported as the lexical null, and `counts` is true only when the projected readout names the truth and the removed part alone does not.
 - `causal` is measured with batch-1 stepped arms from a fresh prefix cache. The floor is the null arm's difference from the run's own stepped consumer. The `mask` and `zero` forms are the same number at the reader row (zeroing `p[h, j, s]` and zeroing `v_s` give the same row-j output). The column refuses a run that carries edits.
+- `finite` is measured against a fresh run of the same tokens with the binding's cells moved (`symbol_finite.edit_bindings`); the run itself must carry no edits. The terms are exact on the two captures; they say how the change reached the consumer, not what the binding means.
 - Cross-item position means must be leave-one-out (`frame.loo_position_mean`): identical prefixes put copies of a row in its own mean.
+
+## Finite splits
+
+Two captures of one prompt: the run (native, at `t<j>.logits`) and the same tokens with a binding's cells moved, `x + dose (target - x)` for every k/v cell it holds at rows `<= j` (target 0, or a donor run's cell; `analysis.symbol_finite.edit_bindings`). `c` is the consumer's readout vector at the native final state (`rho_0 gamma_F (W_U[a] - W_U[b])`).
+
+- Key-cell credit (`symbol_finite.credit`, P07 `finite.transport_finite_split`). Per layer and head at the reader row, `Delta A_h = sum_s [Delta p_s v0_s + p0_s Delta v_s + Delta p_s Delta v_s]`: routing (where the head looks), payload (what the old route carries), interaction, each read through `W_O,h^T c` and split into the binding's own sources (`*_on_binding`: rows whose k or v cell it holds) and the rest. The terms are derived-exact (`closure_max` is the float64 gap against `mix(p1, v1) - mix(p0, v0)`); `remainder` is the native `A` difference minus the split (measured), so terms + remainder = `native`, the native change at that attention output. A binding of `k` cells only gets routing credit and no payload.
 
 ## Foreign names and their verification status
 
@@ -170,6 +178,10 @@ effects, not direct ones. The record holds the first 64 edges inline, the map's 
 | `hop.native_delta` | claim | measured | native consumer change under a supplied replacement of the binding |
 | `hop.direct_delta` | claim | derived-exact P19 | its direct-path change |
 | `hop.indirect_share` | claim | measured | 1 - direct/native |
+| `finite` | object | derived-exact P07; remainders measured | finite split under an edit of the binding's cells (finite=): edit, credit, closure_max, full |
+| `finite.credit.<term>` | claim | derived-exact P07; remainder, native measured | routing (dp v0), payload (p0 dv), interaction (dp dv), each also _on_binding (the binding's own sources), through W_O,h^T c, summed over heads and layers; terms + remainder = native |
+| `finite.closure_max` | claim | derived-exact P07 | largest float64 gap of one head's split against mix(p1, v1) - mix(p0, v0) |
+| `finite.full` | object | structural | sha256-checked pointer to the per-layer detail |
 | `foreign.cells` | array | measured (TL, nnsight) / unverified (pyvene) | per cell: TransformerLens hook + index, nnsight path + index, pyvene spec |
 | `components.<i>.components.<j>` | object | derived-exact P19; SAE weights supplied | feature bindings: activation, to_consumer, content, saelens ids, neuronpedia link |
 

@@ -165,6 +165,13 @@ intended: the record says what ran. A project file is trusted less than the user
   `LLM_MODELS_EXTRA_ROOT` still work. Setting an old and a new name to different values is an
   error.
 - Runtime dependency `tomli` on Python 3.10 (3.11 and later use `tomllib`).
+- Key-cell credit (`mdb.analysis.symbol_finite`): `edit_bindings(run, bindings, row, dose=,
+  donor=)` makes a fresh run with a binding's k/v cells moved to `x + dose (target - x)`
+  (target zero or a donor run's cell); `credit(run, edited, reader, binding)` splits every
+  attention output's change at the reader row into routing (`dp v0`), payload (`p0 dv`) and
+  interaction (P07 `transport_finite_split`, derived-exact) plus the measured native remainder,
+  each also on the binding's own sources, so a binding of `k` cells only now gets a read.
+  `symbols.table(finite="zero"|donor)` adds a `finite` cell per listed binding.
 
 ### Changed
 
