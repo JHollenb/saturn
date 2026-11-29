@@ -1,4 +1,4 @@
-"""A binding across doses.
+"""A binding across doses and across the tokens of a generation.
 
 Doses. A binding edit (``symbol_finite.edit_bindings``: cells moved to ``x + dose (target -
 x)``; ``liveness``: the reader row's reads of its value cells scaled by ``1 - dose``) is run
@@ -28,6 +28,11 @@ the unembedding, and a probe is run only where a token is predicted to win stric
 guarantee: a winner that exists on the native dose path but not on the secant is not probed.
 ``GridDoses`` costs ``n - 1`` runs whatever happens; ``BisectDoses`` runs only where the two
 ends of an interval disagree, so it misses a middle winner whose ends agree.
+
+Per-token lifetime (``lifetime_ledger``): per binding and reader row, the attention mass the
+row's reads of its value cells receive, summed over heads and layers (``sum p``, derived-exact
+from the native ``p``) and its largest single-head value. Only ``p`` is read, so it is cheap
+across a whole generation.
 """
 
 from __future__ import annotations
@@ -417,6 +422,76 @@ def dose_sweep(run: Any, binding: Any, reader: Any, *, policy: DosePolicy | None
     return out
 
 
+# --------------------------------------------------------------------------- lifetime ledger
+
+
+def lifetime_ledger(run: Any, bindings: list[Any] | None = None, *, rows: str | None = "all",
+                    min_mass: float = 0.1) -> dict[str, Any]:
+    """Per binding, one scalar per reader row (module docstring): ``mass`` ``[B, R]`` (sum of
+    ``p`` over heads and layers of the row's reads of the binding's value cells, derived-exact)
+    and ``peak`` ``[B, R]`` (the largest single-head sum), with ``first``/``last`` reader row
+    whose peak reaches ``min_mass`` and a strip per binding (``#`` peak >= ``min_mass``, ``.``
+    read below it, ``-`` no value cell read, ``?`` a layer's ``p`` not computed). ``rows``: the
+    reader rows (``reads.reader_rows``: default every stepped row to the cursor).
+    ``bindings``: default the table's (declared symbols, then token rows)."""
+    from mdb.core.records import nums
+
+    from .reads import Source, computed, reader_rows
+    from .symbols import _token_rows, declared
+
+    torch = _torch()
+    if bindings is None:
+        users = list(declared(run).values())
+        bindings = users + _token_rows(run, run.parse(run.where)[0], users)
+    found = reader_rows(run, Source(0), rows)
+    adapter = run.adapter
+    heads, kv, layers = adapter.num_heads, adapter.num_kv_heads, adapter.layers
+    kappa = [h // (heads // kv) for h in range(heads)]
+    n, width = len(bindings), max(found) + 1
+    owner = torch.full((layers, kv, width), -1, dtype=torch.long)   # value cell -> binding
+    for b, binding in enumerate(bindings):
+        for row in {c.row for c in binding.cells}:
+            if row < width:
+                for layer in range(layers):
+                    for g in range(kv):
+                        if binding.covers(row, layer, g, "v"):
+                            owner[layer, g, row] = b
+    mass = torch.zeros(n, len(found), dtype=torch.float64)
+    peak = torch.zeros(n, len(found), dtype=torch.float64)
+    read = torch.zeros(n, len(found), dtype=torch.bool)
+    pending = [False] * len(found)
+    for i, j in enumerate(found):
+        for layer in range(layers):
+            address = f"t{j}.L{layer}.p"
+            if j < run.first_row or not computed(run, address):
+                pending[i] = True
+                continue
+            p = f64(run.read(address)).reshape(heads, -1)
+            index = owner[layer][kappa, : p.shape[1]]                      # (H, T)
+            held = index >= 0
+            per = torch.zeros(n, heads, dtype=torch.float64)
+            per.index_put_((index[held], held.nonzero()[:, 0]), p[held], accumulate=True)
+            mass[:, i] += per.sum(1)
+            peak[:, i] = torch.maximum(peak[:, i], per.max(1).values)
+            read[:, i] |= torch.bincount(index[held], minlength=n) > 0
+    out = []
+    for b, binding in enumerate(bindings):
+        live = [found[i] for i in range(len(found)) if peak[b, i] >= min_mass]
+        strip = "".join("?" if pending[i] else "#" if peak[b, i] >= min_mass else
+                        "." if read[b, i] else "-" for i in range(len(found)))
+        entry = {"symbol": binding.name, "first": f"t{live[0]}" if live else None,
+                 "last": f"t{live[-1]}" if live else None}
+        if len(strip) <= 4096:
+            entry["strip"] = strip
+        out.append(entry)
+    return {"rows": [found[0], found[-1] + 1], "count": len(found),
+            "min_mass": num(float(min_mass), SUPPLIED), "bindings": out,
+            "mass": nums(mass, EXACT), "peak": nums(peak, EXACT),
+            "meaning": "per binding and reader row: sum over heads and layers of the native p of "
+                       "the row's reads of the binding's value cells (mass) and the largest "
+                       "one-head sum (peak); rows are a half-open range"}
+
+
 __all__ = ["BisectDoses", "DosePolicy", "DoseProbe", "EnvelopeDoses", "GridDoses",
-           "REGIME", "decision_envelope", "dose_sweep", "envelope_winner", "rational",
-           "secant_lines", "sweep"]
+           "REGIME", "decision_envelope", "dose_sweep", "envelope_winner",
+           "lifetime_ledger", "rational", "secant_lines", "sweep"]

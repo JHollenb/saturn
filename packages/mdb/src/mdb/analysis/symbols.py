@@ -805,7 +805,7 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
           components: list[Any] | None = None, subspaces: list[Any] | None = None,
           neuronpedia: dict[str, Any] | None = None, store: Any = None,
           finite: Any = None, interactions: list[str] | None = None,
-          doses: Any = None) -> Table:
+          doses: Any = None, ledger: str | None = None) -> Table:
     """The symbol table at the cursor (see the module docstring); ``offset``/``limit`` page
     the bindings (declared symbols first, then token rows in order). ``pending``: declared
     symbols that cannot be bound on this run yet (name -> ``addresses``, ``reason``), listed
@@ -844,6 +844,8 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
       default).
     * ``doses``: the ``symbol_runs.DosePolicy`` of the causal column (default: the decision
       envelope, ``symbol_runs.EnvelopeDoses``).
+    * ``ledger`` (reader rows ``R``, ``A:B`` or ``all``): ``report.ledger``, one mass scalar per
+      binding on this page and reader row (``symbol_runs.lifetime_ledger``, only ``p`` read).
     * A binding with more than 64 rows or definitions keeps the compact form for display and
       its full lists behind ``full`` (a sha256-checked JSON blob in ``store``, else held in
       memory on the run; ``core.bounded.load_json`` reads it).
@@ -1056,6 +1058,10 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
             raise Refusal(f"interactions name no binding {missing[0]!r}")
         report["interactions"] = joint(run, [by_name[name] for name in interactions], reader,
                                        donor=donor)
+    if ledger is not None:
+        from .symbol_runs import lifetime_ledger
+
+        report["ledger"] = lifetime_ledger(run, page_bindings, rows=ledger, min_mass=min_mass)
     records = _records(run, report, session_id)
     report["records"] = [r["id"] for r in records]
     tensors = {"mass": grid.mass, "effect": grid.effect, "write": grid.write, "total_mass": grid.total,
@@ -1607,7 +1613,7 @@ def _records(run: Any, report: dict[str, Any], session_id: str | None) -> list[d
                                                          "bindings", "unbound", "page",
                                                          "accounting")}}
     for key in ("labels", "derived_labels", "candidate_sets", "components", "subspaces",
-                "interactions"):
+                "interactions", "ledger"):
         if key in report:
             body[key] = report[key]
     if "consumer_total" in report:

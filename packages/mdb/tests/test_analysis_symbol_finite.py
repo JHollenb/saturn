@@ -5,6 +5,7 @@
 * the decision envelope reproduces cmachine's retained translation fixture (a winner
   quarter-spaced probes miss);
 * Moebius terms invert to the measured joint edits;
+* the ledger equals the table's mass row by row;
 """
 
 import json
@@ -23,7 +24,7 @@ from mdb.analysis import symbols  # noqa: E402
 from mdb.analysis.forecast import Logit, Margin, Refusal  # noqa: E402
 from mdb.analysis.reads import readout  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402
-from mdb.core.records import verify_record  # noqa: E402
+from mdb.core.records import nums_values, verify_record  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
 PROMPT = [1, 5, 9, 3]
@@ -291,3 +292,29 @@ def test_liveness_doses_and_a_user_policy_on_a_tiny_model(debugger):
     assert mine["points"][0]["delta"]["value"] == 0.0
     bisect = sr.dose_sweep(run, binding, reader, policy=sr.BisectDoses(budget=4))
     assert bisect["runs"] <= 4
+
+
+# --------------------------------------------------------------------------- 5: ledger
+
+
+def test_ledger_equals_the_table_mass_row_by_row(debugger):
+    run = debugger.run([1, 5, 9])
+    run.until("t5.logits")                                           # rows 3..5 generated
+    ledger = sr.lifetime_ledger(run, min_mass=0.1)
+    check_bounded(ledger)
+    names = [b["symbol"] for b in ledger["bindings"]]
+    assert ledger["rows"] == [2, 6] and ledger["count"] == 4
+    mass = nums_values(ledger["mass"])
+    for i, j in enumerate(range(2, 6)):
+        table = symbols.table(run, rows=str(j))
+        tensors = table.tensors
+        for b, name in enumerate(tensors["bindings"]):
+            hand = sum(float(m[b].sum()) for (row, _), m in tensors["mass"].items() if row == j)
+            assert mass[names.index(name), i] == pytest.approx(hand, abs=1e-12)
+    t0 = ledger["bindings"][names.index("t0")]
+    assert len(t0["strip"]) == 4 and set(t0["strip"]) <= set("#.-?")
+    assert ledger["bindings"][names.index("t5")]["strip"][:3] == "---"   # not yet written
+    table = symbols.table(run, ledger="all", limit=2)
+    verify_record(table.records[0])
+    assert [b["symbol"] for b in table.report["ledger"]["bindings"]] == ["t0", "t1"]
+    assert nums_values(table.report["ledger"]["mass"]).tolist() == mass[:2].tolist()

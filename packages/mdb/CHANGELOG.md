@@ -185,6 +185,9 @@ intended: the record says what ran. A project file is trusted less than the user
 - Pairwise binding interactions: `symbol_finite.interactions(run, bindings, reader, order=2)`
   (2..12 bindings): native joint edits of every subset up to `order` and their Moebius terms
   (P29 `mobius`, checked by `mobius_inverse`); `symbols.table(interactions=[...])`.
+- Per-token lifetime: `symbol_runs.lifetime_ledger(run, rows="all")` gives one mass scalar per
+  binding and reader row across a generation from the native `p` only (column claims);
+  `symbols.table(ledger=)` adds it as `report.ledger`.
 
 ### Changed
 
