@@ -32,6 +32,12 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
 
 ### Fixed
 
+- `reads(..., causal=True)` (and any what-if stage check) on a model whose attention mask is
+  installed outside the adapter (e.g. `bridge.attach_mask`) no longer raises `RecordError('a
+  numeric claim needs a finite number')`: a stage whose native value differs from its identity
+  by a non-finite amount is unchecked, and the emulated parting is `unresolved` with the reason.
+  The row model still assumes every cached source is visible; the adapter still steps with
+  `attention_mask=None` (request `mdb-reads-causal-masked-recorderror`).
 - REPL with a project attached: `checkpoints` / `info checkpoints` list the project's durable
   checkpoints (name, cursor, record id) in a later process, not only this process's in-memory
   ones; `checkpoint NAME` prints the record id of the stored state; `start from=NAME` resolves

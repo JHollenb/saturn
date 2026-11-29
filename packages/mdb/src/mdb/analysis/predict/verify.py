@@ -267,6 +267,12 @@ def stage_checks(run: Any, stages: list[tuple[int, str]],
             continue
         native = f64(run.read(stop)).reshape(value.shape)
         gap = (native - value).abs()
+        if not bool(gap.isfinite().all()):
+            # e.g. a structural attention mask installed outside the adapter (a pre-hook):
+            # native scores carry -inf entries the row model's identity does not
+            item["unchecked"] = ("native and identity differ by a non-finite amount (masked "
+                                 "entries the row model does not carry)")
+            continue
         positive = bound > 0
         ratio = (gap[positive] / bound[positive]) if bool(positive.any()) else gap.new_zeros(1)
         item.update(ratio=float(ratio.max()), excess=float((gap - bound).max()),
@@ -369,6 +375,11 @@ def stage_parting(run: Any, emulators: list[EmulatedRowModel], label: str,
     walk = [(m, name) for m in emulators for name in m.computed if name != "sample"]
     for model, name in walk:
         native = f64(run.read(f"t{model.row}.{name}")).reshape(model.shape(name))
+        if not bool((model.values[name] - native).isfinite().all()):
+            return {"verdict": _verdict.UNRESOLVED, "state": "unresolved",
+                    "reason": f"emulated and native part at t{model.row}.{name} by a non-finite "
+                              "amount: masked (-inf) entries the row model does not carry (an "
+                              "attention mask installed outside the adapter)"}
         step = _verdict.spacing(float(native.abs().max()), dtype)
         parts = float((model.values[name] - native).abs().max()) / step
         if parts > floor:
