@@ -21,7 +21,6 @@ IDENTITY = "model-x"
 EXECUTION = {"dtype": "bfloat16", "kernel": "eager"}
 R.declare_kind("test-v3", numeric=("margin",), required=("margin",), plain_numeric=("n",))
 EDGE = [0.0, -0.0, 5e-324, -1.7976931348623157e308, 0.1, 1 / 3, 2.0 ** -1074, 123456.789e-30]
-REPO = Path(__file__).resolve().parents[2]
 
 
 def _bits(values):
@@ -219,15 +218,6 @@ def test_the_index_reads_v2_rows_and_stores_v3_without_the_execution(tmp_path):
                    (other["id"], "s1", "test-v3", R.SCHEMA, R.stored_form(other)))
     with pytest.raises(RecordError, match="execution"):
         I.get_record(project, "s1", other["id"])
-
-
-def test_the_repository_v2_corpus_reads():
-    found = sorted(REPO.glob("mdb-experiments/results/step-speedups-20261115/gpuhost/ex04/*/records.jsonl"))
-    if not found:
-        pytest.skip("mdb-experiments results are not in this checkout")
-    for path in found:
-        report = M.verify_file(path)
-        assert report["schemas"] == {R.SCHEMA_V2: report["records"]} and report["records"] >= 1
 
 
 # --------------------------------------------------------------------------- migration

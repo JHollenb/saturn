@@ -42,7 +42,7 @@ def check_artifacts(directory: Path, namespace: str, sibling: str) -> Path:
     return wheel
 
 
-def check_installed(wheels: list[Path], *, with_lanes: bool = False) -> None:
+def check_installed(wheels: list[Path]) -> None:
     with tempfile.TemporaryDirectory(prefix="saturn-packages-") as temporary:
         root = Path(temporary)
         environment = root / "venv"
@@ -96,62 +96,7 @@ class Guard(importlib.abc.MetaPathFinder):
 sys.meta_path.insert(0, Guard())
 import {namespace} as package
 assert pathlib.Path(package.__file__).is_relative_to(pathlib.Path(sys.prefix))
-if '{namespace}' == 'mdb' and {with_lanes!r}:
-    import saturn_pub
-    assert pathlib.Path(saturn_pub.__file__).is_relative_to(pathlib.Path(sys.prefix))
-    from mdb import BenchSession
-    from mdb import ModelRunner, RunnerCapabilities, ForwardResult, TransformerLensRunner, TransformersRunner
-    class JsonRunner(ModelRunner):
-        def capabilities(self): return RunnerCapabilities('json')
-        def forward(self, inputs, **kwargs): return ForwardResult(inputs + 1)
-    with BenchSession.from_backend(JsonRunner(), identity={{'model_id': 'json'}}) as session:
-        assert session.forward(2).output == 3
-    from mdb.cli import main
-    assert main(['version']) == 0
-    assert main(['capabilities']) == 0
-    assert main(['debug', '--tiny', '--command', 'step', '--json']) == 0
-    assert main(['doctor', '--json']) == 0
-    assert main(['help']) == 0
-    from saturn_pub import Session
-    from saturn_pub.program import GenericJSONAdapter
-    from mdb import Project
-    specification = {{'kind': 'generic-json', 'model_identity': 'installed-json',
-                      'execution': {{'family': 'json'}}, 'slots': ['value'],
-                      'advance': {{'kind': 'increment', 'slot': 'value', 'amount': 1}}}}
-    native = Session(GenericJSONAdapter(specification), {{'value': 0}})
-    project = Project('installed-project')
-    with BenchSession.from_saturn_pub(native, project=project, session_id='smoke') as owner:
-        debug = owner.debugger()
-        debug.step(2)
-        from saturn_pub import StateAddress
-        from saturn_pub.symbols import SymbolBinding, SymbolTable
-        binding = SymbolBinding.bind(native, 'count', (StateAddress('value'),),
-            context='fixture', context_slots=('value',), evidence=('fixture',), claim='Supplied count')
-        owner.adapter.symbols = SymbolTable((binding,))
-        owner.adapter.symbol_context = 'fixture'
-        owner.adapter.checkpoint()
-        assert native.read('value') == 2
-        assert debug.call('public.command', {{'command': 'info symbols'}})['structural']
-        project.annotate('smoke', 'installed state')
-    reopened = Project('installed-project')
-    assert reopened.graph().verify().ok
-    assert reopened.annotations()[0]['label'] == 'installed state'
-    assert any(row['id'] == 'port:value' for row in reopened.components('smoke'))
-    assert reopened.component('smoke', 'port:value')['supporting_cuts']
-    assert isinstance(reopened.xrefs('smoke', 'port:value'), list)
-    assert reopened.analyze('smoke')['result']['authority'] == 'structural-description'
-    assert reopened.analyses('smoke')
-    assert reopened.trace('smoke', 'port:value')['authority'] == 'declared-dependency'
-    reopened.finding('smoke', 'port:value', 'installed finding')
-    assert Project('installed-project').findings('smoke')[0]['label'] == 'installed finding'
-    sliced = reopened.slice('smoke', symbol='count')
-    assert sliced['support'] == 'metadata-support-verified'
-    assert reopened.slice_record('smoke', sliced['slice_id']) == sliced
-    reopened.finding('smoke', 'symbol:count', 'named count', slice_id=sliced['slice_id'])
-    assert Project('installed-project').graph().verify().ok
-    resumed = reopened.resume('smoke', GenericJSONAdapter(specification))
-    assert resumed.session.read('value') == 2
-elif '{namespace}' == 'mdb':
+if '{namespace}' == 'mdb':
     import saturn_pub
     assert pathlib.Path(saturn_pub.__file__).is_relative_to(pathlib.Path(sys.prefix))
     from mdb.core.address import parse
@@ -179,15 +124,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--saturn-dist", type=Path, default=repository / "dist/saturn")
     parser.add_argument("--mdb-dist", type=Path, default=repository / "packages/mdb/dist")
-    parser.add_argument("--lanes-dist", type=Path, default=repository / "packages/mdb-lanes/dist")
     args = parser.parse_args()
     wheels = [
         check_artifacts(args.saturn_dist, "saturn_pub", "mdb"),
         check_artifacts(args.mdb_dist, "mdb", "saturn_pub"),
     ]
     check_installed(wheels)
-    lanes = check_artifacts(args.lanes_dist, "mdb_lanes", "mdb")
-    check_installed([*wheels, lanes], with_lanes=True)
 
 
 if __name__ == "__main__":

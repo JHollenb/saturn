@@ -8,7 +8,8 @@ Two groups are read:
 * ``mdb.lanes.exports`` (``EXPORT_GROUP``): attributes of the ``mdb`` package that the engine
   does not define (``name = "module:attribute"``), resolved lazily by ``mdb.__getattr__``.
 
-The experiment lanes (distribution ``mdb-lanes``) declare both groups. Distributions are found
+The experiment lanes (distribution ``mdb-lanes``, in the saturn-lab research repository) declare
+both groups. Distributions are found
 on ``sys.path`` like any other installed metadata, so a source tree that carries a
 ``*.dist-info`` directory next to its packages is found without being installed. The first
 entry point of a name wins (``sys.path`` order); later duplicates are ignored.

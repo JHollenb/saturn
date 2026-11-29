@@ -1,7 +1,7 @@
 """Verdict stability (SC6): the floor stays the noise bound; a verdict within k floors is marked
 kernel-sensitive in ``supplied.judge`` and ``forecast.verify``; ``calibrate`` measures k per model
 from paired effects of two realisations (the showcase-exp6 reproduction lives in
-packages/mdb-experiments/tests)."""
+the saturn-lab research repository, tests/test_exp6_calibration.py)."""
 
 import pytest
 
