@@ -14,7 +14,7 @@ must resolve declared installed packages, never discover sibling checkout paths
 or patch `sys.path`. Private `saturn`, `common` and `common_harness` imports remain
 forbidden. Maintainer extraction tools require an explicit upstream source.
 
-The current engine is `src/mdb/{core,engine,analysis,ops,repl,serve,interop}`; `README.md` and
+The current engine is `src/mdb/{core,engine,analysis,ops,repl,serve,interop,machines}`; `README.md` and
 `docs/` in this directory are its user documentation, `examples/` its maintainer-approved examples
 (00 runs on CPU). `packages/mdb` is the downloadable package: keep experiments, run results,
 audits, proposals and internal trackers OUT of it. They live in `../mdb-experiments`

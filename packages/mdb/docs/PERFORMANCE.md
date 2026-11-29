@@ -79,9 +79,8 @@ Times over those 34 records (milliseconds for all of them, median of 20 runs; on
 
 Seal is faster in v3 (the execution profile is not encoded for every record), verify, sink
 write and read are 6-24% slower (the v3 read walks the body once more to find columns), and
-`stored_bytes` costs 0.5 ms more over the 34 records. The benchmark scripts and their output are
-in the repository, not in the package (`packages/mdb-experiments/results/records-v3-20261116/`:
-`scripts/bench_records.py`, `scripts/bench_grid.py`; `v2/` ran mdb 0.2.1, `v3/` 0.2.2).
+`stored_bytes` costs 0.5 ms more over the 34 records. The benchmark scripts and their output (v2 ran on mdb 0.2.1,
+v3 on 0.2.2) are kept with the maintainers' experiments in the repository, not in the package.
 
 ## Choices you make
 
