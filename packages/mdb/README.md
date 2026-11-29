@@ -23,13 +23,13 @@ cd saturn-pub
 pip install . "./packages/mdb[autoregressive]"
 ```
 
-A clone is on `main`, the development branch; `git checkout mdb-v0.2.3` (the latest release tag)
+A clone is on `main`, the development branch; `git checkout mdb-v0.3.0` (the latest release tag)
 before installing gives the released version. To install a release without cloning, name both
 packages from the tag:
 
 ```
-pip install "saturn-pub @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.2.3" \
-  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.2.3#subdirectory=packages/mdb"
+pip install "saturn-pub @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.0" \
+  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.0#subdirectory=packages/mdb"
 ```
 
 Release tags and branches: [docs/RELEASING.md](docs/RELEASING.md).
@@ -136,7 +136,8 @@ sink and a REPL init file can live in `~/.config/mdb/config.toml` or a project's
 `prefill`, `retain_rows`, branch options) are refused there and stay in the command. When a
 config file sets a setting that reaches a record (model, dtype, device, session, kernel path,
 SAE sources, init file, REPL defaults), every record names the file and its sha256. Python
-calls (`open_tiny`, `attach`, `load_local`, `records_to`) read the same settings for arguments
+calls (`mdb.open_tiny`, `mdb.attach`, `mdb.engine.models.load_local`, a debugger's
+`records_to`) read the same settings for arguments
 you leave out. See [docs/CONFIG.md](docs/CONFIG.md).
 
 ## Coming from TransformerLens or nnsight

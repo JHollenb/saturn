@@ -2,8 +2,8 @@
 
 ## Install
 
-mdb (`mdb-runtime`, import name `mdb`) depends on `saturn-pub` (`>=0.4.4,<0.5` on `main`,
-`>=0.4.1,<0.5` for 0.2.3), which is not on PyPI.
+mdb (`mdb-runtime`, import name `mdb`) depends on `saturn-pub` (`>=0.4.4,<0.5` for 0.3.0 and
+`main`), which is not on PyPI.
 Both live in the [saturn-pub repository](https://github.com/JHollenb/saturn-pub); install them
 together from a checkout:
 
@@ -15,7 +15,7 @@ pip install . "./packages/mdb[autoregressive]"
 pip install -e . -e "./packages/mdb[autoregressive]"
 ```
 
-A clone is on `main`, the development branch. For a released version, `git checkout mdb-v0.2.3`
+A clone is on `main`, the development branch. For a released version, `git checkout mdb-v0.3.0`
 (the latest release tag) before installing, or install it from Git without cloning; name both
 packages, because pip cannot find `saturn-pub` on PyPI:
 

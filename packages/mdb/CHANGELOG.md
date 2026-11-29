@@ -80,8 +80,7 @@ for an old core is gone.
 
 ### Breaking: research split to saturn-lab
 
-Version number to be set by the owner. Recorded after `682dd16`; nothing in the `[Unreleased]`
-section below changes.
+Recorded after `682dd16`.
 
 ### Changed (breaking)
 
