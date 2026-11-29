@@ -129,8 +129,8 @@ a tiny random Qwen3 (2 layers, d 64, 32 features): 6,023 edges, Pearson r 1 - 4e
 model; 28 layers, 16 features per layer): 413,933 edges, Pearson r 1 - 7e-12, max gap 2.3e-6
 of the largest edge, 413,932 signs agree.
 
-circuit-tracer does not run in mdb's library environment (transformers 5.13.1, nnsight 0.8.2,
-TransformerLens 4.4): the nnsight backend fails on `from nnsight.intervention.tracing.tracer
+circuit-tracer does not run in mdb's library environment (nnsight 0.8.2, TransformerLens 4.4;
+checked with transformers 5.13.1, the pin then, now 5.14.1): the nnsight backend fails on `from nnsight.intervention.tracing.tracer
 import Barrier` (`ModuleNotFoundError: No module named 'nnsight.intervention.tracing'`; the class
 moved to `nnsight.intervention.barrier` in 0.8) and the TransformerLens backend on `from
 transformer_lens import HookedTransformer` (removed in TL 4.0). The graphs above came from a

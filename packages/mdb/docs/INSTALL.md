@@ -38,6 +38,7 @@ installed packages.
 | (none) | `saturn-pub` only, no model framework | `mdb version`, `mdb serve` of a recorded project (with `serve`), reading records |
 | `autoregressive` | torch 2.13.0, numpy, safetensors, transformers 5.14.1, accelerate 1.14.0 | `mdb engine`, `mdb.open_tiny`, `mdb.attach`, `mdb.trace`: anything that runs a model |
 | `serve` | fastapi, uvicorn, pydantic, websockets, numpy | `mdb serve` (web viewer and live sessions) |
+| `s3` | boto3 | an `s3://` checkpoint store (`[storage] checkpoint_store`, [CONFIG.md](CONFIG.md)) |
 | `interop` | transformer-lens 4.4.0, nnsight 0.8.2 | `mdb.interop` (TransformerLens and nnsight names, imports, batched edits) |
 | `transformerlens` | `autoregressive` plus transformer-lens 4.2.0 | an older pinned TransformerLens environment |
 | `discovery` | torch, numpy, safetensors | framework-light analysis without transformers |
