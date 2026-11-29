@@ -118,7 +118,8 @@ cache by copy, as before 0.2.1. Cost, measured on the laptop configuration above
 forced: 98 ms to 141 ms per 1024-token row (+43 ms, +44%), +0.4 s on a 64-row `prefill=0` run.
 On a GPU the copy is device memory bandwidth and allocator traffic per transition, O(layers x
 cache) per row (estimated; not measured on its own). Remove hooks you do not need while
-stepping; mdb's own port and trace hooks do not count.
+stepping; mdb's own hooks (port, trace and `circuit test`'s layer-call
+counters) do not count.
 
 ## Known remaining costs and what is planned
 

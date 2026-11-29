@@ -168,6 +168,19 @@ intended: the record says what ran. A project file is trusted less than the user
 
 ### Changed
 
+- Requires `saturn-pub>=0.4.4`: `explain.consumer_gradient` (and mdb-lanes' native circuit lane)
+  call the public `DecoderAdapter.native_cache`, `run_layer` and `apply_logit_softcap` instead of
+  the adapter's private methods.
+- `Branches.run(mode="batched")` arm records: native-module port edits are under `edits` and cell
+  edits under `cells`, in the stepped path's shape (`port`, `op`, `selection`, `layer`/`row` or
+  `cell`, `origin`); they used to be all under `cells`. Per-arm `seconds` is the sweep's wall
+  time divided by the arms, not 0.0. Sealed branches records with batched arms get new ids.
+- A rechecked batched arm's top-level `M`, `dM`, `argmax`, floor, `above_floor`, `stability` and
+  `kernel_path` are the stepped measurement's; the batched ones are kept under `batched`.
+  `table()` rows and `compare()` carry `rechecked`. They used to stay the batched numbers, with
+  the stepped ones only under `stepped`. The stepped floor has no null-vs-stepped term, so
+  `kernel_delta` is bounded by `batched.floor`, not the top-level floor. Record ids of rechecked
+  arms change.
 - `Debugger.checkpoint` no longer stores a whole native cut beside the checkpoint state (K/V was
   stored twice: measured 194 KB against 105 KB for a 199-row tiny run). Cuts in projects written
   before are still read; a value taken from a checkpoint by name rehydrates its state.
@@ -228,6 +241,17 @@ intended: the record says what ran. A project file is trusted less than the user
   treating `--help` as a path; `mdb engine --help` names the program `mdb engine` (not `python
   -m mdb.repl`); `mdb serve --help` describes live mode and the loopback-only binding; the
   top-level help shows `mdb serve --project` as optional.
+
+- `FeatureContext.acts` could serve activations from an earlier cut or other staged edits: its
+  memo was keyed on the stop name and edit counts. It is keyed on the new `Run.stage_key` (cut
+  fingerprint, stop, and the staged edit and cell objects).
+- `component_binding` and `transcoder_binding` refuse a `features=` list that repeats an id; a
+  repeat used to be counted twice and break closure silently.
+- `Branches.add_null(kind="answer")` refuses a consumer whose readout vector has zero norm
+  (`Margin(a, a)`) instead of writing NaNs.
+- `circuit test`'s layer-call counters are marked as mdb's own hooks, so they no longer make the
+  adapter copy the K/V cache on every transition (tiny Qwen2, 3 tests: 48 cache updates and
+  4128 bytes copied before, 12 and 384 after; margins unchanged; not measured on a real model).
 
 ### Deprecated
 

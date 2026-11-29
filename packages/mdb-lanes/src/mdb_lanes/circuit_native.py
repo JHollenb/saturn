@@ -150,13 +150,13 @@ def consumer_gradient(session, consumer):
         state = session.capture(retain=False).payload
         keys = [x.detach().clone() for x in state["keys"]]
         values = [x.detach().clone() for x in state["values"]]
-        cache = adapter._cache(keys, values, index)   # private clones: by reference is safe
+        cache = adapter.native_cache(keys, values, index)   # private clones: by reference is safe
         position = session.read("tokens").shape[-1] - 1
         with _ports(adapter._layer_modules[index], detach=False) as ports:
             out = hidden
             for layer in range(index, adapter.layers):
-                out = adapter._run_layer(layer, out, cache, position)
-            logits = adapter._apply_logit_softcap(
+                out = adapter.run_layer(layer, out, cache, position)
+            logits = adapter.apply_logit_softcap(
                 adapter.model.lm_head(getattr(adapter.backbone, adapter.spec.final_norm)(out))
             )[:, -1]
             target = logits[0, consumer["token"]]

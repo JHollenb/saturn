@@ -96,8 +96,10 @@ def test_two_logits_are_indexed_then_cast(debugger, casts):
     whatif(run, Edit("t3.L1.m", 0.5, "add"), MARGIN)        # propagate._scalar
     explain.explain_margin(run, 4, 9, first_order=True)     # explain_margin, _first_order
     reads.readout(run, MARGIN)
-    # a row model's captured logits are its value (all V of them); every other reader needs two
-    full = {where for x, where in casts if x.numel() == V and where != "_compute"}
+    # a row model's captured logits are its value (all V of them), and the containment check of
+    # the logits stage compares every native logit with it; every other reader needs two
+    full = {where for x, where in casts
+            if x.numel() == V and where not in ("_compute", "stage_checks")}
     assert full == set()
 
 
