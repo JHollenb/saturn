@@ -2,7 +2,7 @@
 
 ``module.to(dtype=bf16)`` also casts buffers. RoPE's ``inv_freq`` is float32 by construction; a
 bf16 copy has a relative error up to 3.7e-3 and moved the declared margin of Qwen2.5-1.5B by one
-bf16 step (mrun job-6fe2324701e4)."""
+bf16 step (measured on the developers' GPU)."""
 
 import pytest
 

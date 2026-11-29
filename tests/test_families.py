@@ -1,7 +1,7 @@
 """Parity, replay, isolation, custody, and refusal tests for the native AR families.
 
 Every fixture is a tiny random-config model; no checkpoints are downloaded. Real-weight
-validation lives in ``experiments/family_validation`` and runs on a scheduler.
+validation lives in ``experiments/family_validation`` in the saturn-lab research repository.
 """
 
 import json

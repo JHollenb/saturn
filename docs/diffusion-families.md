@@ -56,22 +56,22 @@ reproduce exactly. A 9B-KV checkpoint whose `model_index.json` declares the plai
 
 ## Measured validation (RTX 4080, 16 GB, bf16)
 
-`experiments/diffusion_family_validation` records these on real weights. The parity comparison is
+The saturn-lab experiment `experiments/diffusion_family_validation` records these on real weights. The parity comparison is
 per-step latent-digest equality against the ordinary diffusers forward (Klein-4B resident;
 Klein-9B and FLUX.1-schnell reference via accelerate sequential CPU offload). Residency is the
 bitwise-identical streamed-vs-resident trajectory on Klein-4B. Replay hydrates a mid-trajectory
 `StateCut` in a separate interpreter and finishes it.
 
-| Family | Job | Stepped = native | Streamed = resident | Fresh-process replay | Streamed peak VRAM | Peak RSS |
-| --- | --- | --- | --- | --- | --- | --- |
-| Klein-4B | `job-ece5315bc64b` | exact | exact | exact | 0.65 GB | 9.3 GB |
-| Klein-9B | `job-6be0bc01cc95` | exact | — | exact | 1.07 GB | 22.2 GB |
-| FLUX.1-schnell | `job-69b0e456925b` | exact | — | exact | 0.81 GB | 26.3 GB |
+| Family | Stepped = native | Streamed = resident | Fresh-process replay | Streamed peak VRAM | Peak RSS |
+| --- | --- | --- | --- | --- | --- |
+| Klein-4B | exact | exact | exact | 0.65 GB | 9.3 GB |
+| Klein-9B | exact | — | exact | 1.07 GB | 22.2 GB |
+| FLUX.1-schnell | exact | — | exact | 0.81 GB | 26.3 GB |
 
 512×512, 4 steps, seed 611; "exact" means every per-step latent digest (or the replayed final
 digest) is equal. Klein-9B and schnell encode the prompt on CPU because their text encoders
-peaked at 4.8 / 5.6 GB even through sequential offload. Full reports, job ids, source
-revisions, and thumbnails are in `experiments/diffusion_family_validation/results/`.
+peaked at 4.8 / 5.6 GB even through sequential offload. Full reports, source revisions
+and thumbnails are in [saturn-lab](https://github.com/JHollenb/saturn-lab/blob/main/experiments/diffusion_family_validation/results/README.md).
 
 Same-program replay is an exactness claim about mechanics; image quality, prompt adherence, and
 portability across kernels, dtypes, and devices are not claimed and need their own evidence.

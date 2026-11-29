@@ -38,8 +38,8 @@ import sys
 import time
 from pathlib import Path
 
-MODEL = Path(os.environ.get("MDB_MODEL", "/data/a/llm-models/Qwen3-1.7B-Base"))
-SAE = os.environ.get("MDB_SAE", "/data/a/llm-models/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50")
+MODEL = Path(os.environ.get("MDB_MODEL", "models/Qwen3-1.7B-Base"))
+SAE = os.environ.get("MDB_SAE", "models/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50")
 NPAIRS = int(os.environ.get("MDB_NPAIRS", "6"))        # consecutive city pairs (the study used 18)
 READER_LAYERS = [16, 18, 19, 20, 21, 22]               # value-cell transplant layers tried
 SPLICE_LAYERS = [8, 14, 18, 22]                        # error-splice layers

@@ -249,7 +249,7 @@ bucket (`s3://bucket/prefix`, boto3, the `s3` extra; MinIO through `[storage] en
 * **Credentials** come from the environment only (boto3's chain). A store URI with a user or
   password is refused; the config has no credential keys (an unknown key is an error).
 
-Measured (2026-11-17, tiny Qwen3 fp32, CPU, laptop to the Gpuhost MinIO `experiments` bucket
+Measured (2026-11-17, tiny Qwen3 fp32, CPU, laptop to a LAN MinIO `experiments` bucket
 through an ssh tunnel): a dump at `t4.L1.p` published 17 blobs and the record (25.6 kB) in
 1.4 s; dumping the same state again sent 0 blobs (17 present); another process with an empty
 cache fetched and rehydrated it by a 12-digit record prefix in 0.29 s, and its Branches arms

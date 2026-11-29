@@ -10,7 +10,7 @@ Tolerance: both cursors evaluate the same float64 identities on the same native 
 only admissible difference is float64 reassociation, far below one step of the model dtype; the
 tests allow ``spacing / 2**20`` (``spacing``: the model dtype's gap at the consumer's magnitude,
 ``verdict.spacing``). The old code differed by up to 0.4 spacings on these models (bf16), and by
-0.086 (0.7 spacings) on Qwen2.5-1.5B (job-176bc5bdcee7 vs job-59cba8de26fc).
+0.086 (0.7 spacings) on Qwen2.5-1.5B (two runs on the developers' GPU).
 """
 
 import pytest

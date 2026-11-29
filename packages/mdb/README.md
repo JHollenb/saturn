@@ -1226,11 +1226,11 @@ server); send a set with `promptset define`.
 The older lane-era tool is the separate `mdb-lanes` distribution (`mdb_lanes`); the engine never imports it.
 It plugs in through the entry-point groups `mdb.lanes` (verbs: `mdb lanes VERB`, and a bare
 `mdb VERB` after a notice on stderr) and `mdb.lanes.exports` (names such as `mdb.BenchSession`).
-Its documents are not part of this package (they live with the maintainers' internal experiments
-in the repository).
+The plug-in and its documents live in the separate [saturn-lab](https://github.com/JHollenb/saturn-lab) research repository
+(`packages/mdb-lanes`), not in this package.
 Without the plug-in `python -m mdb lanes` exits 2 with "mdb lanes has no commands: the mdb-lanes
-plug-in is not installed". With `PYTHONPATH=$W/src:$W/packages/mdb/src:$W/packages/mdb-lanes/src` (`W` is the repository
-root), `python -m mdb lanes` prints 48 verbs and `mdb.BenchSession.__module__` is `mdb_lanes.bench`.
+plug-in is not installed". With saturn-lab's `packages/mdb-lanes/src` added to `PYTHONPATH`,
+`python -m mdb lanes` prints 48 verbs and `mdb.BenchSession.__module__` is `mdb_lanes.bench`.
 
 ## Tests
 

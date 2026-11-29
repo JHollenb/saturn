@@ -5,7 +5,7 @@ and no CUDA is required. In streamed residency the frozen weights stay in host m
 native block is copied to the execution device at a time; the execution device here is the CPU,
 so "streamed vs resident" exercises the ``functional_call`` substitution path, not a real
 host->device copy. Real-weight CUDA validation (peak VRAM, tokens/s, 7B that does not fit
-resident) lives in ``experiments/lm_block_residency`` and runs on a scheduler.
+resident) lives in ``experiments/lm_block_residency`` in the saturn-lab research repository.
 """
 
 import json

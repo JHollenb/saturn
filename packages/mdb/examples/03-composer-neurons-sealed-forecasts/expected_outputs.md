@@ -31,7 +31,7 @@ original run's answer-token neuron null (median 0.06) argues against simple unem
 The job ran on one CUDA GPU (RTX 4080) through our job scheduler, with script sha256 8673d59ec0c8
 (`composer_neurons.py` as validated; its comments were edited afterwards, the code is unchanged; the comment on batched `Branches` arms was corrected after validation to say 0.2.0 batches port arms too) and prereg sha256 8ef92b2d26d3 (the original preregistration,
 unchanged). It succeeded in 197 s wall (script 196 s). Peak VRAM was 6890 MB and peak RSS 2386 MB.
-Validation log: `validation-job-a6c4f49f1615.log` in this directory.
+Validation log: the maintainers' validation log (kept in the saturn-lab research repository).
 
 Smoke run (`MDB_COUNTRIES=Spain,Japan`, 4 B items, 136 s, peak VRAM 6890 MB). It
 used an earlier nomination rule (see "Differences"). Its 4 items match the full run item for item.

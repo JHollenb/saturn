@@ -22,88 +22,15 @@ This retains tested handling of optimizer topology, tied tensors, gradients, non
 module modes, RNG, evaluation isolation, state drift, rollback, and immutable decision receipts.
 
 `trial.py` adapts the author's private *Instrument Trial*: a preregistered head-to-head between
-standard interpretability instruments and consumer-gated certification, with an offline receipt
-verifier. The frozen mechanical decision rules in `verify_bundle` (necessity threshold 0.15,
-cosine-recovered threshold 0.99, and the per-case derivations) are ported from the source verifier.
-Source SHA-256 of adapted files (Instrument Trial working tree):
+standard interpretability instruments and consumer-gated certification. The public `arbitrate` /
+`Reading` / `DecisionRule` / `TrialRow` surface, the `Trap` checklist, and the external-reader seam
+were written for this repository against the source's documented discipline; they do not vendor the
+private arms, graders, or scheduler harness. The offline receipt verifier (`verify_bundle`) and its
+redacted, re-pinned receipt bundle moved to the saturn-lab research repository with their
+provenance.
 
-- `src/instrument_trial/verify.py`: `9738f077e5c5732a96a7aebcf3801cbd01f587442b34d885e0e94f4dd3861f40`
-- `README.md`: `11e57fa2d00f9ddcc73df84aa4ddeb69a0eb1c77ac96d2f26f5c09eb0c6b9854`
-- `TRAPS.md`: `8ee4ab9733f25c6b1d3ca161f704b90737e8f4fc571e113dff9eafce25d21867`
-- `GLOSSARY.md`: `4e20509d23049eabeffda127cb747ba596687cffbf1eb5605d4c78333aece5ca`
-- `verdicts/expected.json`: `a693847b45e68a48d4e4102f07a0100310af9e423207cd6f34b5db5c67fcb41d`
-- `verdicts/verdict-records.json`: `d157e39bf7f606a232826ca1ff704ab6d10d4830697e69cf5dee91006e21bf69`
-- `bundle/manifest.json` (original pins): `0f656aa71bbe2f58bc9727c8b8a08194c6c6c902b3500a1b50f733c68b8e1d1b`
-
-The public `arbitrate` / `Reading` / `DecisionRule` / `TrialRow` surface, the `Trap` checklist, and
-the external-reader seam were written for this repository against the source's documented discipline;
-they do not vendor the private arms, graders, or scheduler harness.
-
-### Instrument Trial bundle redaction
-
-The receipt bundle under `src/saturn_pub/trial_data/` is a redacted, re-pinned copy of the source
-bundle. The source receipts carried private scheduler/host provenance (job scheduler identifiers,
-host names, absolute `/home` and `/mnt` paths, source-tree names) and large base64 image blobs that
-are not read by the verifier. For the public release a recursive scrubber removed every private
-provenance key and subtree (for example the whole `execution_receipt` block), every string value
-carrying a private path/host/codename, and every embedded image blob; `expected.json` was copied
-verbatim; `verdict-records.json` had its source-receipt paths repointed to the public bundle. The
-grading records were already free of private tokens. Because bytes changed, `manifest.json` was
-re-pinned to the SHA-256 of the scrubbed files, and all six case verdicts (eleven arm verdicts) were
-confirmed to still re-derive from the scrubbed bundle under the frozen rules. The bundle shrank from
-roughly 22 MB to 1.6 MB. The receipts remain on public weights (FLUX.2 Klein 4B and Qwen-family
-models); no private hostnames, paths, usernames, scheduler names, or codenames remain.
-
-`certificate/gate.py` adapts the author's private autoregressive induction-circuit certificate,
-a runtime-neutral fail-closed gate over preregistered relational-induction panels. The seven
-per-panel gates, the two set-level gates, the Wilson upper-bound necessity/specificity tests, the
-repair-replay fidelity test, and the content-seal are ported directly. Source SHA-256 (Saturn
-research working tree):
-
-- private induction-circuit certificate module: `4f6e1d6b388f53444773df7f46a575759acb7bdffbfa3f7b27c729c3fabad023`
-- its mechanics test: `29b4c58182540219f79214d326d6527c1b4a7149c061947e0a5a3961891fd150`
-
-Public changes rename the schema IDs and classes to the public namespace and replace the source's
-hard-wired framework/accelerator consumer check with a declarable `ConsumerContract` (consumer
-identity always checked; backend/device allow-lists optional and frozen in advance) so the same
-policy certifies a CPU specimen and a GPU run. The source mechanics tests were adapted to the public
-namespace and extended with consumer-contract, workload, and custody-binding tests.
-
-`certificate/workload.py` and `certificate/panel.py` re-implement, against the public decoder
-adapter and torch only, the relational-induction workload and the five-branch causal battery whose
-private originals are a benchmark module (workload + exact direct-source extraction, SHA-256
-`3be94a1b81f5e18c1ba620f2ee77565930074bbf5c835e2ef22971b08bf91568`) and a discovery/confirmation
-worker (SHA-256 `ae02eb1110ce9a53bde100fa804af58b321bbce6ef78ca8c47141c1abec60e85`). The private
-workload used a numpy RNG and a private model engine, job scheduler, and activation-capture library;
-the public version uses a stdlib `random` RNG and applies the attention-edge deletion and
-pre-`o_proj` repair as forward-hook contexts on the public decoder adapter's resident native model.
-The source's compressed-envelope discovery/selection stage is intentionally omitted; the public
-module certifies the full direct-source parent only. No scheduler, engine, or capture-library code
-is vendored.
-
-`saturn_pub/evidence/` adapts the author's private evidence-plane modules, which the original
-working tree keeps stdlib-only and import-clean (no torch/transformers/scheduler/object-store).
-Near-identical extracted copies existed in two private trees; the cleaner originals were adapted:
-
-- `evidence/bisect.py` and `evidence/_canonical.py` adapt `divergence_bisect.py`.
-  Source SHA-256: `031b15ad2d9ffc23587442e068e38c55cc3bccc383741c4a12c6444281d8d661`.
-- `evidence/claims.py` adapts `claims_registry.py`.
-  Source SHA-256: `5a7ee4d0f4bcd59b4950d7f92baa85fda10703101f0eceaf2626082f9b279215`.
-- `evidence/xref.py` adapts `xref_index.py`.
-  Source SHA-256: `62ac2d68c976cf45185de82639f895cb1191549bbaf682ac441d7b6a89986c02`.
-- `evidence/citations.py` adapts `evidence_citations.py`.
-  Source SHA-256: `53d44593f1b23f6f0967845d627b70f69da8472de5096f5507777e69772a5103`.
-
-Public changes rename schema IDs to the `saturn-pub-*` family and the citation marker to
-`saturn_pub_citation`; factor the shared canonical-JSON/sha256 custody idiom into a self-contained
-`_canonical` module; remove workspace-specific default paths and comments (the registry and index
-require explicit paths); and replace the private checkout's repo-root/repo-src declared-reference
-resolution ladder with a neutral receipt-directory + optional `base_root` resolution. The bisect
-gains a caller-callback integration form (`first_divergence_pairs`) and probes-versus-linear
-economics; nothing in the subpackage imports torch or the rest of `saturn_pub`. The corresponding
-original mechanics tests were adapted to the public import namespace, dropping fixtures that pointed
-at private host paths or real private result trees. The subpackage is kept self-contained so it can
-later move into a neutral base package shared by more than one toolkit.
+The induction-circuit certificate (`certificate/`) and the evidence plane (`evidence/`) that earlier
+releases adapted from private modules also moved to saturn-lab; their provenance moved with them.
 
 `saturn_pub/route.py` adapts the concept and payload-free discipline of the author's private
 metadata-plus-delta route, which in the research tree was scoped to one diffusion family and built
@@ -131,13 +58,11 @@ route.
 ## Independent small implementations
 
 Core transactions, native adapters, local storage, debugger, investigations, measured programs,
-dependency reuse, shared-memory reference, and modular phase reference were written for this
-repository. They draw on the author's documented state-transaction, causal-panel, measured-program, runtime,
+and dependency reuse were written for this repository. They draw on the author's documented state-transaction, causal-panel, measured-program, runtime,
 branch-search, partial-evaluation, and phase-transport contracts without copying experiment harnesses.
 
-The phase reference implements the mathematical modular law directly. It does not vendor the private phase
-tensor format, its block formats, kernels, or MIT-licensed source. The shared-history reference has no Triton or
-scheduler dependency. Optional upstream frameworks are installed separately and keep their own licenses.
+The shared-memory and modular phase references written for earlier releases moved to saturn-lab.
+Optional upstream frameworks are installed separately and keep their own licenses.
 
 The adapter-owned block-streamed residency (`adapters/_residency.py`, originally written for this
 repository's FLUX adapters) was extended here to the decoder, Qwen, and Mamba LM adapters so a

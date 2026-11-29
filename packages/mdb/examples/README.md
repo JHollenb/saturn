@@ -32,9 +32,9 @@ except the `record` id of the forecast, which digests the installed library vers
 
 `<name>.py` is the walkthrough as a script (percent-format cells); `<name>.ipynb` is the same cells
 as a notebook, generated from the script. `expected_outputs.md` has the numbers the validation run
-measured and what each one means; `validation-job-<id>.log` is that run's log. `items.json`,
-`prereg.json` and `reference.json` are the example's inputs, its preregistered rules and the
-numbers of the original, larger run it is compared against. `run.sh` is the job entry point.
+measured and what each one means. `items.json`, `prereg.json` and `reference.json` are the
+example's inputs, its preregistered rules and the numbers of the original, larger run it is
+compared against.
 
 ## 01-07: run them
 
@@ -44,14 +44,14 @@ numbers of the original, larger run it is compared against. `run.sh` is the job 
   Models are read from local disk only (`local_files_only`); nothing is downloaded. Outputs go to
   `MDB_OUT` (default `out/`); records are appended to `out/records.jsonl`, so a rerun into the
   same directory needs `append=True`, a fresh `MDB_OUT` or deleting the old file.
-- `run_on_gpuhost.sh` is how the maintainers ran them: it stages the example with the package
-  sources and submits one job to their GPU host through the mrun scheduler. It needs that
-  scheduler and is not required to run an example.
+- The maintainers ran them through their own job scheduler; those wrappers and the validation
+  logs are kept in the saturn-lab research repository and are not needed to run an example.
 
 The numbers in `expected_outputs.md` were measured on one RTX 4080 (16 GB), bf16, eager attention,
 one seed; each run took under 10 minutes.
 
 The validation runs sealed the sha256 of each script as it ran. The scripts' comments and
-markdown cells were edited afterwards to remove internal references; the code is unchanged (the
-syntax trees without comments and docstrings are identical), so a rerun computes the same numbers
-but its custody records carry a different script sha256.
+markdown cells were edited afterwards to remove internal references, and the default model
+paths were changed from the maintainers' mount point to `models/` (set `MDB_MODEL` and friends
+as above); otherwise the code is unchanged, so a rerun computes the same numbers but its custody
+records carry a different script sha256.

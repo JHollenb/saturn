@@ -327,7 +327,11 @@ def test_declare_after_a_refused_sink_still_raises(repo, monkeypatch):
 
 
 def test_tests_do_not_see_the_real_home():
-    assert Path.home() != Path("/Users/user") and "xdg-config" in str(settings.user_file())
+    import os
+    import pwd
+
+    real_home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+    assert Path.home() != real_home and "xdg-config" in str(settings.user_file())
 
 
 def test_unknown_device_is_badargs_not_a_traceback():

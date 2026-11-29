@@ -1,7 +1,7 @@
 # Choose a capability by the job you are doing
 
 This guide covers the `saturn_pub` package. For durable debugger sessions and
-managed branch memory, see [MDB](mdb.md). The [documentation index](README.md)
+managed branch memory, see [MDB](../packages/mdb/README.md). The [documentation index](README.md)
 provides entry points for both independent packages.
 
 Start with a family adapter and its Session. Normal runtime mechanics are always
@@ -23,18 +23,14 @@ are not automatically enabled in every Session.
 | Package measured replay and local ancestry | ReplayBundle | Program, environment and factory sealing; opt-in data export/import | `python examples/software_debugger.py` |
 | Explore doses and controls | Investigation | Common-parent arms, private evaluator branch, per-arm errors and retained measurements | `python examples/causal_panel.py` |
 | Arbitrate a standard-instrument reading against the consumer | `saturn_pub.trial` (`Reading`, `DecisionRule`, `arbitrate`) | Native/candidate/sham forks, exact-replay and sham controls, frozen decision rule recorded on the row | `python examples/instrument_trial.py`, [guide](trial.md) |
-| Re-derive the Instrument Trial case verdicts offline | `saturn_pub.trial.verify_bundle` / `saturn-pub-trial-verify` | SHA-256 manifest check plus frozen mechanical verdict re-derivation; stdlib, no torch | `saturn-pub-trial-verify` |
 | Map route and effect evidence | CausalPath and PortObservation | Model/parent/clock support and cut/receipt links | `python examples/software_debugger.py` |
 | Follow deletion, later repair, and collateral | SymbolTable, Trajectory, PathSchedule and Debugger | Qualified resolution, native footprints, exact common-parent alignment, retained event cuts | [Repair notebook](../notebooks/04_debugging_repair.ipynb), [guide](debug-symbols-paths.md) |
 | Replay an already measured write sequence | Program | Exact parent, context, Act descriptors and continuation-budget checks | `python examples/measured_program.py` |
 | Reuse unchanged declared computation | DependencyGraph | Content/version cache checks; final consumer always executes | `python examples/dependency_reuse.py` |
-| Share one causal KV prefix across suffix branches | SharedQwenMemory | Shared ancestor, private tails, global-softmax segmented attention | `python examples/shared_memory.py`, [memory notebook](../notebooks/03_runtime_memory.ipynb) |
-| Study modular phase transport | PhaseLaw | Integer composition under its quantized frequency law | `python examples/shared_memory.py` |
 | Evaluate short reversible training futures | TrainingTransaction | Registered closure snapshots, isolated evaluation, restore on rejection or interval errors | `python examples/reversible_training.py` |
 | Rewind a parameter-free structural future | TrainingStateBoundary with `optimizer=None` | Graph/rules/memory/cursor plus empty-model RNG/mode closure | `python examples/structural_rewind.py` |
-| Build and debug a pretrained writer end to end | FLUX.2 writer experiment | Three-stage construction, native feedback, rollback, fresh-process replay verification | `python experiments/flux2_writer/run.py` |
+| Build and debug a pretrained writer end to end | FLUX.2 writer experiment (saturn-lab) | Three-stage construction, native feedback, rollback, fresh-process replay verification | [`experiments/flux2_writer`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/flux2_writer/README.md) |
 | Integrate another numerical program | Implement Adapter | Session lifecycle once the adapter declares/validates its state | `python examples/custom_adapter.py`, [adapter guide](adapters.md) |
-| Audit the record after a run | Evidence plane (`saturn-pub evidence`) | Hash-chained probe/claim ledgers, drift-aware verification, SQLite cross-reference index — stdlib only, no torch | `python examples/evidence_bisect.py`, [evidence guide](evidence.md) |
 | Choose which measured delta to apply before paying for its bytes | Metadata-delta route (`saturn_pub.route`) | Tensor-free tag selection, content-verified deduplicated resolver, apply/compare/exact-rollback receipt | `python examples/metadata_delta_route.py`, [route guide](route.md) |
 
 ## Retention, durability, and rewind
@@ -145,10 +141,9 @@ gate, optional sham) are part of the verdict: a result whose controls fail is
 circuit-tracer `native_edge_test`): it keeps the tool's provenance on the row and is
 arbitrated the same way. The tracer itself is not part of this release.
 
-`verify_bundle()` (and the `saturn-pub-trial-verify` command) re-derive the six shipped
-case verdicts from the hash-pinned receipt bundle with those same frozen rules; it is
-stdlib-only and imports no model framework. The seven measurement traps are available as a
-programmatic checklist via `saturn_pub.trial.traps()`. See [the trial guide](trial.md).
+The seven measurement traps are available as a programmatic checklist via
+`saturn_pub.trial.traps()`. See [the trial guide](trial.md). The offline Instrument Trial
+bundle verifier moved to the saturn-lab research repository (`saturn_lab.trial`).
 
 ## Dependency reuse
 
@@ -163,19 +158,6 @@ resident weights. Declare every changing input and change the version when code 
 change. Hidden mutable closures are not tracked. Scheduler feedback is a changed input
 at the next trajectory step. Measure end-to-end costs before claiming a speedup.
 
-## Shared memory and phase transport
-
-Use SharedQwenMemory for batch-one, one-token suffix execution from one real Qwen prefix,
-when studying memory sharing or many branches over that same ancestry. It is a separate
-experimental consumer; ordinary Qwen Session forks still copy their KV state. The caller
-chooses the shared prefix and private-tail capacity, and must account for all retained branches.
-
-The portable segmented attention consumer changes reduction order, so inspect the reported
-native-logit error. It still attends to all selected rows and obeys the checkpoint's context
-limit. It has no durable shared-cache StateCut format, page faults, CUDA virtual-address
-aliasing, or built-in serving scheduler. Do not substitute it silently for a native numerical
-contract. PhaseLaw is a separate reference; it is not wired into this Qwen cache.
-
 ## Reversible training
 
 Use TrainingTransaction around a separate trainable component, not an in-place mutation
@@ -189,38 +171,14 @@ branch's scores remain research evidence. Receipts do not automatically retain r
 parameter tensors. External files/API effects and unregistered state are outside rollback.
 See [training closure and feedback boundaries](training.md).
 
-## Audit the record: the evidence plane
-
-`saturn_pub.evidence` is a stdlib-only subpackage (no torch, no imports from the
-rest of the toolkit) that treats the experimental record as a queryable,
-self-auditing object. It reaches a live run only through caller callbacks, so the
-same four verbs serve token cuts, layer cuts, denoising steps, and training
-intervals. Use `bisect` to search backward to the first cut where two retained
-branches diverge (probed in logarithmic replays, with probes-used reported
-against a linear scan); `claims` to hash-chain a claim to the evidence receipts
-it rests on and auto-stale it when those bytes drift; `xref` to index every
-address receipts cite into SQLite; and `cite` to bind model and input to an
-address at write time. All four share one canonical-JSON + sha256 custody idiom
-with tamper-evident re-verification, and `verify --check` keeps CI from mutating
-the ledger it judges.
-
-```bash
-saturn-pub evidence bisect verify receipt.json
-saturn-pub evidence claims verify --check --registry claims.jsonl
-saturn-pub evidence xref query ar://decode/step/1/site/hidden --db xref.sqlite
-```
-
-The example records a native and a perturbed branch of a tiny offline model,
-bisects to the first divergent cut, registers a claim citing the receipt, and
-verifies it. See [the evidence plane](evidence.md).
-
 ## Installation and runners
 
 From the public checkout, `pip install -e '.[ar,diffusion,train]'` covers the model examples.
 Add `interop` for SAELens / TransformerLens, `notebooks` for Jupyter, and `dev` for
 tests/build tools. The core and JSON-only custom
 adapter require no model frameworks. Tiny examples are random native CPU mechanics and
-need no downloads; pretrained semantic behavior is shown separately in the writer experiment.
+need no downloads; pretrained semantic behavior is shown separately in the writer experiment
+(saturn-lab).
 
 Runner choices, `--local-files-only`, debugger family, recipe, output path, and dry-run
 flags control placement, acquisition, input/output, or inspection. They do not enable

@@ -134,12 +134,12 @@ native-vs-graph columns and the group rows, and re-derives them in-process.
 
 ## Real-weight results (Gemma-2-2B, Gemma Scope transcoders)
 
-Measured over a **preregistered** panel (`experiments/circuit_tracer/panel.json`, sha256 frozen
+Measured over a **preregistered** panel (saturn-lab `experiments/circuit_tracer/panel.json`, sha256 frozen
 and committed before the run): 56 candidate prompts across 7 task families, admission = native
 fp32 greedy top-1 equals the target, `top_k = 20`, thresholds 0.5 / 0.1 nats. **50 of 56
 admitted** (6 dropped, recorded, never replaced); 1000 single-feature edges + 100 group
-interventions. Four RTX-4080 jobs of the corrected run, ≤12 min each (ids in
-[`experiments/circuit_tracer/summary.json`](../experiments/circuit_tracer/summary.json)). The
+interventions. Four RTX-4080 runs of the corrected run, ≤12 min each (details in
+[`experiments/circuit_tracer/summary.json`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/circuit_tracer/summary.json)). The
 native Gemma-2 adapter validated on the real weights first: stepped-vs-native max-abs logit Δ
 **1.6e-5**, 16/16 greedy exact, mid-layer cut **fresh-process replay exact**; `streamed` **==
 `resident` bitwise** (max logit Δ **0.0**), peak VRAM **2.4 GB streamed vs 10.6 GB resident**.
@@ -175,9 +175,9 @@ circuit never exposes (`uncovered`, never dropped).
 `active_features`) by selected-node position, so native interventions on 44 of 50 prompts used
 another feature's activation. Its group conclusions (0 / 50 zero-ablation flips, a multi-hop
 graph over-prediction) were artifacts and are withdrawn. `select_edges` now indexes through
-`selected_features` and refuses misaligned graphs. Per-prompt tables, CIs, and every job id are
-in [`experiments/circuit_tracer/README.md`](../experiments/circuit_tracer/README.md) and
-[`summary.json`](../experiments/circuit_tracer/summary.json).
+`selected_features` and refuses misaligned graphs. Per-prompt tables and CIs are
+in the saturn-lab research repository: [`experiments/circuit_tracer/README.md`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/circuit_tracer/README.md) and
+[`summary.json`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/circuit_tracer/summary.json).
 
 ## Reproduce
 
@@ -185,6 +185,6 @@ circuit-tracer's dependencies (transformers ≤ 4.57.3, nnsight) conflict with t
 `saturn-pub[ar]` pin (transformers 5.14.1), so it runs in its own environment. The Gemma-2
 adapter is version-robust (it reproduces the native forward on either transformers version).
 Build the graph in a circuit-tracer environment, then run `native_edge_test` with the real
-model wrapped by `saturn_pub.adapters.load`. The committed bundle re-derives with
+model wrapped by `saturn_pub.adapters.load`. The flagship's committed bundle (in saturn-lab) re-derives with
 `verify_edge_bundle` in any environment with `saturn_pub` installed — no GPU, model, or
 circuit-tracer required.

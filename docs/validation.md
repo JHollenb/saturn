@@ -27,7 +27,7 @@ were not part of this validation. The included GitHub Actions workflow has not b
 The subsequent extension passes 38 local Python 3.12 tests, including FP32/BF16 native flow
 parity, transposed pipeline latent layouts, block cuts, durable replay, and invalid writes.
 
-CUDA job `job-2e7068ce1663` on an RTX 4080 replayed a supplied historical 104,044-byte writer
+A CUDA run on an RTX 4080 replayed a supplied historical 104,044-byte writer
 with the cached distilled Klein 4B revision `e7b7dc27f91deacad38e78976d1f2b499d76a294`.
 The four-step, 512×512, seed-611 native and dose-2 outputs match the historical PNG pixels
 exactly. Every transformer block at the first denoising step and the ordinary pipeline's
@@ -52,13 +52,13 @@ experiment replay-mismatch handling, preservation of existing evidence, boundary
 breakpoints, bounded continue, and exact debugger rewind. Lint and package builds pass.
 These newer checks do not extend the initial Python 3.10 validation to every new feature.
 
-CUDA job `job-90c58216fa46` built a new rank-eight writer from fresh base/recipient
+A CUDA run built a new rank-eight writer from fresh base/recipient
 conditional block cuts, verified both prefixes against native execution, and reproduced
 the three-to-five apple development result. Dose four regressed and the controller
 restored dose two exactly. Four branches replayed exactly in a fresh interpreter.
 The outer wrapper failed its inherited archive-size limit after the scientific checks;
-collection-only job `job-ce37204ce6d8` recovered the existing evidence without model reruns.
-The [public reference](../experiments/flux2_writer/reference-result.json) preserves this scope.
+a collection-only run recovered the existing evidence without model reruns.
+The [public reference](https://github.com/JHollenb/saturn-lab/blob/main/experiments/flux2_writer/reference-result.json) preserves this scope.
 
 All three notebooks executed successfully on CPU: AR debugging with fresh-process replay,
 diffusion branching and durable load, and shared KV memory/phase mechanics. The separate
@@ -131,15 +131,15 @@ on 2026-09-30:
   ~2e-7 for Mamba; the Mamba single-token zero-state step is bit-exact vs the native prefill.
 
 Real-weight validation ran on cached checkpoints (fp32, `tf32` off, batch one, greedy, eager;
-`experiments/family_validation/run.py`). CUDA job `job-d75df96810fe` (RTX 4080) validated
+saturn-lab `experiments/family_validation/run.py`). One CUDA run (RTX 4080) validated
 SmolLM2-360M (llama), Qwen2.5-0.5B (qwen2), Qwen3-0.6B (qwen3), and Mamba-130m/370m; supplementary
-CUDA job `job-beeea1a95e3c` validated pythia-70m/160m/410m (gpt_neox); gpt2 was validated on the
+CUDA run validated pythia-70m/160m/410m (gpt_neox); gpt2 was validated on the
 macOS arm64 CPU because it was not cached on the RTX 4080 host. Every validated checkpoint reproduced the native
 16-token greedy decode exactly and replayed a mid-layer cut exactly in a fresh interpreter; the
 max absolute logit delta ranged from 1.7e-6 to 1.8e-4 and peak VRAM stayed at or below 2.4 GB.
 phi, gemma, mixtral, and mistral had no usable cached checkpoint (mistral only as a 7B that exceeds
-the VRAM guardrail) and were left to the tiny-fixture suite. Measured rows and job ids are in
-`experiments/family_validation/results.json`. These runs do not establish cross-device or
+the VRAM guardrail) and were left to the tiny-fixture suite. Measured rows are in
+saturn-lab `experiments/family_validation/results.json`. These runs do not establish cross-device or
 cross-kernel byte equality or any semantic capability.
 
 ## FLUX diffusion families and block-streamed residency
@@ -148,12 +148,12 @@ The FLUX.1 adapter, Klein-9B support, and block-streamed residency were validate
 2026-09-30. Tiny-fixture tests cover stepped-vs-native flow parity, streamed-vs-resident bitwise
 equality, the frozen-model guard under streaming, the 9B-KV refusal, and FLUX.1 guidance gating.
 
-Real-weight validation (`experiments/diffusion_family_validation/run.py`, bf16, 512×512, 4 steps,
+Real-weight validation (saturn-lab `experiments/diffusion_family_validation/run.py`, bf16, 512×512, 4 steps,
 seed 611, RTX 4080 16 GB) ran one family per job so only one large model was resident at a time:
 
-- Klein-4B (`job-ece5315bc64b`): stepped, resident, and native per-step latent digests are all
+- Klein-4B: stepped, resident, and native per-step latent digests are all
   equal; streamed peak VRAM 0.65 GB against 7.5 GB resident.
-- Klein-9B (`job-6be0bc01cc95`) and FLUX.1-schnell (`job-69b0e456925b`): the streamed trajectory
+- Klein-9B and FLUX.1-schnell: the streamed trajectory
   equals the diffusers forward (run through accelerate sequential offload) at every step; streamed
   peak VRAM 1.07 GB and 0.81 GB, host RSS 22.2 GB and 26.3 GB. Both encode the prompt on CPU;
   sequential-offload encoding on the GPU peaked at 4.8 GB and 5.6 GB.
@@ -168,18 +168,18 @@ establish image quality, prompt adherence, or cross-device/kernel byte equality.
 
 Block-streamed residency for the decoder LM adapters (every decoder family, the dedicated Qwen
 adapter, and Mamba) was validated on an RTX 4080 (16 GB) with `tf32` off, eager attention, batch
-one, greedy (`experiments/lm_block_residency/run.py`). Tiny-fixture tests
+one, greedy (saturn-lab `experiments/lm_block_residency/run.py`). Tiny-fixture tests
 (`tests/test_residency.py`) cover streamed-vs-resident bitwise equality of a greedy decode and the
 `native_logits` comparator, cache residency, capture/fork/Act/compare/store round-trip/fresh-process
 replay under streaming, the streamed-cut-vs-resident-adapter incompatibility, and the
 `BlockResidency` guards, across all families on CPU.
 
-- **Qwen2.5-0.5B, fp32 (`job-16a9286db5ab`).** The streamed 16-token greedy decode is **bitwise
+- **Qwen2.5-0.5B, fp32.** The streamed 16-token greedy decode is **bitwise
   identical** to a resident adapter on the same card: identical tokens, bit-equal final logits, and
   a bit-equal `native_logits` comparator (max absolute logit delta 0.0). A mid-layer `StateCut`
   captured under streaming replays exactly in a fresh interpreter. Peak VRAM 1.90 GB resident vs
   0.53 GB streamed (3.5x); greedy rate 2.60 tok/s resident vs 1.91 tok/s streamed.
-- **Qwen3-8B, bf16 (`job-6afb6e14cc9a`).** The 15.26 GB of weights leave no room for the CUDA
+- **Qwen3-8B, bf16.** The 15.26 GB of weights leave no room for the CUDA
   context, activations, and key/value cache on the 15.54 GB usable card, so resident inference is
   infeasible. Streamed, the 16-token greedy decode runs at a **1.21 GB** peak and reproduces, token
   for token, a reference run of the same checkpoint and dtype through HF Transformers `generate`
@@ -215,11 +215,11 @@ greedy tokens exact, a mid-layer cut replays exactly in a fresh interpreter. Str
 equals resident **bitwise** (max logit delta 0.0), both 16-token decodes equal `model.generate`,
 and peak VRAM is 2.4 GB streamed vs 10.6 GB resident.
 
-The flagship itself (`experiments/circuit_tracer/`) ran four CUDA jobs against a panel whose
+The flagship itself (saturn-lab `experiments/circuit_tracer/`) ran four CUDA jobs against a panel whose
 sha256 was committed before the first job. A first run mis-dosed its native interventions (an
 activation-indexing bug in `select_edges`, fixed with regression tests) and was rerun in full. Its results are summarized in
 [circuit-tracer interop](circuit-tracer.md#real-weight-results-gemma-2-2b-gemma-scope-transcoders);
-every number, CI, and job id is in `experiments/circuit_tracer/summary.json`. The integrated suite
+every number and CI is in saturn-lab `experiments/circuit_tracer/summary.json`. The integrated suite
 is now **482 tests**, one skipped (the pre-existing interop case). These runs make no claim about
 cross-device byte equality or about Gemma-2 contexts longer than the sliding window.
 
@@ -246,13 +246,13 @@ carrier delta from a donor parent, selects it from metadata only (no bytes touch
 twice through a content-verified resolver (sha256 + shape + dtype), applies it to a held-out
 recipient parent, replays against the native continuation, and restores the parent cut.
 
-CUDA job `job-926bdacce54c` ran qwen2 (Qwen2.5-0.5B, fp32) in 13.6 s at 1,897 MB peak VRAM. The
+One lease ran qwen2 (Qwen2.5-0.5B, fp32) in 13.6 s at 1,897 MB peak VRAM. The
 `hidden` delta (896 floats, 3,584 bytes) selected and hydrated with one resolver call for two
 requests (`artifact_cache_hits` 1, `hydrated_bytes` 3,584 of 7,168 requested), changed the carrier
 from the native continuation (L2 12.20), and rolled back bit-for-bit: `verified_exact` with the
 restored fingerprint equal to the parent across all 31,622 restored tensor elements.
 
-CUDA job `job-465b710d1fcf` ran flux2-klein (FLUX.2 Klein-4B, bfloat16, block-streamed) in 31.8 s at
+The other ran flux2-klein (FLUX.2 Klein-4B, bfloat16, block-streamed) in 31.8 s at
 11,310 MB peak VRAM. The `text` delta (a 1x512x3072 carrier, 3,145,728 bytes) selected and hydrated
 once for two requests, changed the carrier from the native continuation (L2 2,321.99), and rolled
 back bit-for-bit across all 9,230,345 restored tensor elements. Both runs report
