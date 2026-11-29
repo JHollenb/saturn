@@ -14,7 +14,7 @@ from mdb.core.records import migrate_record, seal_record, verify_record
 IDENTITY = {"family": "qwen2", "parameters_sha256": "0" * 64}
 
 SINKS = '''
-GOT = {"good": [], "other": [], "closed": []}
+GOT = {"good": [], "other": [], "closed": [], "files": []}
 
 class Good:
     def write(self, record):
@@ -22,6 +22,9 @@ class Good:
 
     def close(self):
         GOT["closed"].append("good")
+
+    def file(self, record, path):
+        GOT["files"].append((record["id"], record["kind"], path))
 
 class Other:
     def write(self, record):
@@ -145,3 +148,15 @@ def test_a_project_file_may_not_enable_plugins(tmp_path):
     (tmp_path / "mdb.toml").write_text('[records]\nplugins = ["good"]\n')
     with pytest.raises(settings.ConfigError, match="records.plugins: a project file may not"):
         settings.resolve(env={}, cwd=tmp_path)
+
+
+def test_a_checkpoint_file_is_announced_once_it_is_written(fake, monkeypatch, tmp_path):
+    from mdb.engine import checkpoint
+    from mdb.ops.debugger import open_tiny
+
+    _enable(monkeypatch, "all")                       # Other has no file(): skipped
+    run = open_tiny("qwen3", "fp32").run([1, 2, 3, 4], name="r")
+    path = tmp_path / "cut.pt"
+    record = checkpoint.save(run, path)
+    assert fake()["files"] == [(record["id"], "checkpoint-state", str(path))]
+    assert path.exists() and record["id"] in [r["id"] for r in fake()["good"]]

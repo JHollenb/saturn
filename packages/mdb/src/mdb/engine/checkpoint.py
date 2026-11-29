@@ -572,6 +572,9 @@ def save(run: Any, target: Any = None, *, project: Any = None, session_id: str |
                        session_id or _session_id(run))
         torch.save({"schema": FILE_SCHEMA, "record": json.dumps(record), "document": text,
                     "tensors": writer.blobs}, str(target))
+        from mdb.core import custody
+
+        custody.emit_file(record, target)
     record_seconds = time.perf_counter() - started
     _LAST_WRITE.update(seconds=record_seconds, bytes=writer.bytes, parts=len(writer.parts),
                        published=published)

@@ -609,7 +609,21 @@ def emit(record: dict[str, Any]) -> None:
             _plugin_warn(name, "failed to write a record", error)
 
 
+def emit_file(record: dict[str, Any], path: Any) -> None:
+    """Tell every enabled ``mdb.sinks`` plug-in that has a ``file(record, path)`` method that
+    the file of a sealed record now exists (``engine.checkpoint.save`` to a path: the record is
+    sealed before the file is written). Same failure rule as ``emit``."""
+    for name, sink in plugin_sinks():
+        tell = getattr(sink, "file", None)
+        if tell is None:
+            continue
+        try:
+            tell(copy.deepcopy(record), str(path))
+        except Exception as error:
+            _plugin_warn(name, "failed to take a record's file", error)
+
+
 __all__ = ["CORE_LIBRARIES", "INTEROP_LIBRARIES", "PAYLOAD_SCHEMA", "SCHEMA", "Sink",
            "attach_custody", "checkpoint_origin", "clear", "config_block", "from_checkpoint", "current", "custody", "declare", "emit",
-           "emit_payload", "file_sha256", "libraries", "plugin_sinks", "ran_init", "records_to",
+           "emit_file", "emit_payload", "file_sha256", "libraries", "plugin_sinks", "ran_init", "records_to",
            "reread", "run_tag", "sink_path", "sinks"]
