@@ -108,15 +108,114 @@ def _value(donor: Any) -> tuple[Any, Any]:
     return donor, None
 
 
+_CELL = None
+
+
+def cell_sites(address: str, kv_heads: int | None = None) -> list[tuple[int, str, int, int]]:
+    """``cache.L<l>.<k|v|kv>[kv<g>|kv*, row=<r>|<a>:<b>]`` -> ``(layer, tensor, row, kv)`` sites
+    (``kv`` = both tensors, ``kv*`` = every KV head, ``a:b`` = rows a..b-1). ``None`` when the
+    address is not a cache cell."""
+    import re
+
+    global _CELL
+    if _CELL is None:
+        _CELL = re.compile(r"cache\.L(?P<l>\d+)\.(?P<t>kv|k|v)\[kv(?P<g>\d+|\*),\s*"
+                           r"row=(?P<a>\d+)(?::(?P<b>\d+))?\]$")
+    m = _CELL.match(address.strip())
+    if m is None:
+        return None
+    layer = int(m["l"])
+    tensors = ["k", "v"] if m["t"] == "kv" else [m["t"]]
+    if m["g"] == "*":
+        if kv_heads is None:
+            raise ValueError("kv* needs the number of KV heads")
+        heads = list(range(kv_heads))
+    else:
+        heads = [int(m["g"])]
+    a = int(m["a"])
+    rows = list(range(a, int(m["b"]))) if m["b"] is not None else [a]
+    return [(layer, t, r, g) for t in tensors for r in rows for g in heads]
+
+
+def whatif_cells(run: Any, sites: Sequence[tuple[int, str, int, int]] | str, donors: Sequence[Any],
+                 consumer: Any, *, batch: int = 32, stepped_logits: Any = None,
+                 floor_spacings: float | None = None) -> dict[str, Any]:
+    """Multi-donor cache-cell interchange at the run's pending row (request
+    ``mdb-donors-whatif-cache-cells``): ``sites`` (``(layer, "k"|"v", row, kv)`` or a
+    ``cache.L..`` address, see ``cell_sites``) take each donor's values; one native batched
+    forward per chunk through ``sweep.cell_sweep`` (the edited cells are read by the pending row
+    only, as a staged ``set_cell`` is). A donor is a ``Run`` (its cache at the same sites is read,
+    committed state) or a dict ``{site: tensor}``. ``consumer`` is a ``Margin`` of the pending
+    row. Per donor: ``delta`` = edited margin - null margin (the chunk's own null arm), ``floor``
+    = ``verdict.margin_floor`` at the null (2 spacings of the run dtype at the larger logit) plus
+    the measured ``null_vs_stepped`` when ``stepped_logits`` is given; ``effect`` when
+    ``|delta| > floor`` else ``no effect`` (native only, no emulated chain); ``informative`` when
+    any patched cell differs bitwise from the base. Pooled with ``pooled``; ``n_flipped`` counts
+    donors whose margin has the other sign than the null's."""
+    from .forecast import Margin
+    from .sweep import Cell, cell_sweep
+    from .verdict import floors, margin_floor
+
+    if isinstance(sites, str):
+        parsed = cell_sites(sites, int(run.adapter.num_kv_heads))
+        if parsed is None:
+            raise ValueError(f"not a cache cell address: {sites!r}")
+        sites = parsed
+    if not isinstance(consumer, Margin):
+        raise ValueError("whatif_cells measures a margin M[a,b] of the pending row")
+    sites = [tuple(s) for s in sites]
+    base = {}
+    for layer, tensor, row, kv in sites:
+        base[(layer, tensor, row, kv)] = run.read_cache(layer, tensor, staged=False)[0, kv, row]
+    arms, info = [], []
+    for donor in donors:
+        if isinstance(donor, dict):
+            vals = {tuple(k): v for k, v in donor.items()}
+        else:
+            vals = {s: donor.read_cache(s[0], s[1], staged=False)[0, s[3], s[2]] for s in sites}
+        arms.append([Cell(s[0], s[1], s[2], s[3], vals[s]) for s in sites])
+        info.append(any(informative(base[s], vals[s]) for s in sites))
+    tokens = [consumer.a, consumer.b]
+    out = cell_sweep(run, arms, tokens=tokens, batch=batch, stepped_logits=stepped_logits)
+    extra = float(out["null_vs_stepped"] or 0.0)
+    null = out["null"][0]
+    dtype = run.read_cache(0, "k", staged=False).dtype
+    kw = {} if floor_spacings is None else {"spacings": floor_spacings}
+    floor = margin_floor(null.to(dtype), 0, 1, extra=extra, **kw)
+    m0 = float(null[0] - null[1])
+    rows, per = [], []
+    for i, lg in enumerate(out["logits"]):
+        chunk_null = out["null"][i // batch]
+        m_null = float(chunk_null[0] - chunk_null[1])
+        m = float(lg[0] - lg[1])
+        delta = m - m_null
+        verdict = EFFECT if abs(delta) > floor else NO_EFFECT
+        rows.append({"verdict": verdict, "informative": info[i]})
+        per.append({"donor": i, "verdict": verdict, "informative": info[i], "margin": m,
+                    "delta": delta, "floors": floors(delta, floor),
+                    "flipped": (m > 0) != (m_null > 0)})
+    return {"sites": len(sites), "consumer": consumer.text, "margin": m0, "floor": floor,
+            "null_vs_stepped": out["null_vs_stepped"], **pooled(rows),
+            "n_flipped": sum(p["flipped"] for p in per), "per_donor": per,
+            "basis": "native batched cell_sweep; effect when |delta| > floor (2 dtype spacings at "
+                     "the larger logit of the null + measured null_vs_stepped)"}
+
+
 def whatif(run: Any, address: str, donors: Sequence[Any], consumer: Any, *, op: str = "replace",
            mask: Any = None, selection: str | None = None, path: bool = False) -> dict[str, Any]:
     """``propagate.whatif`` once per donor value at ``address`` (``ValueRef`` from
     ``Pool.donors`` or ``Run.ref``, tensor or number); each verdict keeps its own P20 accounting
     and donor stamp; the pooled verdict says how many donors were informative. ``path=True``
-    also runs ``paths.paired`` per donor (total and frozen-selection effects)."""
+    also runs ``paths.paired`` per donor (total and frozen-selection effects). A ``cache.L..``
+    cell address goes to ``whatif_cells`` (replace only; donors are runs or site dicts)."""
     from .propagate import Edit
     from .propagate import whatif as one
 
+    if isinstance(address, str) and address.strip().startswith("cache."):
+        if op != "replace" or mask is not None or selection is not None or path:
+            raise ValueError("a cache-cell whatif takes replace donors only (no mask, selection "
+                             "or path)")
+        return {"address": address, **whatif_cells(run, address, donors, consumer)}
     rows, per = [], []
     for i, donor in enumerate(donors):
         value, origin = _value(donor)
@@ -163,5 +262,5 @@ def compare(run: Any, sides: Callable[[Any], tuple[Any, Any]], donors: Sequence[
             "columns": {name: pooled(rows) for name, rows in columns.items()}, "per_donor": per}
 
 
-__all__ = ["EFFECT", "NO_EFFECT", "RULE", "UNRESOLVED", "compare", "informative", "label",
-           "pooled", "stamp", "whatif"]
+__all__ = ["EFFECT", "NO_EFFECT", "RULE", "UNRESOLVED", "cell_sites", "compare", "informative",
+           "label", "pooled", "stamp", "whatif", "whatif_cells"]
