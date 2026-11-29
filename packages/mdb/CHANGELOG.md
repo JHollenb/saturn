@@ -2,7 +2,13 @@
 
 All notable changes to `mdb-runtime` (packages/mdb). The version number is set by the owner.
 
-## [Next breaking release] — `mdb.analysis` layout
+## [Unreleased]
+
+## [0.3.0] — 2026-11-29
+
+The `mdb.analysis` layout and the research split below break 0.2 import paths.
+
+### Breaking: `mdb.analysis` layout
 
 `mdb.analysis` is split into six sublayers, each importing only from the ones before it:
 `numerics < predict < measure < circuits < symbols < features`
@@ -72,7 +78,7 @@ monkeypatches a private global must patch the module that now holds the call sit
 `numerics.labels.num` now always delegates to `mdb.core.records.num`; the fallback copy kept
 for an old core is gone.
 
-## [Next breaking release] — research split to saturn-lab
+### Breaking: research split to saturn-lab
 
 Version number to be set by the owner. Recorded after `682dd16`; nothing in the `[Unreleased]`
 section below changes.
@@ -107,7 +113,7 @@ section below changes.
   `mdb-experiments` corpus and always skipped without it): saturn-lab
   `tests/test_records_v2_corpus.py`.
 
-## [Unreleased]
+### Other changes
 
 - `mdb.sinks` entry-point group: an installed package receives every sealed record (a factory
   returning an object with `write(record)` and optional `close()`), called once per record in

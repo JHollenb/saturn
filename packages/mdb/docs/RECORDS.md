@@ -108,6 +108,10 @@ and is skipped. A sink whose `write` raises gets one `RuntimeWarning` (later fai
 sink are silent) and keeps receiving records; sealing goes on either way. While
 `records.plugins` is empty no entry point is read.
 
+A sink may also have `file(record, path)`: `engine.checkpoint.save` to a path calls it once the
+checkpoint file is written (the record is sealed before the file exists), with the same copy and
+failure rules.
+
 ## Checkpoint records (`checkpoint-state`)
 
 A checkpoint (`run.dump`, `dbg.checkpoint`, `Run.checkpoint(durable=...)`; see
