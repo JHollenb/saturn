@@ -390,7 +390,7 @@ class Debugger:
         (the live one) join ``run``'s ledger, so ``circuit show ID`` still reads them and new
         ids continue after them; ``carried_circuits`` holds the ones that belong to an earlier
         run (a circuit record is sealed and independent of the run that built it)."""
-        from mdb.analysis import circuits
+        from mdb.analysis.circuits import build as circuits
 
         if self.live is None or self.live is run:
             return

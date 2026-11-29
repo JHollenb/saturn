@@ -10,7 +10,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis import circuits  # noqa: E402
+from mdb.analysis.circuits import build as circuits  # noqa: E402
 from mdb.analysis.measure.reads import head_mix, reads  # noqa: E402
 from mdb.analysis.numerics.accumulation import (  # noqa: E402
     PREMISE_FAILS,

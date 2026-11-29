@@ -14,7 +14,7 @@ torch-free; each op imports the analysis layer when it runs.
 - ``circuit CONSUMER [top=K] [depth=D]`` builds a circuit record; ``circuit test ID ref=NAME``
   patches it natively from a reference run (``ref=set:NAME``: a prompt set's per-component
   mean) and seals a ``circuit-test`` record; ``circuit show ID`` prints it as a walk
-  (``analysis.circuits``, ``analysis.circuit_test``).
+  (``analysis.circuits.build``, ``analysis.circuits.test``).
 - ``compare A B [consumer=C]``: base, A, B and A+B measured natively, effects and the
   interaction (``analysis.measure.compare``). A side is an edit ``ADDR=VALUE [op]`` or a checkpoint
   name (in memory, else durable).
@@ -389,7 +389,7 @@ def _reference(ctx, ref: str):
 
 
 def _circuit(ctx, target, id, top, depth, ref=None, node=None):  # noqa: A002 - the wire name
-    from mdb.analysis import circuits
+    from mdb.analysis.circuits import build as circuits
 
     run = ctx.run
     ledger = circuits.ledger(run)
@@ -726,7 +726,7 @@ def _seek(ctx, target):
     except ValueError as error:
         raise Refused(f"the stored recipe reaches {replayed.where}, but not {plain}: "
                       f"{error}") from None
-    from mdb.analysis import circuits
+    from mdb.analysis.circuits import build as circuits
 
     circuits.ledger(replayed).update(circuits.ledger(run))
     ctx.set_run(replayed)

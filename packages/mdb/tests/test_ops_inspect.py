@@ -289,7 +289,7 @@ def test_circuit_test_without_ref_is_refused_before_any_work(debugger):
 
 
 def circuits_tests(ctx, ident):
-    from mdb.analysis import circuits
+    from mdb.analysis.circuits import build as circuits
 
     return circuits.ledger(ctx.run)[ident].tests
 

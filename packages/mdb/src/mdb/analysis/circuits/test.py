@@ -60,10 +60,10 @@ from mdb.core.kinds import CIRCUIT_TEST, procedure
 from mdb.core.pointers import RecordError, check_bounded
 from mdb.core.records import num, seal_record
 
-from .measure.reads import layer_module
-from .numerics.finite import EXACT, MEASURED, f64
-from .predict.forecast import Logit, Margin, Refusal, run_session_id
-from .predict.propagate import Edit
+from ..measure.reads import layer_module
+from ..numerics.finite import EXACT, MEASURED, f64
+from ..predict.forecast import Logit, Margin, Refusal, run_session_id
+from ..predict.propagate import Edit
 
 SCHEMA = "mdb-circuit-test-v1"
 _PORT = re.compile(r"t(?P<row>\d+)\.L(?P<layer>\d+)\.(?P<port>\w+)")
@@ -283,8 +283,8 @@ def _read_row(run: Any, other: Any, row: int, ports: list[Port], label: str) -> 
 def from_run(run: Any, other: Any, name: str, ports: list[Port], consumer: Any) -> Reference:
     """Reference values from another run at its ``@last`` row; refused for this run itself,
     another model, or a reference that has not computed that row's logits."""
-    from .measure.compare import consumer_value
-    from .numerics.verdict import magnitude
+    from ..measure.compare import consumer_value
+    from ..numerics.verdict import magnitude
 
     if other is run:
         raise Refusal(f"reference {name} is this run: name another run (info runs)")
@@ -426,7 +426,7 @@ class _Calls:
 
 
 def _measured(run: Any, edits: list[Edit], consumer: Any) -> tuple[dict[str, Any], dict]:
-    from .measure.compare import measure
+    from ..measure.compare import measure
 
     started = time.perf_counter()
     with _Calls(run.adapter) as calls:
@@ -440,7 +440,7 @@ def _measured(run: Any, edits: list[Edit], consumer: Any) -> tuple[dict[str, Any
 
 
 def _spacing(magnitude_: float, dtype: Any) -> float:
-    from .numerics.verdict import spacing
+    from ..numerics.verdict import spacing
 
     return spacing(magnitude_, dtype)
 
@@ -454,7 +454,7 @@ def test(run: Any, circuit: Any, reference: Any, *, session_id: str | None = Non
     ``reference`` is another ``Run`` (``name`` names it) or, with ``prompts`` (item name, token
     ids) and ``reference=None``, the mean over a prompt set ``name``. Returns ``{result,
     record}``; the session (and the reference run's) is restored and checked unchanged."""
-    from .predict.propagate import state_digest
+    from ..predict.propagate import state_digest
 
     torch = _torch()
     consumer = circuit.consumer

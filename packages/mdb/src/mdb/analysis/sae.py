@@ -881,7 +881,7 @@ def circuit(run: Any, reader: Any, split: dict[str, Any], basis: FeatureBasis, *
     from mdb.core.pointers import RecordError, check_bounded
     from mdb.core.records import num, seal_record
 
-    from . import circuits as C
+    from .circuits import build as C
     from .measure.reads import claim, size
     from .predict.forecast import Refusal, run_session_id
 

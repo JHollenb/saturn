@@ -1,4 +1,4 @@
-"""``analysis.circuits`` on tiny Qwen2/Qwen3 (BF16 and FP32).
+"""``analysis.circuits.build`` on tiny Qwen2/Qwen3 (BF16 and FP32).
 
 Closure: at every node the children (retained, ``+N more`` and remainder) sum to the node, and
 the depth-1 nodes sum to the native consumer, to float64 roundoff, for a margin, a logit, a
@@ -10,7 +10,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis import circuits  # noqa: E402
+from mdb.analysis.circuits import build as circuits  # noqa: E402
 from mdb.analysis.predict.forecast import Logit, Margin, Refusal  # noqa: E402
 from mdb.analysis.predict.propagate import state_digest  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402

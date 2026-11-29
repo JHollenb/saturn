@@ -48,7 +48,7 @@ indirect share ``1 - direct_delta / native_delta`` (the part routed through late
 consumer no listed binding's reads carry, split into its parts: the embedding, MLP (and head
 bias) terms (``derived-exact``, P19), the attention not listed (the layers' native ``o`` read
 exactly, minus the listed reads), any edit of the residual stream, and the measured remainder
-with its rounding bound (``analysis.circuits``). ``accounting`` checks that the bindings
+with its rounding bound (``analysis.circuits.build``). ``accounting`` checks that the bindings
 partition every head's mass (the sum over all bindings equals ``sum_s p``); a broken partition
 is ``refused`` and so is ``Unbound``. With a project the table is sealed as ``symbol-table``
 records, one per page of at most ``PAGE`` bindings.
@@ -1180,7 +1180,7 @@ def _remainder_bound(rest: Any) -> dict[str, Any]:
 
 def _unbound_parts(run: Any, reader: Any, listed_effect: float) -> dict[str, Any]:
     """The consumer minus the listed bindings' reads, by part (see the module docstring)."""
-    from .circuits import terms, top_gap
+    from .circuits.build import terms, top_gap
 
     listed = terms(run, reader, 1, 1)
     native = float(f64(reader.native))
