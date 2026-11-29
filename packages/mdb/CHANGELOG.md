@@ -251,7 +251,10 @@ intended: the record says what ran. A project file is trusted less than the user
   (`Margin(a, a)`) instead of writing NaNs.
 - `circuit test`'s layer-call counters are marked as mdb's own hooks, so they no longer make the
   adapter copy the K/V cache on every transition (tiny Qwen2, 3 tests: 48 cache updates and
-  4128 bytes copied before, 12 and 384 after; margins unchanged; not measured on a real model).
+  4128 bytes copied before, 12 and 384 after; margins unchanged). On an RTX 4080 in bf16 a
+  circuit test is 5.7% and 5.1% faster on Qwen2.5-0.5B (32 and 256 tokens) and 5.3% and 2.7% on
+  Qwen3-0.6B-Base, 36 to 50 ms a test, with the same peak memory and identical margins
+  (`packages/mdb-experiments/results/circuit-test-hooks-20261128`).
 
 ### Deprecated
 
