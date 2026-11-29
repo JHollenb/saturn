@@ -69,6 +69,12 @@ class Key:
     help: str = ""
 
 
+# why a key marked project="no" is refused in a project file (a cloned repository's mdb.toml)
+USER_ONLY_WHY = {"records.plugins": "it would run plug-in code the project names",
+                 "serve.allow_hosts": "it names hosts mdb serve trusts",
+                 "repl.trusted_projects": "it says whose init files may run",
+                 "repl.history": "it names a file mdb writes"}
+
 KEYS: dict[str, Key] = {key.name: key for key in (
     Key("model.roots", "paths", (), ("MDB_MODEL_ROOTS", "LLM_MODELS_EXTRA_ROOT"), recorded=True,
         help="directories searched for checkpoints by name after the Hugging Face cache"),
@@ -364,9 +370,10 @@ def _file_layer(path: Path, label: str, table: dict[str, Any] | None = None) -> 
                                   f"{known})")
             checked = _check_value(f"{where}:{key.name}", key, value, base)
             if label == "project" and key.project == "no":
-                raise ConfigError(f"{where}:{key.name}: a project file may not set this (it names "
-                                  "a file mdb writes or a host it trusts); set it on the command "
-                                  "line, in the environment or in the user file")
+                why = USER_ONLY_WHY.get(key.name, "it names a file mdb writes")
+                raise ConfigError(f"{where}:{key.name}: a project file may not set this ({why}); "
+                                  "set it on the command line, in the environment or in the user "
+                                  "file")
             if label == "project" and key.project == "inside" and not _inside(checked, base):
                 raise ConfigError(f"{where}:{key.name}: {value!r} is outside the project "
                                   f"directory {base}; a project file names paths inside its "

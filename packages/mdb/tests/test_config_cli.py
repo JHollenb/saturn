@@ -40,6 +40,10 @@ def test_config_init_writes_a_template_that_checks(here, capsys):
     assert cli_main(["config", "init"]) == 0
     user = settings.user_file()
     assert user.is_file() and "schema = \"mdb-config-v1\"" in user.read_text()
+    shown = user.read_text().replace("# ", "")      # every key is in the template
+    for key in settings.KEYS:
+        section, name = key.split(".", 1)
+        assert f"[{section}]" in shown and f"\n{name} = " in shown, key
     assert cli_main(["config", "init"]) == 2                       # never overwrites
     assert "exists" in capsys.readouterr().err
     assert cli_main(["config", "init", "--project", str(here / "p")]) == 0

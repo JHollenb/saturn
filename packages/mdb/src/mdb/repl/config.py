@@ -20,8 +20,8 @@ from mdb.core import settings
 TEMPLATE = f'''# mdb configuration (docs/CONFIG.md). Precedence: command line > MDB_* environment >
 # MDB_CONFIG file > project mdb.toml > this user file > built-in defaults.
 # Relative paths are relative to this file's directory. A project mdb.toml may not set
-# repl.history, repl.trusted_projects or serve.allow_hosts, and its project.dir, records.sink,
-# storage.shared_tensor_store and repl.init stay inside its tree. Settings that change a verdict
+# repl.history, repl.trusted_projects, serve.allow_hosts or records.plugins, and its
+# project.dir, records.sink, storage.shared_tensor_store and repl.init stay inside its tree. Settings that change a verdict
 # (floors, recheck, lookahead, prefill, retain_rows, branch mode/batch, prereg, seed) are
 # refused here: pass them per call, where custody sees them.
 schema = "{settings.SCHEMA}"
@@ -40,6 +40,7 @@ schema = "{settings.SCHEMA}"
 # sink = "records/"                      # a file, a directory, or a name with {{run}}
 # append = false
 # payloads = true
+# plugins = []                           # installed mdb.sinks entry points, or ["all"]; not in a project file
 
 [custody]
 # kernel_path = "stepped"

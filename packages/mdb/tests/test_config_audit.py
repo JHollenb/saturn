@@ -66,11 +66,15 @@ def test_project_file_paths_inside_the_tree_are_fine(repo):
     ('[repl]\nhistory = "~/.victimrc"\n', "repl.history"),
     ('[serve]\nallow_hosts = ["evil.example"]\n', "serve.allow_hosts"),
     ('[repl]\ntrusted_projects = ["."]\n', "repl.trusted_projects"),
+    ('[records]\nplugins = ["all"]\n', "records.plugins"),
 ])
 def test_project_file_may_not_set_user_only_keys(repo, text, key):
     _write(repo / "mdb.toml", text)
-    with pytest.raises(ConfigError, match=f"mdb.toml:{key}: a project file may not set this"):
+    with pytest.raises(ConfigError, match=f"mdb.toml:{key}: a project file may not set this") as e:
         _resolve()
+    assert settings.USER_ONLY_WHY[key] in str(e.value)
+    if key == "records.plugins":
+        assert "plug-in code" in str(e.value) and "host" not in str(e.value)
 
 
 def test_user_file_and_environment_may_set_them(repo, monkeypatch):
