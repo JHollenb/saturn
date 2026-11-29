@@ -42,7 +42,7 @@ Declaring candidate sets on the REPL: `candidates countries = countries.json`, `
 ## Caveats that the columns encode
 
 - `mass` and `to_consumer` stay exact and partition the head mass and the consumer; t0 cannot be removed from them without breaking the sum. The discounted forms (`contrast`, `mass_nonsink`) are added beside them.
-- `mask_delta` is a direct-path quantity: the change of the consumer's direct term if that one read were masked with renormalisation, every other input held. On FT1 it was within 2 bf16 spacings of the native mask on 6/32 items (measured, `next/ft1-full-summary.json`). It is not the native mask effect.
+- `mask_delta` is a direct-path quantity: the change of the consumer's direct term if that one read were masked with renormalisation, every other input held. On FT1 it was within 2 bf16 spacings of the native mask on 6/32 items (measured by the developers on a real model). It is not the native mask effect.
 - `share` flips sign with a negative margin; `share_of_abs` divides by `|consumer_total|` instead.
 - A co-readout projects out the whole span of the other set (or its top-k principal directions with `:K`), not one direction. Projecting one direction leaves the true country in the write (measured on a real model). The removed part's own readout is reported as the lexical null, and `counts` is true only when the projected readout names the truth and the removed part alone does not.
 - `causal` is measured with batch-1 stepped arms from a fresh prefix cache. The floor is the null arm's difference from the run's own stepped consumer. The `mask` and `zero` forms are the same number at the reader row (zeroing `p[h, j, s]` and zeroing `v_s` give the same row-j output). The column refuses a run that carries edits.
@@ -75,9 +75,12 @@ Declaring candidate sets on the REPL: `candidates countries = countries.json`, `
 ## Machine bindings (`mdb.machines`, 2026-11-16)
 
 `mdb.machines.x86` (a binary run on torchx86 lanes) emits `symbol-table` pages with schema `mdb-symbol-table-v1` and
-`where: bin:<program>`. The body adds `consumer` (y = the bytes of the last write syscall plus the exit code), `machine`
-(backend, program, image sha256, T) and `method` (the PREREG method string and its parameters), and an `unbound`
-block (`dead_cells`, `dead_weight`, `uninformative_cells`, `cells`). Each binding row is one merged web of cells:
+`where: bin:<program>`. The body adds `consumer` (y = the bytes of the last write syscall plus the exit code), `page`
+(`offset`, `limit` 16, `total` bindings), `machine` (`T` ticks, `donors` count, `lanes` run), `method` (`spec`, the
+method string, and `cell`, the cell rule) and an `unbound` block (`dead_cells`, `dead_weight`, `uninformative_cells`,
+`cells`). The program and its image sha256 are in the record's model identity (`{kind: "x86-64-binary", program,
+image_sha256}`; session id `x86:<program>:<sha256[:12]>`, execution `{backend: "torchx86", lanes: "batched"}`), not
+in the body. Each binding row is one merged web of cells:
 
 | Column | Type | Authority | Meaning |
 |---|---|---|---|
@@ -89,14 +92,16 @@ block (`dead_cells`, `dead_weight`, `uninformative_cells`, `cells`). Each bindin
 | `definitions` | list | structural | the cells in the address grammar, e.g. `0x401033#0.mem[0x600010+3:1]`, first 8 |
 | `lifetime` | object | measured | `first`, `last` (ticks), `instructions`, `loop_iterations` (back edges crossed) |
 | `readers` | list | measured | `<pc>#<k>:<edge>`, edge data/addr/ctrl, first 8 |
-| `causal` | object | measured | `status: intervened`, `donors` (informative donor lanes) and `effect_donors` (lanes that changed y) |
+| `causal` | object | measured | `status: intervened`, `verdict: effect`, `donors` (informative donor lanes) and `effect_donors` (lanes that changed y) |
 | `cells_full` | blob | | every cell (`[site, def, kill, bits]`), definition, reader and slot when a list is cut |
 
 `kinds.SYMBOL_TABLE` allows bare numbers at `bindings.*.cells.**`, `bindings.*.n_cells`, `bindings.*.weight`,
 `bindings.*.lifetime.**`, `bindings.*.cells_full.**`, `unbound.**`, `machine.**` and `method.**`; every other count
 is `num(value, authority)`. The circuit map (`mdb-circuit-map-v1`, `circuit-map` record) has one slot per binding
-and typed edges `{src, dst, type: data|addr|ctrl, donors}` measured by this backend's own patch transfers (`dst`
-is a binding or `y`); edges are total effects, not direct ones.
+and typed edges `{src, dst, kind, counts}` measured by this backend's own patch transfers (`dst` is a binding or
+`y`; `counts` = `{data, addr, ctrl}` lane counts, `kind` the strongest present of ctrl, addr, data); edges are total
+effects, not direct ones. The record holds the first 64 edges inline, the map's `digest`, and the whole map as a
+`payload` blob.
 
 ## Circuit maps
 
