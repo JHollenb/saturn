@@ -109,6 +109,12 @@ section below changes.
 
 ## [Unreleased]
 
+- `mdb.sinks` entry-point group: an installed package receives every sealed record (a factory
+  returning an object with `write(record)` and optional `close()`), called once per record in
+  `custody.emit` after the file sinks, each with its own deep copy. Off by default:
+  `records.plugins` / `MDB_RECORDS_PLUGINS` (names or `all`; not from a project file) turns it
+  on. A sink that fails to load or raises is warned about once and sealing goes on. Nothing is
+  looked up while the setting is empty. See `docs/RECORDS.md`.
 - `donors.whatif` accepts KV-cache cell addresses (`whatif_cells`, `cell_sites`): the cells
   are swapped for each donor's values through `sweep.cell_sweep`, with a per-donor verdict.
 - `analysis.why_frames`: frame logic for a held-effect backtrace (residual units, chain and

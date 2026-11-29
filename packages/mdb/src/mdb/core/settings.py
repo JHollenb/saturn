@@ -88,6 +88,9 @@ KEYS: dict[str, Key] = {key.name: key for key in (
         help="add to a sink file another run wrote"),
     Key("records.payloads", "bool", True, ("MDB_RECORDS_PAYLOADS",),
         help="also write large payloads to the sink"),
+    Key("records.plugins", "strs", (), ("MDB_RECORDS_PLUGINS",), project="no",
+        help="installed mdb.sinks entry points that receive every sealed record (names, or "
+             "all); none by default"),
     Key("custody.kernel_path", "str", None, ("MDB_CUSTODY_KERNEL_PATH", "MDB_KERNEL_PATH"),
         recorded=True, help="kernel path named in every record's custody block"),
     Key("serve.host", "str", DEFAULT_HOST, ("MDB_SERVE_HOST",), help="mdb serve bind host"),

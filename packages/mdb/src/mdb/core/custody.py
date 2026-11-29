@@ -35,6 +35,10 @@ act inside ``records.seal_record``:
   to it as one ``{"mdb_payload": ...}`` line, so the full payload (per-arm probe values) is sealed
   in the file; ``Sink.load_json(pointer)`` reads it back sha256-checked. Records are unchanged:
   a sink never alters a record's id.
+* plug-in sinks: installed ``mdb.sinks`` entry points (``core.plugins``) named by
+  ``records.plugins`` (``MDB_RECORDS_PLUGINS``: names or ``all``; default none) receive every
+  sealed record after the file sinks, in ``emit``, each as its own deep copy. A plug-in that
+  fails to load or raises is warned about once and skipped; sealing goes on.
 
 The environment can declare custody for a job payload with no code change: ``MDB_SCRIPT`` and
 ``MDB_PREREG`` (paths) and the kernel path (``custody.kernel_path`` of ``mdb.core.settings``:
@@ -56,6 +60,7 @@ from __future__ import annotations
 
 import contextlib
 import contextvars
+import copy
 import hashlib
 import json
 import os
@@ -531,14 +536,80 @@ def attach_custody(kind: str, body: dict[str, Any], run: Any = None) -> dict[str
     return body if block is None else {**body, "custody": block}
 
 
+_PLUGINS: dict[str, Any] = {}     # mdb.sinks name -> its sink object (None: it failed to load)
+_PLUGIN_WARNED: set[str] = set()
+
+
+def _plugin_warn(name: str, what: str, error: BaseException | None = None) -> None:
+    if name in _PLUGIN_WARNED:
+        return
+    _PLUGIN_WARNED.add(name)
+    import warnings
+
+    tail = "" if error is None else f": {type(error).__name__}: {error}"
+    warnings.warn(f"mdb record sink {name!r} {what}{tail}; records still seal", RuntimeWarning,
+                  stacklevel=3)
+
+
+def _close_plugins() -> None:
+    for name, sink in list(_PLUGINS.items()):
+        close = getattr(sink, "close", None)
+        if close is None:
+            continue
+        try:
+            close()
+        except Exception as error:
+            _plugin_warn(name, "failed to close", error)
+
+
+def plugin_sinks() -> list[tuple[str, Any]]:
+    """``[(name, sink)]`` of the ``mdb.sinks`` entry points ``records.plugins`` names (``all``:
+    every installed one), each made once per process. Nothing is imported while the setting is
+    empty (the default). A name that is not installed or whose factory raises is warned about
+    once and skipped."""
+    wanted = _settings().current().get("records.plugins")
+    if not wanted:
+        return []
+    from . import plugins
+
+    found = plugins.entries(plugins.SINK_GROUP)
+    if not _PLUGINS:
+        import atexit
+
+        atexit.register(_close_plugins)
+    out = []
+    for name in (sorted(found) if "all" in wanted else wanted):
+        if name not in _PLUGINS:
+            _PLUGINS[name] = None
+            if name not in found:
+                _plugin_warn(name, f"is not installed (mdb.sinks: {', '.join(found) or 'none'})")
+                continue
+            try:
+                _PLUGINS[name] = found[name].load()()
+            except Exception as error:
+                _plugin_warn(name, "failed to load", error)
+                continue
+        if _PLUGINS[name] is not None:
+            out.append((name, _PLUGINS[name]))
+    return out
+
+
 def emit(record: dict[str, Any]) -> None:
-    """Hand a sealed record to every open sink (``records.seal_record`` calls this)."""
+    """Hand a sealed record to every open sink (``records.seal_record`` calls this), then to
+    every enabled ``mdb.sinks`` plug-in. A plug-in gets its own deep copy (it cannot change the
+    record the caller holds; measured cheaper than the canonical JSON sealing already did); one
+    that raises is warned about once and the record is sealed all the same."""
     _from_env()
     for sink in list(_SINKS):
         sink.write(record)
+    for name, sink in plugin_sinks():
+        try:
+            sink.write(copy.deepcopy(record))
+        except Exception as error:
+            _plugin_warn(name, "failed to write a record", error)
 
 
 __all__ = ["CORE_LIBRARIES", "INTEROP_LIBRARIES", "PAYLOAD_SCHEMA", "SCHEMA", "Sink",
            "attach_custody", "checkpoint_origin", "clear", "config_block", "from_checkpoint", "current", "custody", "declare", "emit",
-           "emit_payload", "file_sha256", "libraries", "ran_init", "records_to", "reread", "run_tag",
-           "sink_path", "sinks"]
+           "emit_payload", "file_sha256", "libraries", "plugin_sinks", "ran_init", "records_to",
+           "reread", "run_tag", "sink_path", "sinks"]
