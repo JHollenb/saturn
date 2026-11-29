@@ -3,6 +3,7 @@
 // indices, shapes, counts, clock positions) renders as a Count; any other bare number is
 // refused ("no evidence class") rather than printed.
 import { useState } from 'react';
+import { NeuronpediaLink } from './NeuronpediaLink';
 import { asNum } from './evidence';
 import { STRUCTURAL_KEYS } from '../api/types.gen';
 import { Count, NumView } from './NumView';
@@ -59,6 +60,8 @@ function Node({
       />
     );
   }
+  if (keyName === 'neuronpedia' && typeof value === 'object' && !Array.isArray(value))
+    return <NeuronpediaLink value={value} />;
   if (typeof value === 'string')
     return <span className="mono json-str">{JSON.stringify(value)}</span>;
   if (typeof value === 'boolean') return <span className="mono">{String(value)}</span>;

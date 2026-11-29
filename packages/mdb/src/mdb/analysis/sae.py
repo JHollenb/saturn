@@ -195,7 +195,8 @@ class FeatureBasis:
     def describe(self) -> dict[str, Any]:
         return {"name": self.name, "layer": self.layer, "site": self.site, "k": self.k,
                 "d_model": self.d_model, "d_sae": self.d_sae, "source": dict(self.source),
-                "saelens": saelens_ref(self.source.get("repo"), self.layer, self.port)}
+                "saelens": {**saelens_ref(self.source.get("repo"), self.layer, self.port),
+                            **self.source.get("saelens", {})}}
 
     def to_saelens(self, device: str = "cpu") -> Any:
         """The same dictionary as a SAELens ``TopKSAE`` (``sae_lens`` 6.x), built the way SAELens's
@@ -325,7 +326,8 @@ class TranscoderBasis:
                 "reads": f"L{self.layer}.{self.read_port}",
                 "writes": f"L{self.layer}.{self.write_port}", "activation": "relu",
                 "d_model": self.d_model, "d_sae": self.d_sae, "source": dict(self.source),
-                "saelens": {"hook_name": f"blocks.{self.layer}.mlp.hook_in",
+                "saelens": {**self.source.get("saelens", {}),
+                             "hook_name": f"blocks.{self.layer}.mlp.hook_in",
                             "hook_name_out": f"blocks.{self.layer}.hook_mlp_out",
                             "architecture": "transcoder (mwhanna layout)",
                             "apply_b_dec_to_input": False},
@@ -420,7 +422,8 @@ class TranscoderSet:
             info["sha256"] = _sha256(path)
         self.hashes[layer] = info
         basis = TranscoderBasis(self.name, layer, state["W_enc"], state["b_enc"], state["W_dec"],
-                                state["b_dec"], {"set": self.name, "path": path, **info})
+                                state["b_dec"], {"set": self.name, "path": path, **info,
+                                                **_link_metadata(self.config, layer)})
         self._loaded[layer] = basis
         while len(self._loaded) > max(1, self.cache):
             self._loaded.popitem(last=False)
@@ -477,6 +480,25 @@ _SAELENS_RELEASES = {
     "Qwen/SAE-Res-Qwen3-8B-Base-W64K-L0_100": ("qwen-scope-3-8b-base-w64k-l100",
                                                "Qwen/Qwen3-8B-Base"),
 }
+
+
+def _link_metadata(config: dict[str, Any], layer: int) -> dict[str, Any]:
+    """Local config metadata: per-layer identities, plus a declared SAELens release."""
+    out: dict[str, Any] = {}
+    ids = config.get("neuronpedia_ids", {})
+    identity = ids.get(f"layer{layer}") if isinstance(ids, dict) else None
+    if identity is not None:
+        out["neuronpedia_id"] = identity
+    # Use the standard SAELens field for a single, explicitly layer-bound dictionary.
+    metadata = config.get("metadata", {})
+    if isinstance(metadata, dict) and metadata.get("hook_layer") == layer:
+        if metadata.get("neuronpedia_id") is not None:
+            out.setdefault("neuronpedia_id", metadata["neuronpedia_id"])
+    release = config.get("saelens_release")
+    sae_ids = config.get("saelens_ids", {})
+    if release and isinstance(sae_ids, dict) and f"layer{layer}" in sae_ids:
+        out["saelens"] = {"release": release, "sae_id": sae_ids[f"layer{layer}"]}
+    return out
 
 
 def saelens_ref(repo: str | None, layer: int, port: str) -> dict[str, Any]:
@@ -642,7 +664,8 @@ class SaeSet:
                 info["manifest_match"] = info["sha256"] == listed
         self.hashes[layer] = info
         source = {"set": self.name, "path": path, "revision": self.revision,
-                  "repo": self.config.get("hf_repo_id"), **info}
+                  "repo": self.config.get("hf_repo_id"), **info,
+                  **_link_metadata(self.config, layer)}
         basis = FeatureBasis(self.name, layer, self.port, self.k, state["W_enc"],
                              state["b_enc"], state["W_dec"], state["b_dec"], source)
         self._loaded[layer] = basis

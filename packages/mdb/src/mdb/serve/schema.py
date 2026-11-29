@@ -37,7 +37,7 @@ STRUCTURAL_KEYS = (
     # snake_case keys of stored record bodies, symbol bindings and state clocks (indices, ids and
     # counts; every one holds only non-negative ints in real data, never a measurement):
     "attention_selector", "contrast", "decision", "edges", "kv_group", "kv_head", "left", "right",
-    "local_clock", "logical_step", "native_payload_reads", "native_transition_index", "neuron",
+    "local_clock", "logical_step", "native_payload_reads", "native_transition_index", "neuron", "feature",
     "nodes", "own_tokens", "query_head", "receiver_row", "repeated_argument_groups", "row", "size",
     "source_row", "src", "steps", "stride", "token_id", "token_ids", "tokens",
     "torch_num_threads", "transition", "n",

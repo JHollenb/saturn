@@ -18,7 +18,6 @@ pytest.importorskip("fastapi")
 pytest.importorskip("httpx")
 
 from fastapi.testclient import TestClient  # noqa: E402
-
 from mdb.serve.app import create_app  # noqa: E402
 from mdb.serve.views.common import ViewError  # noqa: E402
 from mdb.serve.views.records import stored_body  # noqa: E402
@@ -108,6 +107,26 @@ def test_stored_refuses_a_missing_record(client):
     sid = _session(client)["id"]
     response = client.get(f"/api/v1/s/{sid}/stored/no-such-record")
     assert response.status_code == 404 and response.json()["refused"] == "not_found"
+
+
+def test_durable_checkpoints_are_declared_in_a_fresh_recorded_reader(tmp_path):
+    from mdb.ops.debugger import open_tiny
+
+    root = tmp_path / "checkpoint-project"
+    dbg = open_tiny(project=root, session="checkpoint-demo")
+    run = dbg.run([1, 5, 9])
+    dbg.checkpoint(run, "start")
+    code = """
+import sys
+from mdb.serve.recorded import Recorded
+rows = Recorded(sys.argv[1]).model('checkpoint-demo').records()
+assert len(rows) == 1, rows
+assert rows[0]['kind'] == 'checkpoint', rows
+assert not rows[0].get('unreadable'), rows
+"""
+    done = subprocess.run([sys.executable, "-c", code, str(root)],
+                          capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
 
 
 def test_stored_refuses_kinds_it_does_not_draw():

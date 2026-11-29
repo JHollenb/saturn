@@ -36,7 +36,7 @@ Structural fields (names, rows, token ids, counts) are plain values. In the fram
 | `finite="zero"\|donor run` | (Python only) | `finite` per listed binding: key-cell credit and the indirect parts under an edit of its cells |
 | `interactions=[name, ...]` (2..12) | (Python only) | `report.interactions`: Moebius terms of joint edits |
 | `ledger="all"\|"A:B"\|"R"` | (Python only) | `report.ledger`: one mass scalar per listed binding and reader row |
-| `components=[ComponentBinding]`, `neuronpedia={...}` | (Python only) | `report.components`: feature bindings |
+| `components=[ComponentBinding]`, `neuronpedia={...}` | (Python creates bindings; browser displays saved graphs) | `report.components`: feature bindings and Neuronpedia links |
 | `store=` | (the project's store) | `full` blob pointer for bindings past 64 rows/definitions |
 
 `contrast`, `mask_delta`, `share` and `share_of_abs` are added whenever the consumer is a scalar (a margin or a logit). `position`, `is_sink`, `token_class` and `pieces_of_word` are added to token rows (`token_class`/`pieces_of_word` need a tokenizer). `first_subword_of` is added to token rows when word-built candidate sets are read.
@@ -79,7 +79,7 @@ Two captures of one prompt: the run (native, at `t<j>.logits`) and the same toke
 | pyvene spec, residual | `model.layers[l].output` (h_out) / `block_input` (h), unit `pos` | | measured the same way |
 | pyvene spec, key cell | | | no counterpart: pyvene's key components are k_proj's output, before k_norm and RoPE |
 | circuit-tracer nodes | feature `{l}_{f}_{pos}`, error `0_{l}_{pos}`, token `E_{tok}_{pos}`, logit `{L+1}_{tok}_{pos}` | | measured: equal to circuit-tracer 0.5.0's `Node` ids; its Qwen3 mapping's `mlp.hook_in`, `mlp.hook_out` and embed modules hold mdb's `t<r>.L<l>.n`, `t<r>.L<l>.m` and `t<r>.emb` (fp32 rounding). Import needs `interop.circuit_tracer_names.import_circuit_tracer()` under huggingface_hub 1.x; attribution itself is not checked under transformers 5.x |
-| Neuronpedia URL | | | supplied: built only from a caller-given `{release/sae_id: {model, source}}` mapping |
+| Neuronpedia URL | | | supplied: explicit `{release/sae_id: {model, source}}` mapping, local SAE metadata, then installed SAELens registry; automatic links include `origin` |
 
 ## Record kinds
 

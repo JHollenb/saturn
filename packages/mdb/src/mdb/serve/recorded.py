@@ -325,6 +325,7 @@ class SessionModel:
         not declared, or that fails verification, becomes a placeholder carrying ``unreadable``
         (shown as unresolved). Absent tables read as empty. Sorted by (kind, id): the two tables
         share no insertion order."""
+        from ..core import recipe as _recipe  # noqa: F401 -- durable checkpoint records
         from ..core import records as core_records  # declares the core kinds ("occurrence")
         from ..core.index import get_record
 

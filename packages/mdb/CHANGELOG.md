@@ -4,6 +4,16 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
 
 ## [Unreleased]
 
+- Neuronpedia links resolve offline from explicit overrides, layer-bound SAE metadata, or
+  exact entries in the installed SAELens registry (`saelens` extra). Automatically resolved
+  links retain their metadata origin; registry resolutions include the file sha256. No ids
+  are guessed and nothing is downloaded. Existing explicit-mapping link records are unchanged.
+- Live/recorded symbol tables display feature → carrier → consumer graphs, with Neuronpedia
+  links, fixed-readout shares, error components and rounding terms. Graph-node and JSON
+  inspectors render recorded Neuronpedia metadata as external feature links.
+- Example 08 demonstrates the browser links with a model-free, explicitly illustrative
+  preview and a local-model capture workflow. See `examples/08-neuronpedia-links/README.md`.
+
 Config files. With no config file, nothing changes: `examples/00-hello-tiny` prints the same
 record id (`d0c1d6c733c4bfa1` with torch 2.13 and transformers 5.13.1), and so does a config
 file that holds only locations (serve, history, sink, project directory, storage). When a

@@ -8,6 +8,7 @@ import type { LiveCircuit } from '../../api/types.gen';
 import { EvidenceMark } from '../../chrome/EvidenceMark';
 import { Count } from '../../chrome/NumView';
 import { OpValue } from '../../chrome/OpValue';
+import { NeuronpediaLink } from '../../chrome/NeuronpediaLink';
 import { markStyle } from '../../chrome/evidence';
 import { at, int, isRec, seekable, srcOf, str, strs, valOf, type Rec } from '../../chrome/labelled';
 import type { CircuitEntry, FocusRead, Slot } from '../../state/inspect';
@@ -777,8 +778,8 @@ function GraphLegend({ readOnly = false }: { readOnly?: boolean }) {
       </span>{' '}
       · width ∝ |exact contribution| · <EvidenceMark ev="measured" /> measured{' '}
       <EvidenceMark ev="derived-exact" /> derived · rounded box: +N more (their Σ) · diamond:
-      remainder (measured, with its bound; never dropped) · ▸ paged: children examined, stored as
-      a page (fetched on expand; not +N more, which is a sum never expanded) · square: consumer
+      remainder (measured, with its bound; never dropped) · ▸ paged: children examined, stored as a
+      page (fetched on expand; not +N more, which is a sum never expanded) · square: consumer
       {readOnly
         ? ' · arrows walk (recorded: no seek, no test)'
         : ' · after a test: ✕R patched from the reference in the knock-out (circuit), ✕C in the keep-only (complement) · arrows walk, Enter asks to seek'}
@@ -808,6 +809,7 @@ function NodeLine({
     <div className="circuit-node-line" data-testid="circuit-node-line">
       <strong>{p.node.name}</strong> <span className="faint">{p.node.kind}</span>{' '}
       <code>{p.node.address}</code> <OpValue value={p.node.value} what="value" />
+      {p.node.raw.neuronpedia !== undefined && <NeuronpediaLink value={p.node.raw.neuronpedia} />}
       {p.node.raw.bound !== undefined && (
         <>
           {' '}
@@ -889,7 +891,13 @@ const TEST_KNOWN = new Set([
 export const NEEDS_REF =
   'circuit test patches the circuit from a reference run (zero-ablation is not offered, issue M4): pick another run of this debugger, or type set:NAME for a prompt set mean';
 
-function TestPanel({ entry, testSlot, act, busy, runs = [] }: { entry: CircuitEntry } & CircuitViewProps) {
+function TestPanel({
+  entry,
+  testSlot,
+  act,
+  busy,
+  runs = [],
+}: { entry: CircuitEntry } & CircuitViewProps) {
   const running = testSlot.state === 'running';
   const test = entry.test;
   const [ref, setRef] = useState<string>(runs[0] ?? '');
@@ -1025,9 +1033,11 @@ export function TestResult({ test }: { test: Rec }) {
       )}
       <div data-testid="test-reading">
         reading: knock-out {str(reading.knockout) ?? '?'}; {str(reading.keep_vs_base) ?? '?'};{' '}
-        {str(reading.keep_vs_ref) ?? '?'} <span className="faint">(one spacing{' '}
-        <OpValue value={at(test, 'resolution', 'spacing')} what="spacing" />{' '}
-        {str(at(test, 'resolution', 'dtype')) ?? ''}; {str(reading.rule) ?? ''})</span>
+        {str(reading.keep_vs_ref) ?? '?'}{' '}
+        <span className="faint">
+          (one spacing <OpValue value={at(test, 'resolution', 'spacing')} what="spacing" />{' '}
+          {str(at(test, 'resolution', 'dtype')) ?? ''}; {str(reading.rule) ?? ''})
+        </span>
       </div>
       {notes.map(([k, v]) => (
         <div key={k} className="faint" data-field={k}>

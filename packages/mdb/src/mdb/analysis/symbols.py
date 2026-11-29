@@ -834,7 +834,8 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
       (e.g. measured IIA).
     * ``components``: ``components.ComponentBinding`` items (feature bindings): a separate
       ``components`` section with per-feature activation, direct effect, content, SAELens ids
-      and a Neuronpedia link from the supplied ``neuronpedia`` id mapping.
+      and Neuronpedia links resolved offline (explicit mapping, basis metadata, then the
+      installed SAELens registry).
     * ``finite`` (``"zero"`` or a donor run, scalar consumer): per binding on this page a
       ``finite`` cell (``symbol_finite.split``): its cells edited to zero (or to the donor's),
       the key-cell credit (routing / payload / interaction per attention output) and the
@@ -1161,7 +1162,8 @@ def _component_row(run: Any, cb: Any, consumer: Any, sets: Any, tokenizer: Any,
         entry["saelens"] = {"release": ref.get("release"), "sae_id": ref.get("sae_id"),
                             "hook_name": ref.get("hook_name"), "feature": f}
         entry["neuronpedia"] = neuronpedia_url(neuronpedia, ref.get("release"),
-                                               ref.get("sae_id"), f)
+                                               ref.get("sae_id"), f,
+                                               metadata=(cb.basis or {}).get("source"))
         if (cb.basis or {}).get("transcoder"):
             entry["ct_node"] = ct_node(cb.layer, cb.row, f)
     row["kind"] = "feature"

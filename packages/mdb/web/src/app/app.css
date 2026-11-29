@@ -954,6 +954,11 @@ td.n .op-summary > span {
   overflow: auto;
 }
 
+/* Keep both recorded graphs reachable when the timeline and Records share a short window. */
+.app-centre-stack {
+  grid-template-rows: minmax(180px, 1fr) minmax(300px, 2fr);
+}
+
 .recorded-picker {
   display: flex;
   flex-wrap: wrap;
@@ -968,4 +973,44 @@ td.n .op-summary > span {
 
 .recorded-origin {
   margin-bottom: 4px;
+}
+
+/* Dictionary components remain distinct from native circuit nodes. */
+.feature-graph {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+.feature-graph-sources {
+  display: grid;
+  gap: 6px;
+  min-width: 260px;
+}
+.feature-graph-node {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 8px;
+  min-width: 150px;
+}
+.feature-graph-node a {
+  margin-left: 8px;
+}
+
+.symbols-result {
+  container-type: inline-size;
+}
+@container (max-width: 650px) {
+  .feature-graph {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .feature-graph > span {
+    align-self: center;
+    transform: rotate(90deg);
+  }
+  .feature-graph-sources {
+    min-width: 0;
+  }
 }
