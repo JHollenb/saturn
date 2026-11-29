@@ -22,7 +22,7 @@ from mdb.analysis.numerics import (
     finite,  # noqa: E402
     labels,  # noqa: E402
 )
-from mdb.analysis.predict.explain import capture_row  # noqa: E402
+from mdb.analysis.predict.capture import capture_row  # noqa: E402
 from mdb.engine.ports import PortEdit  # noqa: E402
 
 CASES = [(family, dtype) for family in ("qwen2", "qwen3", "llama", "mistral")

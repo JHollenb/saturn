@@ -23,7 +23,12 @@ from mdb.analysis.circuits import build as circuits  # noqa: E402
 from mdb.analysis.measure import compare, reads  # noqa: E402
 from mdb.analysis.measure.readout import layer_module  # noqa: E402
 from mdb.analysis.numerics import finite  # noqa: E402
-from mdb.analysis.predict import explain, forecast, verify  # noqa: E402
+from mdb.analysis.predict import (  # noqa: E402
+    capture,  # noqa: E402
+    explain,
+    forecast,
+    verify,
+)
 from mdb.analysis.predict import whatif as _whatif  # noqa: E402
 from mdb.analysis.predict.consumers import Margin  # noqa: E402
 from mdb.analysis.predict.plan import Edit  # noqa: E402
@@ -77,7 +82,7 @@ def _embedding(run):
 def test_readout_and_embedding_rows_are_indexed_then_cast(run, casts):
     head, embedding = run.adapter.model.lm_head.weight, _embedding(run)
     explain.explain_margin(run, 4, 9)
-    explain.explain_port(explain.captures_from_run(run), 0, "h")
+    explain.explain_port(capture.captures_from_run(run), 0, "h")
     circuits.build(run, MARGIN, top=2, depth=1)
     symbols.table(run, consumer=MARGIN)
     whole = [where for x, where in casts if x is head or x is embedding]

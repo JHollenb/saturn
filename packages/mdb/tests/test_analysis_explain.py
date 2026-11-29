@@ -27,7 +27,10 @@ from test_analysis_finite import (  # noqa: E402
 )
 
 from mdb.analysis.numerics import finite  # noqa: E402
-from mdb.analysis.predict import explain  # noqa: E402
+from mdb.analysis.predict import (
+    capture,  # noqa: E402
+    explain,  # noqa: E402
+)
 from mdb.engine.ports import PortEdit, program_for  # noqa: E402
 from mdb.engine.run import Run  # noqa: E402
 
@@ -60,7 +63,7 @@ def bundle(request):
     torch.set_num_threads(1)
     adapter = DecoderAdapter(tiny(family, dtype), granularity="operation")
     return {"case": "-".join(request.param), "dtype": dtype, "adapter": adapter,
-            "base": explain.capture_row(adapter, PROMPT)}
+            "base": capture.capture_row(adapter, PROMPT)}
 
 
 def walk(node):
@@ -113,8 +116,8 @@ def test_explain_margin_terms_follow_a_layer_edit(bundle):
     case, adapter, base = bundle["case"], bundle["adapter"], bundle["base"]
     a, b = PAIRS[0]
     before = explain.explain_margin(base, a, b)
-    flipped = explain.capture_row(adapter, PROMPT, edits={1: [PortEdit("o", -1.0, "scale")]})
-    doubled = explain.capture_row(adapter, PROMPT, edits={2: [PortEdit("m", 2.0, "scale")]})
+    flipped = capture.capture_row(adapter, PROMPT, edits={1: [PortEdit("o", -1.0, "scale")]})
+    doubled = capture.capture_row(adapter, PROMPT, edits={2: [PortEdit("m", 2.0, "scale")]})
     u0 = unnormalised(before)
     for caps, layer, port, factor in ((flipped, 1, "attn", -1.0), (doubled, 2, "mlp", 2.0)):
         out = explain.explain_margin(caps, a, b)
@@ -145,7 +148,7 @@ def test_explain_margin_first_order_column_is_labelled_local(bundle):
     for primal in column["consumer_primal_minus_native"]:
         assert abs(labelled(primal, "measured")) <= ETA_REL[bundle["dtype"]] * scale
         note(case, "consumer_gradient primal - native", abs(primal["value"]))
-    edited = explain.capture_row(adapter, PROMPT, edits={1: [PortEdit("o", -1.0, "scale")]})
+    edited = capture.capture_row(adapter, PROMPT, edits={1: [PortEdit("o", -1.0, "scale")]})
     refused = explain.explain_margin(edited, *PAIRS[0], first_order=True)["first_order"]
     assert refused["state"] == "refused" and "unedited" in refused["reason"]
     assert refused["authority"] is None and "rows" not in refused
@@ -172,7 +175,7 @@ def test_run_capture_matches_capture_row_with_and_without_edits(bundle):
     adapter, base = bundle["adapter"], bundle["base"]
     run = Run(adapter, PROMPT)
     run.until("logits")
-    caps = explain.captures_from_run(run)
+    caps = capture.captures_from_run(run)
     for layer in range(adapter.layers):
         for port, value in base.ports[layer].items():
             assert torch.equal(caps.ports[layer][port], value), (layer, port)
@@ -184,7 +187,7 @@ def test_run_capture_matches_capture_row_with_and_without_edits(bundle):
     edited_run.until("L1.o")
     edited_run.set("L1.o", -1.0, "scale")
     edited_run.until("logits")
-    expected = explain.capture_row(adapter, PROMPT, edits={1: [PortEdit("o", -1.0, "scale")]})
+    expected = capture.capture_row(adapter, PROMPT, edits={1: [PortEdit("o", -1.0, "scale")]})
     got = explain.explain_margin(edited_run, 4, 9)
     want = explain.explain_margin(expected, 4, 9)
     assert got["terms"] == want["terms"] and got["native_margin"] == want["native_margin"]
@@ -319,7 +322,7 @@ def test_h_and_h_out_edits_are_listed_supplied_terms_not_rounding(bundle):
     sizes = {}
     for layer_index, port in ((1, "h"), (2, "h_out"), (0, "h")):
         vector = edit_vector(base, port, 3 + layer_index)
-        caps = explain.capture_row(adapter, PROMPT,
+        caps = capture.capture_row(adapter, PROMPT,
                                    edits={layer_index: [PortEdit(port, vector, "add")]})
         out = explain.explain_margin(caps, a, b)
         name = f"L{layer_index}.edit_{port}"
@@ -363,14 +366,14 @@ def test_h_and_h_out_edits_are_listed_supplied_terms_not_rounding(bundle):
         note(case, f"P19 residual_rounding with {name}", abs(rounding))
         note(case, f"P19 residual_rounding scale with {name}", rr["scale"]["value"])
     # both edits in one row
-    both = explain.capture_row(adapter, PROMPT, edits={
+    both = capture.capture_row(adapter, PROMPT, edits={
         1: [PortEdit("h", edit_vector(base, "h", 4), "add")],
         2: [PortEdit("h_out", edit_vector(base, "h_out", 5), "add")]})
     out = explain.explain_margin(both, a, b)
     assert {"L1.edit_h", "L2.edit_h_out"} <= {t["name"] for t in out["terms"]}
     assert out["remainders"][0]["within_rounding"] and out["all_within_rounding"]
     # an o-scale edit stays an ordinary component edit (no edit_ term)
-    flipped = explain.capture_row(adapter, PROMPT, edits={1: [PortEdit("o", -1.0, "scale")]})
+    flipped = capture.capture_row(adapter, PROMPT, edits={1: [PortEdit("o", -1.0, "scale")]})
     names = [t["name"] for t in explain.explain_margin(flipped, a, b)["terms"]]
     assert not any("edit_" in n for n in names)
 
@@ -502,7 +505,7 @@ def lm_head_with_bias(family, dtype, seed=5):
 def test_head_bias_is_a_listed_term(family, dtype):
     torch.set_num_threads(1)
     adapter = DecoderAdapter(lm_head_with_bias(family, dtype), granularity="operation")
-    caps = explain.capture_row(adapter, PROMPT)
+    caps = capture.capture_row(adapter, PROMPT)
     bias = adapter.model.lm_head.bias.detach().double()
     for a, b in PAIRS:
         out = explain.explain_margin(caps, a, b)
@@ -516,7 +519,7 @@ def test_head_bias_is_a_listed_term(family, dtype):
         assert out["all_within_rounding"]
         assert not walk(out)
     # without the bias term the head remainder would absorb it
-    plain = explain.explain_margin(explain.capture_row(
+    plain = explain.explain_margin(capture.capture_row(
         DecoderAdapter(tiny(family, dtype), granularity="operation"), PROMPT), *PAIRS[0])
     assert "head_bias" not in {t["name"] for t in plain["terms"]}
 
@@ -566,7 +569,7 @@ def test_run_edits_are_keyed_by_row_and_layer(bundle):
     a, b = PAIRS[0]
     clean = Run(adapter, PROMPT)
     clean.until("t8.logits")
-    clean_caps = explain.captures_from_run(clean)
+    clean_caps = capture.captures_from_run(clean)
     assert clean_caps.edits == {} and clean_caps.edits_history == {}
     clean_out = explain.explain_margin(clean_caps, a, b)
     assert "edits_history" not in clean_out
@@ -577,7 +580,7 @@ def test_run_edits_are_keyed_by_row_and_layer(bundle):
             run.until(target)
             run.set(target, value, op)
         run.until("t8.logits")
-        return run, explain.captures_from_run(run, recompute_originals=recompute)
+        return run, capture.captures_from_run(run, recompute_originals=recompute)
 
     # edit at t6 only: history, not this row
     _, caps6 = run_with([("t6.L1.o", -1.0, "scale")])
@@ -641,7 +644,7 @@ def test_run_edits_are_keyed_by_row_and_layer(bundle):
     assert rr["within_rounding"] and abs(rr["value"]["value"]) <= max(
         1e-5 if bundle["dtype"] == "fp32" else 1.0, 0.0)
     # the same row through capture_row gives the same terms
-    direct = explain.capture_row(adapter, PROMPT + [caps_h.tokens[-1]] if False else list(
+    direct = capture.capture_row(adapter, PROMPT + [caps_h.tokens[-1]] if False else list(
         caps_h.tokens), edits={1: [PortEdit("h", vector, "add")]})
     assert {t["name"] for t in explain.explain_margin(direct, a, b)["terms"]} == {
         t["name"] for t in out_h["terms"]}
@@ -662,13 +665,13 @@ def test_first_order_column_matches_native_central_finite_differences(family):
     """
     torch.set_num_threads(1)
     adapter = DecoderAdapter(tiny(family, "fp32"), granularity="operation")
-    base = explain.capture_row(adapter, PROMPT)
+    base = capture.capture_row(adapter, PROMPT)
     a, b = PAIRS[0]
     out = explain.explain_margin(base, a, b, first_order=True)
     rows = {r["name"]: r["value"]["value"] for r in out["first_order"]["rows"]}
 
     def margin(layer, port, e):
-        caps = explain.capture_row(adapter, PROMPT, edits={layer: [PortEdit(port, 1.0 + e,
+        caps = capture.capture_row(adapter, PROMPT, edits={layer: [PortEdit(port, 1.0 + e,
                                                                             "scale")]})
         lg = caps.logits.reshape(-1).double()
         return float(lg[a] - lg[b])
@@ -767,7 +770,7 @@ def _run_to(adapter, edits, recompute=True):
         run.until(reach)
         run.set(target, value, op, **kwargs)
     run.until("t8.logits")
-    return run, explain.captures_from_run(run, recompute_originals=recompute)
+    return run, capture.captures_from_run(run, recompute_originals=recompute)
 
 
 def test_masked_h_edit_is_one_term_and_unselected_elements_contribute_zero(bundle):
@@ -775,7 +778,7 @@ def test_masked_h_edit_is_one_term_and_unselected_elements_contribute_zero(bundl
     a, b = PAIRS[0]
     clean = Run(adapter, PROMPT)
     clean.until("t8.logits")
-    clean_caps = explain.captures_from_run(clean)
+    clean_caps = capture.captures_from_run(clean)
     ref = clean_caps.ports[1]["h"]
     mask = torch.zeros(ref.shape, dtype=torch.bool)
     mask.reshape(-1)[3:11] = True
@@ -809,7 +812,7 @@ def test_edit_term_label_follows_the_op_replace_supplied_add_scale_derived(bundl
     a, b = PAIRS[0]
     clean = Run(adapter, PROMPT)
     clean.until("t8.logits")
-    clean_caps = explain.captures_from_run(clean)
+    clean_caps = capture.captures_from_run(clean)
     vector = edit_vector(clean_caps, "h", 31)
     replacement = clean_caps.ports[1]["h"] + vector
     scale = 1.25
@@ -925,7 +928,7 @@ def test_margin_terms_take_labels_and_markers_from_the_value_they_read(bundle):
                     mask = torch.zeros(ref.shape, dtype=torch.bool)
                     mask.reshape(-1)[::2] = True
                 edit = PortEdit(port, _edit_value(ref, op, masked, 3), op, mask=mask)
-                caps = explain.capture_row(adapter, PROMPT, edits={1: [edit]})
+                caps = capture.capture_row(adapter, PROMPT, edits={1: [edit]})
                 out = explain.explain_margin(caps, a, b)
                 terms = {t["name"]: t for t in out["terms"]}
                 term = terms[term_name]
@@ -958,7 +961,7 @@ def test_margin_terms_take_labels_and_markers_from_the_value_they_read(bundle):
     run.set("t8.L2.m", torch.zeros(base.ports[2]["m"].shape, dtype=base.ports[2]["m"].dtype),
             "replace")
     run.until("t8.logits")
-    caps = explain.captures_from_run(run)
+    caps = capture.captures_from_run(run)
     assert caps.infos and caps.infos[1]["o"]["ops"] == ["scale"]
     terms = {t["name"]: t for t in explain.explain_margin(caps, a, b)["terms"]}
     assert terms["L1.attn"]["value"]["authority"] == "derived-exact"
@@ -981,7 +984,7 @@ def test_explain_port_never_books_an_edit_as_a_rounding_remainder(bundle):
              ("o", PortEdit("r", edit_vector(base, "r", 6), "replace"), None, "realisation"),
              ("r", PortEdit("r", edit_vector(base, "r", 6), "replace"), None, "realisation")]
     for port, edit, authority, kind in cases:
-        caps = explain.capture_row(adapter, PROMPT, edits={1: [edit]})
+        caps = capture.capture_row(adapter, PROMPT, edits={1: [edit]})
         info = explain.explain_port(caps, 1, port)
         tag = (port, edit.port, edit.op)
         assert info["state"] == "resolved" and info["value_kind"] == kind, tag
@@ -1003,7 +1006,7 @@ def test_explain_port_never_books_an_edit_as_a_rounding_remainder(bundle):
         assert not walk({k: v for k, v in info.items()
                          if k not in ("reconstruction", "native", "result")})
     # native value downstream of an edit: eta as before, plus under_edits
-    caps = explain.capture_row(adapter, PROMPT, edits={0: [PortEdit("o", -1.0, "scale")]})
+    caps = capture.capture_row(adapter, PROMPT, edits={0: [PortEdit("o", -1.0, "scale")]})
     info = explain.explain_port(caps, 1, "a")
     assert info["value_kind"] == "native" and "eta_max_abs" in info
     assert info["eta_max_abs"]["authority"] == "measured"
@@ -1095,7 +1098,7 @@ def test_within_rounding_still_catches_a_wrong_term_with_a_massive_activation():
         with torch.no_grad():
             model.model.embed_tokens.weight[:, 0] = 400.0
         adapter = DecoderAdapter(model, granularity="operation")
-        base = explain.capture_row(adapter, PROMPT)
+        base = capture.capture_row(adapter, PROMPT)
         a, b = PAIRS[0]
         clean = explain.explain_margin(base, a, b)
         assert clean["all_within_rounding"] is True
@@ -1119,7 +1122,7 @@ def test_fp32_wide_head_has_no_false_alarm_across_pairs():
     with torch.no_grad():
         wide.model.embed_tokens.weight.normal_()
         wide.lm_head.weight.normal_(0, 1.0)
-    base = explain.capture_row(DecoderAdapter(wide, granularity="operation"), PROMPT)
+    base = capture.capture_row(DecoderAdapter(wide, granularity="operation"), PROMPT)
     worst = 0.0
     for a in range(0, 64, 2):
         out = explain.explain_margin(base, a, a + 1)
@@ -1141,7 +1144,7 @@ def test_head_bound_with_a_bias_adds_the_bias_rounding():
         head.weight.copy_(model.lm_head.weight)
         head.bias.copy_(torch.randn(model.config.vocab_size))
     model.lm_head = head
-    base = explain.capture_row(DecoderAdapter(model, granularity="operation"), PROMPT)
+    base = capture.capture_row(DecoderAdapter(model, granularity="operation"), PROMPT)
     out = explain.explain_margin(base, *PAIRS[0])
     head_rem = {r["name"]: r for r in out["remainders"]}["head"]
     assert head_rem["within_rounding"] is True
@@ -1151,7 +1154,7 @@ def test_head_bound_with_a_bias_adds_the_bias_rounding():
 
 def test_first_order_column_on_an_edited_row_is_refused_not_raised(bundle):
     adapter = bundle["adapter"]
-    caps = explain.capture_row(adapter, PROMPT, edits={1: [PortEdit("m", 2.0, "scale")]})
+    caps = capture.capture_row(adapter, PROMPT, edits={1: [PortEdit("m", 2.0, "scale")]})
     out = explain.explain_margin(caps, *PAIRS[0], first_order=True)
     column = out["first_order"]
     assert column["state"] == "refused" and column["authority"] is None
