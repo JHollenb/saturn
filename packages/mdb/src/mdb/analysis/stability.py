@@ -3,14 +3,13 @@
 The floor (``supplied.judge``: ``floor_spacings`` x the dtype spacing at the consumer's
 magnitude, 2 spacings by default) is a noise bound: it says whether one realisation of a forward
 moved the consumer. It does not say the verdict survives another realisation of the same forward.
-An experiment
-measured, over mdb's above-floor patch effects on Qwen3-0.6B-Base and Qwen2.5-0.5B, how many
-lose their verdict (sign reversed, or fall to or below the floor) when the same forward runs
-another way: every loss sits at or below 4 floors, and no effect above 4 floors lost its verdict
+An experiment measured, over mdb's above-floor patch effects on Qwen3-0.6B-Base and
+Qwen2.5-0.5B, how many lose their verdict (sign reversed, or fall to or below the floor) when
+the same forward runs another way: every loss sits at or below 4 floors, and no effect above 4 floors lost its verdict
 (0/110 and 0/104) on any path. Any reordering moves 3-spacing verdicts: the kernel path (TL
 batched vs mdb stepped: 60/274 Qwen3, 16/228 Qwen2.5), batch composition (TL batched vs TL
 batch-1: 72/286, 19/241) and processing (processed vs unprocessed bridge: 46/257, 82/249). On
-Qwen2.5 processing, not the kernel path, dominates, not the kernel path.
+Qwen2.5 processing, not the kernel path, dominates.
 
 ``stability`` therefore marks a verdict ``stable`` only when ``|effect| > k`` floors, else
 ``kernel-sensitive`` (the verdict field itself is unchanged); ``k`` defaults to
