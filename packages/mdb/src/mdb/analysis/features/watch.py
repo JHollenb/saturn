@@ -91,7 +91,7 @@ def activations(run: Any, basis: Any, row: int, layer: int) -> dict[int, float]:
 
 def feature_value(run: Any, address: FeatureAddress | str, basis: Any, *,
                   target: Any = None) -> Any:
-    """The value at a feature address (module docstring). ``target``: a ``symbols.CellTarget``
+    """The value at a feature address (module docstring). ``target``: a ``symbols.hop.CellTarget``
     for the cell form's scalar content readout."""
     if isinstance(address, str):
         address = parse_feature_address(address)
@@ -104,7 +104,7 @@ def feature_value(run: Any, address: FeatureAddress | str, basis: Any, *,
     value = cb.components[0].value
     if target is None:
         return value
-    from ..symbols.table import _cell_direction
+    from ..symbols.hop import _cell_direction
 
     return float(_cell_direction(run, target) @ value)
 

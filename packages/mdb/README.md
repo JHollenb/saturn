@@ -1104,7 +1104,7 @@ Debugger objects for the loops an experiment script otherwise writes by hand (se
 - `br.run(mode="batched")` batches whole-cell and native-port arms; the default `recheck="band"` re-measures stepped only arms within `1/k..k` floors. `Branches(..., probes={...})` reads named values on every stepped arm before restore; a branches record too large for one line is sealed compact with the full rows by pointer.
 - `analysis.symbols.subspace.SubspaceBinding` names a `k`-dimensional subspace of one value cell `cache.L<l>.v[kv<g>,row=r]` by an orthonormal basis with provenance and a basis authority (`derived-exact` from `readout_subspace`, `fitted` from `from_pyvene` DAS or `class_mean_subspace`, `supplied`); `decompose()` returns a `ComponentBinding`, and `subspace.interchange` (measured) rides on `Branches`.
 - `FeatureCondition(text, contexts)` watches several feature sites at once (`features.feature_sites({layer: basis}, row=r)`), one memory per layer, hits carrying site and layer.
-- `symbols.gate_switch_forecast(run, edited, reader, cell_layer=L)` gives first-order forecasts of a cell edit's consumer change with and without exact SwiGLU gate switches, beside `hop_edge`.
+- `symbols.hop.gate_switch_forecast(run, edited, reader, cell_layer=L)` gives first-order forecasts of a cell edit's consumer change with and without exact SwiGLU gate switches, beside `hop_edge`.
 
 The direct-effect vector `rho_F gamma (W_U[a] - W_U[b])` is `reads.readout(run, Margin(row, a, b)).vector`. Do not recompute it.
 

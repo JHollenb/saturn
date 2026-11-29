@@ -2,7 +2,7 @@
 
 The basis is orthonormal and its authority/provenance enforced; ``swap`` with the full basis is the
 source and with a zero-overlap basis the base; the readout directions are the symbol table's cell
-direction (``symbols._cell_direction``) differenced; a trained-shape pyvene rotation becomes a
+direction (``symbols.hop._cell_direction``) differenced; a trained-shape pyvene rotation becomes a
 ``fitted`` binding whose swap equals pyvene's own intervention; an mdb-branch interchange with the
 full basis equals the whole-cell interchange; the symbol table reports a bound subspace with its
 mass and an in-subspace consumer share that adds up with the complement's."""
@@ -13,7 +13,10 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
-from mdb.analysis.symbols import subspace  # noqa: E402
+from mdb.analysis.symbols import (
+    hop,
+    subspace,  # noqa: E402
+)
 from mdb.analysis.symbols import table as symbols
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
@@ -68,7 +71,7 @@ def test_readout_directions_are_the_symbol_tables_cell_direction(debugger):
     run = debugger.run(PROMPT)
     run.until("t4.logits")
     rows = subspace.readout_directions(ad, 1, 0, [3, 9])
-    want = symbols._cell_direction(run, symbols.CellTarget(row=2, layer=1, kv=0, a=3, b=9))
+    want = hop._cell_direction(run, hop.CellTarget(row=2, layer=1, kv=0, a=3, b=9))
     assert torch.allclose(rows[0] - rows[1], want, atol=1e-10)
     sb = subspace.readout_subspace(ad, "countries", 1, 0, [3, 9, 11, 12, 20], 2, set_name="t")
     assert sb.authority == "derived-exact" and sb.k == 2

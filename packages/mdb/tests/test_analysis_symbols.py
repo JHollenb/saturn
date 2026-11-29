@@ -19,6 +19,7 @@ import mdb  # noqa: E402
 from mdb.analysis.measure.readout import head_mask, readout  # noqa: E402
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
 from mdb.analysis.symbols import binding  # noqa: E402
+from mdb.analysis.symbols import hop as _hop  # noqa: E402
 from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.core import index  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402
@@ -240,9 +241,9 @@ def test_hop_edge_ladder_closes_and_its_parts_match_hand_computations(debugger):
     edited.set_cell(0, "v", value, rows=[1], kv=[0])
     edited.until("t3.logits")
     cache = {}
-    edge = symbols.hop_edge(run, edited, reader, cell_layer=0, top_neurons=3, spectral=True,
+    edge = _hop.hop_edge(run, edited, reader, cell_layer=0, top_neurons=3, spectral=True,
                             top_bins=2, cache=cache)
-    again = symbols.hop_edge(run, edited, reader, cell_layer=0, top_neurons=3, spectral=True,
+    again = _hop.hop_edge(run, edited, reader, cell_layer=0, top_neurons=3, spectral=True,
                              top_bins=2, cache=cache)
     assert again == edge                                   # the weight cache changes no number
     fp32 = run.adapter.model.lm_head.weight.dtype == torch.float32
@@ -287,7 +288,7 @@ def test_hop_edge_input_linearity_is_one_for_a_tiny_edit(debugger):
     edited = debugger.run(PROMPT)
     edited.set_cell(0, "v", value * 1.001, rows=[1], kv=[0])
     edited.until("t3.logits")
-    edge = symbols.hop_edge(run, edited, reader, cell_layer=0)
+    edge = _hop.hop_edge(run, edited, reader, cell_layer=0)
     lin = edge["mlp"][0]["input_linearity"]
     assert lin["cos_dn"]["value"] > 0.99 and abs(lin["norm_ratio_dn"]["value"] - 1) < 0.02
     assert edge["mlp"][0]["linear"]["value"] == pytest.approx(edge["mlp"][0]["exact"]["value"],
@@ -437,8 +438,8 @@ def test_gate_switch_forecast_matches_hop_edge_first_order(debugger):
     edited = debugger.run(PROMPT)
     edited.set_cell(0, "v", value, rows=[1], kv=[0])
     edited.until("t3.logits")
-    edge = symbols.hop_edge(run, edited, reader, cell_layer=0)
-    fc = symbols.gate_switch_forecast(run, edited, reader, cell_layer=0, ks=(1, 4))
+    edge = _hop.hop_edge(run, edited, reader, cell_layer=0)
+    fc = _hop.gate_switch_forecast(run, edited, reader, cell_layer=0, ks=(1, 4))
     assert fc["F1"]["value"] == pytest.approx(
         edge["direct"]["value"] + edge["totals"]["mlp_linear"]["value"], abs=1e-9)
     assert set(fc["F3"]) == {"0", "1", "4"} and set(fc["F2"]) == {"1", "4"}
@@ -449,8 +450,8 @@ def test_gate_switch_forecast_matches_hop_edge_first_order(debugger):
     tiny.set_cell(0, "v", run.read_cache(0, "v", staged=False).clone()[:, 0:1, 1:2] * 1.001,
                   rows=[1], kv=[0])
     tiny.until("t3.logits")
-    small = symbols.gate_switch_forecast(run, tiny, reader, cell_layer=0, ks=(4,))
-    tiny_edge = symbols.hop_edge(run, tiny, reader, cell_layer=0)
+    small = _hop.gate_switch_forecast(run, tiny, reader, cell_layer=0, ks=(4,))
+    tiny_edge = _hop.hop_edge(run, tiny, reader, cell_layer=0)
     scope = tiny_edge["direct"]["value"] + tiny_edge["totals"]["mlp_exact"]["value"]
     assert small["F1"]["value"] == pytest.approx(scope, rel=0.05)      # no re-reads in F1
     assert small["F2"]["4"]["value"] == pytest.approx(small["F1"]["value"], rel=1e-3)

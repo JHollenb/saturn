@@ -1,5 +1,5 @@
 """``analysis.symbols.circuit_map`` (frozen cross-item map), ``summary.modes`` and the cell consumer
-of ``symbols.hop_edge`` on tiny models.
+of ``symbols.hop.hop_edge`` on tiny models.
 
 A slot binds the rows its rule names (R_argmax equals a hand argmax of the reader's heads), the
 bound slots are ordinary declared symbols (the table still partitions the mass), ``freeze``
@@ -19,6 +19,7 @@ from mdb.analysis.measure.readout import layer_module  # noqa: E402
 from mdb.analysis.numerics import summary  # noqa: E402
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
 from mdb.analysis.symbols import circuit_map as cm  # noqa: E402
+from mdb.analysis.symbols import hop  # noqa: E402
 from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
@@ -146,10 +147,10 @@ def test_hop_edge_cell_consumer_closes_on_the_cells_native_change(debugger):
     top = ad.layers - 1
     if top < 1:
         pytest.skip("needs two layers")
-    target = symbols.CellTarget(row=3, layer=top, kv=0, a=4, b=9)
+    target = hop.CellTarget(row=3, layer=top, kv=0, a=4, b=9)
     run = debugger.run(PROMPT, prefill=2)
     run.until("t5.logits")
-    reader = symbols.cell_readout(run, target)
+    reader = hop.cell_readout(run, target)
     assert reader.kind == "cell" and reader.layer == top
     v = run.read_cache(top, "v", staged=False)[0, 0, 3].double()
     final = getattr(ad.backbone, ad.spec.final_norm)
@@ -166,9 +167,9 @@ def test_hop_edge_cell_consumer_closes_on_the_cells_native_change(debugger):
     edited = debugger.run(PROMPT, prefill=2)
     edited.set_cell(0, "v", value, rows=[1], kv=[0])
     edited.until("t5.logits")
-    edge = symbols.hop_edge(run, edited, reader, cell_layer=0, top_neurons=2)
+    edge = hop.hop_edge(run, edited, reader, cell_layer=0, top_neurons=2)
     native = edge["consumer"]["native_delta"]["value"]
-    assert native == pytest.approx(symbols.cell_value(edited, target) - reader.native, abs=1e-12)
+    assert native == pytest.approx(hop.cell_value(edited, target) - reader.native, abs=1e-12)
     assert edge["consumer"]["kind"] == "cell"
     assert [e["layer"] for e in edge["mlp"]] == list(range(0, top))
     # The sum of the ladder's parts equals native_delta by construction (``rounding`` is the
@@ -196,14 +197,14 @@ def test_hop_edge_cell_consumer_closes_on_the_cells_native_change(debugger):
                                   abs=1e-6 if fp32 else 5e-2)
     assert abs(edge["residual_add_rounding"]["value"]) <= (1e-4 if fp32 else 5e-2) * max(
         1.0, abs(float(c @ dh)))
-    fast = symbols.hop_edge(run, edited, reader, cell_layer=0, neurons=False)
+    fast = hop.hop_edge(run, edited, reader, cell_layer=0, neurons=False)
     for key in ("direct", "upstream", "norm", "rounding"):
         assert fast[key]["value"] == edge[key]["value"]
     for key in ("mlp", "reread"):
         assert fast["totals"][key]["value"] == edge["totals"][key]["value"]
     assert all(set(e) == {"layer", "captured"} for e in fast["mlp"])
     with pytest.raises(Refusal):
-        symbols.hop_edge(run, edited, reader, cell_layer=top)
+        hop.hop_edge(run, edited, reader, cell_layer=top)
 
 
 def test_cell_readout_is_affine_under_a_v_bias():
@@ -221,7 +222,7 @@ def test_cell_readout_is_affine_under_a_v_bias():
     dbg = attach(model)
     run = dbg.run(PROMPT, prefill=2)
     run.until("t5.logits")
-    reader = symbols.cell_readout(run, symbols.CellTarget(3, 1, 0, 4, 9))
+    reader = hop.cell_readout(run, hop.CellTarget(3, 1, 0, 4, 9))
     assert reader.bias != 0.0
     h = run.read("t3.L1.h").double().reshape(-1)
     assert float(reader.vector @ h) + reader.bias == pytest.approx(reader.native, rel=1e-4, abs=1e-6)
@@ -243,8 +244,8 @@ def test_hop_edge_top_neurons_zero_keeps_every_layer_on_the_neuron_path(debugger
     edited = debugger.run(PROMPT, prefill=2)
     edited.set_cell(0, "v", value, rows=[1], kv=[0])
     edited.until("t5.logits")
-    none = symbols.hop_edge(run, edited, reader, cell_layer=0, top_neurons=0)
-    some = symbols.hop_edge(run, edited, reader, cell_layer=0, top_neurons=2)
+    none = hop.hop_edge(run, edited, reader, cell_layer=0, top_neurons=0)
+    some = hop.hop_edge(run, edited, reader, cell_layer=0, top_neurons=2)
     layers = run.adapter.layers
     assert [e["layer"] for e in none["mlp"]] == list(range(layers))
     for a, b in zip(none["mlp"], some["mlp"]):

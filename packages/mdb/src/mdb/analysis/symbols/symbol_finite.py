@@ -13,7 +13,7 @@ consumer's readout vector at the native final state (``reads.readout``: ``rho_0 
   ``remainder`` is the native ``A`` difference minus the float64 split (measured), so the terms
   sum to the native change at that attention output. ``*_on_binding`` restrict each term to the
   sources whose k or v cell the binding holds; a binding of ``k`` cells only gets a routing term.
-* ``indirect`` (P15 ``swiglu_finite_split`` + the residual telescoping of ``symbols.hop_edge``):
+* ``indirect`` (P15 ``swiglu_finite_split`` + the residual telescoping of ``symbols.hop.hop_edge``):
   ``Delta M_native = direct + attention_rest + sum_l [gate_l + up_l + interaction_l + mlp
   remainder_l] + norm + rounding``. ``direct`` is the credit on the binding's own sources at
   every layer; ``attention_rest`` the rest of the attention change (renormalisation onto other

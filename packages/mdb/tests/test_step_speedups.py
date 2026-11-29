@@ -13,7 +13,7 @@ from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
 from test_engine_ports import PROMPT, build_model  # noqa: E402
 
 from mdb.analysis.predict.consumers import Margin  # noqa: E402
-from mdb.analysis.symbols import table as symbols  # noqa: E402
+from mdb.analysis.symbols import hop  # noqa: E402
 from mdb.analysis.symbols.table import readout  # noqa: E402
 from mdb.engine import Run  # noqa: E402
 
@@ -84,13 +84,13 @@ def test_mlp_weight_analyses_cache_no_weight_matrix_and_agree_with_a_fresh_cache
     edited.set_cell(0, "v", value, rows=[1], kv=[0])
     edited.until("t3.logits")
     shared: dict = {}
-    first = symbols.hop_edge(run, edited, reader, cell_layer=0, spectral=True, cache=shared)
-    again = symbols.hop_edge(run, edited, reader, cell_layer=0, spectral=True, cache=shared)
-    fresh = symbols.hop_edge(run, edited, reader, cell_layer=0, spectral=True)
+    first = hop.hop_edge(run, edited, reader, cell_layer=0, spectral=True, cache=shared)
+    again = hop.hop_edge(run, edited, reader, cell_layer=0, spectral=True, cache=shared)
+    fresh = hop.hop_edge(run, edited, reader, cell_layer=0, spectral=True)
     assert first == again == fresh
-    forecast = symbols.gate_switch_forecast(run, edited, reader, cell_layer=0, ks=(1,),
+    forecast = hop.gate_switch_forecast(run, edited, reader, cell_layer=0, ks=(1,),
                                             cache=shared)
-    assert forecast == symbols.gate_switch_forecast(run, edited, reader, cell_layer=0, ks=(1,))
+    assert forecast == hop.gate_switch_forecast(run, edited, reader, cell_layer=0, ks=(1,))
     d_ff = adapter.model.config.intermediate_size
     for key, held in shared.items():
         assert key[0] in ("cd", "perm")

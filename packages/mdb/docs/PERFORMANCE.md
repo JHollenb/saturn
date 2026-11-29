@@ -39,8 +39,8 @@ Measured, Qwen2.5-1.5B, bf16, RTX 4080:
 | every port of one row, 256 tokens, `"none"` / `"layer"` / `"auto"` | 1.55 / 0.41 / n/a s | 0.91 / 0.17 / 0.30 s | |
 | `examples/04` smoke run, per prompt | 4.4 s, 2.7 s | 1.7 s, 1.0 s | 2.7x |
 
-Analysis memory: `symbols.hop_edge` and `symbols.gate_switch_forecast` no longer keep float64
-copies of every layer's MLP weights. Measured: 1343 MB to 0.3 MB held after the calls on an
+Analysis memory: `symbols.hop.hop_edge` and `symbols.hop.gate_switch_forecast` no longer keep
+float64 copies of every layer's MLP weights. Measured: 1343 MB to 0.3 MB held after the calls on an
 8-layer, 1024 x 4096 model. Estimated for Qwen2.5-1.5B: about 15 GB to a few MB held, with a
 transient peak of about 0.7 GB (one layer at a time). Peak GPU memory for stepped rows was
 unchanged (measured, with one exception listed below).

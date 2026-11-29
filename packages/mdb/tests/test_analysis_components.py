@@ -19,7 +19,10 @@ from mdb.analysis.features import watch as features  # noqa: E402
 from mdb.analysis.measure.readout import head_mix, readout  # noqa: E402
 from mdb.analysis.predict import supplied  # noqa: E402
 from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
-from mdb.analysis.symbols import components  # noqa: E402
+from mdb.analysis.symbols import (
+    components,  # noqa: E402
+    hop,
+)
 from mdb.analysis.symbols import table as symbols
 from mdb.core.records import verify_record  # noqa: E402
 from mdb.engine import breakpoints as bp  # noqa: E402
@@ -131,7 +134,7 @@ def test_feature_address_parse_and_value(debugger, basis):
     assert features.feature_value(run, f"feature[{f}]@t2.L1.h", basis) == acts[f]
     vec = features.feature_value(run, f"feature[{f}]@cache.L1.v[kv0,row=2]", basis)
     assert vec.shape == (debugger.adapter.head_dim,)
-    target = symbols.CellTarget(2, 1, 0, 4, 9)
+    target = hop.CellTarget(2, 1, 0, 4, 9)
     scalar = features.feature_value(run, f"feature[{f}]@cache.L1.v[kv0,row=2]", basis,
                                     target=target)
     assert isinstance(scalar, float)
