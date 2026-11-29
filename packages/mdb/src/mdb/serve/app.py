@@ -87,9 +87,12 @@ def create_app(project_path, *, read_only=True, static_dir=None, heartbeat=10.0,
     async def lifespan(_app):
         """Under uvicorn, tell the event sockets to close the moment SIGTERM/SIGINT arrives:
         uvicorn's graceful exit waits for open websockets, so an open browser tab made the
-        first signal look ignored. Uvicorn installs its handlers before the lifespan
-        starts; each is wrapped, not replaced. Off the main thread (tests) nothing is wrapped."""
+        first signal look ignored. A running live op is interrupted too, or uvicorn waits for
+        its request until the graceful timeout. Uvicorn installs its handlers before the
+        lifespan starts; each is wrapped, not replaced. Off the main thread (tests) nothing is
+        wrapped."""
         wrapped = []
+        loop = asyncio.get_running_loop()
         if threading.current_thread() is threading.main_thread():
             for name in ("SIGTERM", "SIGINT"):
                 number = getattr(signal, name)
@@ -99,6 +102,8 @@ def create_app(project_path, *, read_only=True, static_dir=None, heartbeat=10.0,
 
                 def handler(sig, frame, previous=previous):
                     stopping.set()
+                    if live is not None:   # on the loop: the handler may interrupt live's lock
+                        loop.call_soon_threadsafe(live.interrupt)
                     previous(sig, frame)
 
                 signal.signal(number, handler)

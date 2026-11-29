@@ -22,6 +22,9 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
   rank by magnitude (`top |v|:`). The result carries `rank` (`value` or `magnitude`).
 - A model name or directory whose checkpoint has a config.json but no weight files (a cache
   entry left by a config lookup) is refused by name instead of failing inside transformers.
+- `mdb serve`: SIGTERM/SIGINT interrupt a running live op, so its request ends at once;
+  before, uvicorn's graceful shutdown waited for it (up to its 5 s timeout), which looked like
+  an ignored SIGTERM.
 - `info runs` says `N prompt tokens` (the prompt; `where` lists every token in context).
 
 ## [0.3.0] — 2026-11-29
