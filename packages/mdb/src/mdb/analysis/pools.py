@@ -41,8 +41,8 @@ from mdb.core.bounded import load_json, put_json
 from mdb.core.kinds import POOL  # noqa: F401 (declares the kind)
 from mdb.core.records import seal_record
 
-from .finite import EXACT, MEASURED, f64, num
 from .forecast import Refusal
+from .numerics.finite import EXACT, MEASURED, f64, num
 
 SCHEMA = "mdb-pool-v1"
 _ROLE = re.compile(r"@(\w+)")

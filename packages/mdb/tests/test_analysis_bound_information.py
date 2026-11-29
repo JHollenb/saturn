@@ -15,7 +15,6 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis.accumulation import PREMISE_FAILS  # noqa: E402
 from mdb.analysis.forecast import (  # noqa: E402
     NOT_INFORMATIVE,
     EmulatedRowModel,
@@ -24,8 +23,9 @@ from mdb.analysis.forecast import (  # noqa: E402
     _known,
     stage_checks,
 )
+from mdb.analysis.numerics.accumulation import PREMISE_FAILS  # noqa: E402
+from mdb.analysis.numerics.verdict import NOT_CONFIRMED  # noqa: E402
 from mdb.analysis.propagate import Edit, whatif  # noqa: E402
-from mdb.analysis.verdict import NOT_CONFIRMED  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.ops.debugger import attach  # noqa: E402
 from mdb.ops.registry import dispatch, has_unresolved  # noqa: E402

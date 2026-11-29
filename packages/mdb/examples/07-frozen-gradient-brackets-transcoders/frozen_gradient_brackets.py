@@ -115,8 +115,7 @@ log(f"model loaded: {NL} layers, d_model {dbg.adapter.hidden_size}")
 # mdb object, so it stays as three lines of plain Python.
 
 # %%
-from mdb.analysis import components, sae
-from mdb.analysis.finite import f64
+from mdb.analysis import components, f64, sae
 from mdb.analysis.forecast import Margin
 from mdb.analysis.reads import readout
 
@@ -274,8 +273,8 @@ def frozen_grad(ids, layer, a, b):
 # readout (`arm2_f64`). The brackets use `arm2_f64`, as the original run did.
 
 # %%
+from mdb.analysis import floors, margin_floor
 from mdb.analysis.branches import edit
-from mdb.analysis.verdict import floors, margin_floor
 
 
 def hold_names(x, norms):

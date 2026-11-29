@@ -51,8 +51,8 @@ from collections.abc import Sequence
 from typing import Any
 
 from .donors import pooled
-from .finite import MEASURED, SUPPLIED, num
 from .forecast import Logit, Margin, Refusal
+from .numerics.finite import MEASURED, SUPPLIED, num
 from .rows import crop_to
 
 UNKNOWN = {"status": "unknown",

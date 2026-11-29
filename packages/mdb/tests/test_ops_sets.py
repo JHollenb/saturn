@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from mdb.analysis import summary as stats
+from mdb.analysis.numerics import summary as stats
 from mdb.core.pointers import MAX_RECORD_BYTES, check_bounded
 from mdb.ops import BadArgs, Refused, dispatch
 from mdb.ops.lines import parse, route

@@ -247,7 +247,7 @@ def test_rewind_and_replay_to_the_target_still_verifies_with_its_order(debugger)
 def test_a_wrong_prediction_is_not_confirmed_and_confirm_reads_the_floor():
     import torch
 
-    from mdb.analysis import verdict
+    from mdb.analysis.numerics import verdict
 
     # bf16 near 20: spacing 0.125; floor 1 (supplied) x 0.125
     inside = verdict.confirm(torch.tensor(0.125, dtype=torch.float64), 20.0, torch.bfloat16)

@@ -20,13 +20,13 @@ from mdb.analysis import (  # noqa: E402
     circuits,
     compare,
     explain,
-    finite,
     forecast,
     propagate,
     reads,
     symbols,
 )
 from mdb.analysis.forecast import Margin, RowModel  # noqa: E402
+from mdb.analysis.numerics import finite  # noqa: E402
 from mdb.analysis.propagate import Edit, whatif  # noqa: E402
 from mdb.analysis.reads import layer_module  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402

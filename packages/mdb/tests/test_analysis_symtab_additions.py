@@ -15,8 +15,9 @@ pytest.importorskip("transformers")
 from mdb.analysis import candidates as cs  # noqa: E402
 from mdb.analysis import circuit_map as cm  # noqa: E402
 from mdb.analysis import frame as fr  # noqa: E402
-from mdb.analysis import sealed, summary, symbols  # noqa: E402
+from mdb.analysis import sealed, symbols  # noqa: E402
 from mdb.analysis.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.numerics import summary  # noqa: E402
 from mdb.analysis.reads import head_mix  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402
 from mdb.core.records import verify_record  # noqa: E402

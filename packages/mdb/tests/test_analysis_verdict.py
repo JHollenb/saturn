@@ -8,11 +8,17 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis import verdict as _verdict  # noqa: E402
 from mdb.analysis.compare import Side, compare  # noqa: E402
 from mdb.analysis.forecast import Logit, Margin  # noqa: E402
+from mdb.analysis.numerics import verdict as _verdict  # noqa: E402
+from mdb.analysis.numerics.verdict import (  # noqa: E402
+    EFFECT,
+    NO_EFFECT,
+    UNRESOLVED,
+    decide,
+    spacing,
+)
 from mdb.analysis.propagate import Edit, whatif  # noqa: E402
-from mdb.analysis.verdict import EFFECT, NO_EFFECT, UNRESOLVED, decide, spacing  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
 PROMPT = [1, 5, 9, 3]

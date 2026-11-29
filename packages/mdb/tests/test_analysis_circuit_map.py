@@ -16,8 +16,9 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb.analysis import circuit_map as cm  # noqa: E402
-from mdb.analysis import summary, symbols  # noqa: E402
+from mdb.analysis import symbols  # noqa: E402
 from mdb.analysis.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.numerics import summary  # noqa: E402
 from mdb.analysis.reads import layer_module  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
@@ -255,7 +256,7 @@ def test_hop_edge_top_neurons_zero_keeps_every_layer_on_the_neuron_path(debugger
 
 def test_group_heads_is_the_group_writers_grouping(debugger):
     """``group_heads(adapter, g)`` names the query heads ``group_writers`` sums for group g."""
-    from mdb.analysis.finite import f64
+    from mdb.analysis.numerics.finite import f64
 
     ad = debugger.adapter
     w = layer_module(ad, 0).self_attn.o_proj.weight

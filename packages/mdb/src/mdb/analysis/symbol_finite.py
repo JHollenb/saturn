@@ -38,9 +38,19 @@ from __future__ import annotations
 import itertools
 from typing import Any
 
-from .finite import EXACT, LOCAL, MEASURED, SUPPLIED, f64, mobius, mobius_inverse, num
-from .finite import swiglu_finite_split, transport_finite_split
 from .forecast import Margin, Refusal
+from .numerics.finite import (
+    EXACT,
+    LOCAL,
+    MEASURED,
+    SUPPLIED,
+    f64,
+    mobius,
+    mobius_inverse,
+    num,
+    swiglu_finite_split,
+    transport_finite_split,
+)
 from .reads import head_mix, layer_module
 
 MAX_BINDINGS = 12
@@ -309,7 +319,7 @@ def _pullback(run: Any, j: int, layer: int, ld: Any, lam: Any) -> Any:
     """``(I + J_M)^T lam`` at the native ``r`` of the layer (``finite.mlp_pullback``, P14) as
     a vector product: ``ld = W_down^T lam``, ``y = W_gate^T (u S'(g) ld) + W_up^T (S(g) ld)``,
     ``J_N^T y = rho gamma y - rho^3/d ((gamma r) . y) r``; the matrices are never formed."""
-    from .finite import silu, silu_d1
+    from .numerics.finite import silu, silu_d1
 
     module = layer_module(run.adapter, layer)
     norm = module.post_attention_layernorm

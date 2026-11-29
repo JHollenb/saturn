@@ -25,7 +25,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from .finite import MEASURED, SUPPLIED, num
+from .numerics.finite import MEASURED, SUPPLIED, num
 
 EFFECT, NO_EFFECT, UNRESOLVED = "effect", "no effect", "unresolved"
 RULE = ("pooled over donors: effect when >= 1 donor has an effect; no effect when every donor "
@@ -153,8 +153,8 @@ def whatif_cells(run: Any, sites: Sequence[tuple[int, str, int, int]] | str, don
     any patched cell differs bitwise from the base. Pooled with ``pooled``; ``n_flipped`` counts
     donors whose margin has the other sign than the null's."""
     from .forecast import Margin
+    from .numerics.verdict import floors, margin_floor
     from .sweep import Cell, cell_sweep
-    from .verdict import floors, margin_floor
 
     if isinstance(sites, str):
         parsed = cell_sites(sites, int(run.adapter.num_kv_heads))

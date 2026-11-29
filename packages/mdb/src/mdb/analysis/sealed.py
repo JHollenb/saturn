@@ -27,7 +27,7 @@ from mdb.core.bounded import load_json, put_json
 from mdb.core.kinds import CIRCUIT_MAP, TRACE, WATCH_HITS  # noqa: F401 (declares the kinds)
 from mdb.core.records import seal_record
 
-from .finite import EXACT, MEASURED, num
+from .numerics.finite import EXACT, MEASURED, num
 
 TRACE_SCHEMA = "mdb-trace-v1"
 WATCH_SCHEMA = "mdb-watch-hits-v1"

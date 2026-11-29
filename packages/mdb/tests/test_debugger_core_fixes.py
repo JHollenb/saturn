@@ -11,8 +11,8 @@ safetensors = pytest.importorskip("safetensors.torch")
 
 from mdb.analysis import circuit_map, sae  # noqa: E402
 from mdb.analysis.branches import edit  # noqa: E402
-from mdb.analysis.finite import f64  # noqa: E402
 from mdb.analysis.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.numerics.finite import f64  # noqa: E402
 from mdb.analysis.pools import Pool  # noqa: E402
 from mdb.core import custody  # noqa: E402
 from mdb.core.records import seal_record  # noqa: E402

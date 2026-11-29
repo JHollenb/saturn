@@ -78,8 +78,6 @@ from mdb.core.kinds import WHATIF, procedure
 from mdb.core.pointers import seal_digest
 from mdb.core.records import num, seal_record
 
-from .accumulation import bound_state
-from .finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
 from .forecast import (
     EMULATION_PREMISE,
     EMULATION_PREMISES,
@@ -95,7 +93,9 @@ from .forecast import (
     stage_checks,
     stage_parting,
 )
-from .verdict import FLOOR_SPACINGS, NOT_CONFIRMED, decide, magnitude, spacing
+from .numerics.accumulation import bound_state
+from .numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
+from .numerics.verdict import FLOOR_SPACINGS, NOT_CONFIRMED, decide, magnitude, spacing
 
 SCHEMA = "mdb-whatif-v1"
 OPS = ("replace", "add", "scale")

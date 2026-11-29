@@ -720,7 +720,8 @@ and on a model whose rounded L0 scores tie (where exact is tens of spacings off)
 
 ### Verdicts
 
-`whatif` and `reads` judge an effect from the P20 accounting (`mdb.analysis.verdict`): native
+`whatif` and `reads` judge an effect from the P20 accounting (`mdb.analysis.numerics.verdict`):
+native
 change = exact change (float64 chain on the measured operands, written value) + rounding effect
 (emulated - exact, both `derived-exact`) + residual (native - emulated, `measured`). The floor is
 one spacing of the consumer's dtype at its magnitude (`supplied`, `FLOOR_SPACINGS = 1`, the same
@@ -764,7 +765,8 @@ exists:
   layer l, the argmax over sources of every downstream `p` row (heads x rows >= r x layers the
   edit reaches) is compared with the base's; ties are not counted. The paired effect is reported
   beside it: total (free) and frozen-selection (`hold t*.L>=k.p` at the unedited reference).
-- **Selected but zero-valued units** (`mdb.analysis.units`, `explain M[a,b] units=K`): MLP units
+- **Selected but zero-valued units** (`mdb.analysis.numerics.units`, `explain M[a,b] units=K`): MLP
+  units
   whose gate `sg` is active but whose contribution through `u` is ~0, which contribution ranking
   never lists (`machines.x86.mlp.attribute` names them on the binary's dispatch).
 
@@ -783,7 +785,7 @@ along a reads graph.
 ### Two floors
 
 mdb uses two floors, for two different questions. Both are `supplied` constants in
-`mdb.analysis.verdict`, measured in spacings of the consumer's dtype.
+`mdb.analysis.numerics.verdict`, measured in spacings of the consumer's dtype.
 
 | Floor | Value | Question | Used by |
 |---|---|---|---|
@@ -807,7 +809,7 @@ stepped) 60/274 and 16/228, batch composition (TL batched vs batch-1) 72/286 and
 (processed vs unprocessed bridge) 46/257 and 82/249. On Qwen2.5, processing, not the kernel path,
 dominates.
 
-`mdb.analysis.stability` adds a margin rule beside the verdict (the verdict field is
+`mdb.analysis.numerics.stability` adds a margin rule beside the verdict (the verdict field is
 unchanged): `stability` is `stable` when `|effect| > k` floors, else `kernel-sensitive`, and
 every result names the `kernel_path` its native number came from (`mdb-stepped`, `batched`, or a
 caller-declared string). `k` defaults to `STABLE_FLOORS = 4` (`supplied`, from that table);

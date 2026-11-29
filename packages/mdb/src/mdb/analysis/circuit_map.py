@@ -38,9 +38,9 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from . import summary as summ
-from .finite import f64
 from .forecast import Refusal
+from .numerics import summary as summ
+from .numerics.finite import f64
 from .symbols import Binding, Candidates, declare, declared
 
 ROLES = ("carrier", "descriptor", "reader", "composer", "consumer")
@@ -483,9 +483,9 @@ class MapTable:
 
     def frame(self) -> Any:
         """The per-item rows behind the statistics as a long DataFrame."""
-        from .frame import flatten
-
         import pandas as pd
+
+        from .frame import flatten
 
         out = []
         for entry in self.items:

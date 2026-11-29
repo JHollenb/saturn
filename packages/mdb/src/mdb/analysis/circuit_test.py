@@ -60,8 +60,8 @@ from mdb.core.kinds import CIRCUIT_TEST, procedure
 from mdb.core.pointers import RecordError, check_bounded
 from mdb.core.records import num, seal_record
 
-from .finite import EXACT, MEASURED, f64
 from .forecast import Logit, Margin, Refusal, run_session_id
+from .numerics.finite import EXACT, MEASURED, f64
 from .propagate import Edit
 from .reads import layer_module
 
@@ -284,7 +284,7 @@ def from_run(run: Any, other: Any, name: str, ports: list[Port], consumer: Any) 
     """Reference values from another run at its ``@last`` row; refused for this run itself,
     another model, or a reference that has not computed that row's logits."""
     from .compare import consumer_value
-    from .verdict import magnitude
+    from .numerics.verdict import magnitude
 
     if other is run:
         raise Refusal(f"reference {name} is this run: name another run (info runs)")
@@ -440,7 +440,7 @@ def _measured(run: Any, edits: list[Edit], consumer: Any) -> tuple[dict[str, Any
 
 
 def _spacing(magnitude_: float, dtype: Any) -> float:
-    from .verdict import spacing
+    from .numerics.verdict import spacing
 
     return spacing(magnitude_, dtype)
 

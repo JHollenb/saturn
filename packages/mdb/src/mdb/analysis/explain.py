@@ -17,8 +17,8 @@ from typing import Any
 
 from mdb.core.bounded import keep_indices, load_json, put_json
 
-from . import finite
-from .finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64, f64_at, num
+from .numerics import finite
+from .numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64, f64_at, num
 
 _RUN_STOPS = ("logits", "sample")
 # Edits at these ports change the residual stream at a layer boundary; explain_margin books them as
@@ -470,7 +470,8 @@ def explain_margin(source: Any, a: int, b: int, *, first_order: bool = False,
     * final_norm: ``scale = ||W_a - W_b||_1 u(max|fn|)``, ``k = 2``, ``heuristic: True`` (an
       a-priori multiple, not a derived bound).
 
-    ``units=K`` adds ``mlp_units`` (``analysis.units.swiglu_units``): the K units of largest
+    ``units=K`` adds ``mlp_units`` (``analysis.numerics.units.swiglu_units``): the K units of
+    largest
     direct contribution over all layers and the K *selected but zero-valued* units (gate
     ``sg`` active, contribution through ``u`` ~0), which contribution ranking cannot list.
 
@@ -624,7 +625,7 @@ def explain_margin(source: Any, a: int, b: int, *, first_order: bool = False,
     diff = f64_at(weight, a) - f64_at(weight, b)
     stream_dtype = caps.ports[0]["h"].dtype
     bound_rr = float(rho) * _stream_rounding_bound(caps, originals, c)
-    from .accumulation import accumulation
+    from .numerics.accumulation import accumulation
 
     head_bound, head_premises = _head_bound(caps, weight, head_bias, a, b,
                                             accumulation(caps.adapter, caps.logits.dtype))
@@ -721,7 +722,7 @@ def explain_margin(source: Any, a: int, b: int, *, first_order: bool = False,
     if first_order:
         out["first_order"] = _first_order(caps, a, b, result, components)
     if units:
-        from .units import swiglu_units
+        from .numerics.units import swiglu_units
 
         out["mlp_units"] = swiglu_units(caps, rho, c, top=units)
     return out

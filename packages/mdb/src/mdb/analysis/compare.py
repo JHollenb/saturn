@@ -27,11 +27,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from .finite import MEASURED, f64
 from .forecast import Logit, Margin, Refusal
+from .numerics.finite import MEASURED, f64
+from .numerics.verdict import decide, magnitude
 from .propagate import Edit, plan, stage, state_digest
 from .reads import claim
-from .verdict import decide, magnitude
 
 
 def _guard(run: Any, checkpoints: list[dict[str, Any]]) -> None:

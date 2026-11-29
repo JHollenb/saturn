@@ -69,10 +69,10 @@ print(len(PAIRS), "pairs:", ", ".join(p["recipient"]["id"] for p in PAIRS))
 
 # %%
 import torch
+from transformers import AutoTokenizer
 
 import mdb
 from mdb.engine.models import load_local
-from transformers import AutoTokenizer
 
 torch.set_grad_enabled(False)
 model = load_local(MODEL, dtype="bf16", device=DEVICE)
@@ -139,7 +139,7 @@ print("SAE", B19.site, "k", B19.k, "| census country features", len(COUNTRY),
 # and `Run.ref` hold the same bits, then hand the interchange the pool's donor (`pool.donor`).
 
 # %%
-from mdb.analysis.finite import f64
+from mdb.analysis import f64
 
 DONORS = {}
 for p in PAIRS:
@@ -257,9 +257,9 @@ def sae_subspace(run, item, crow, acts_r, acts_d):
 # it at 4 floors). The item loop is plain Python.
 
 # %%
+from mdb.analysis import margin_floor
 from mdb.analysis.branches import edit
 from mdb.analysis.forecast import Margin
-from mdb.analysis.verdict import margin_floor
 
 REF_BY_ID = {r["id"]: r for r in REF["pairs"]}
 ROWS, KEEP = [], {}

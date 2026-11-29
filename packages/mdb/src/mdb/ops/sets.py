@@ -44,7 +44,7 @@ a writable project attached each result is also a sha256-checked JSON blob in th
 ``prompt-set`` record, so ``promptset result RECORD ITEM`` (RECORD = the summary's ``stored``
 id) reads the result back in a new process, verifying the blob; without a project the row says
 the result is held in memory only.
-Statistics: ``mdb.analysis.summary``.
+Statistics: ``mdb.analysis.numerics.summary``.
 
 State: the caller's context (run, cursor, focus, tables, checkpoints) and the debugger's live
 run, run table, circuit carry and declared symbols are what they were before; each item runs
@@ -457,7 +457,7 @@ def template(line: str) -> list[Step]:
 class EachResult:
     """``summary``: the bounded summary record (what the ``each`` op returns); ``results``: item
     name -> the op's ordinary result (refused items absent); ``statistics``: the full
-    ``analysis.summary.summarize`` output (not capped)."""
+    ``analysis.numerics.summary.summarize`` output (not capped)."""
 
     summary: dict[str, Any]
     results: dict[str, dict[str, Any]]
@@ -561,7 +561,7 @@ def run_each(ctx: Any, set_name: str, line: str, *, at: str | None = None,
     ``prompt`` or ``tokens`` of their own run from (rehydrated, no prefix recompute); an item
     with its own prompt starts from it, and a pair donor is rehydrated only from its own
     ``core``."""
-    from mdb.analysis import summary as stats
+    from mdb.analysis.numerics import summary as stats
 
     debugger = getattr(ctx, "debugger", None)
     if debugger is None:
@@ -638,7 +638,7 @@ def _one(debugger: Any, saved: dict[str, Any], found: PromptSet, item: Item,
          donors: dict[str, tuple[Any, str | None]],
          prefill: str | None = None, core: Any = None) -> tuple[dict[str, Any], Any]:
     """One item: bind, make its run, run the steps. Returns its summary row and its result."""
-    from mdb.analysis import summary as stats
+    from mdb.analysis.numerics import summary as stats
 
     row: dict[str, Any] = {"name": item.name}
     try:

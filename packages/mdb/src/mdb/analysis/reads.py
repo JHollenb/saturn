@@ -34,10 +34,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from .accumulation import FP32_PREMISE, Accumulation, accumulation
-from .finite import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
 from .forecast import Logit, Margin, Refusal
-from .verdict import EFFECT, NO_EFFECT
+from .numerics.accumulation import FP32_PREMISE, Accumulation, accumulation
+from .numerics.finite import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
+from .numerics.verdict import EFFECT, NO_EFFECT
 
 RESIDUAL_PORTS = ("h", "r", "h_out")
 VERDICTS = ("causal", "not causal at this dose", "unresolved")

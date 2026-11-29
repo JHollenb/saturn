@@ -5,7 +5,7 @@ packages/mdb-experiments/tests)."""
 
 import pytest
 
-from mdb.analysis import stability
+from mdb.analysis.numerics import stability
 
 
 def test_calibrate_returns_the_smallest_margin_above_which_no_verdict_is_lost(tmp_path):

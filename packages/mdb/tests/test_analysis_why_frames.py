@@ -3,8 +3,20 @@ from __future__ import annotations
 
 import numpy as np
 
-from mdb.analysis.why_frames import (ADDR, DATA, MIXED, Edge, Frame, Truth, channel, choose_set, med_ratio, render,
-                                     score, to_walk)
+from mdb.analysis.numerics.why_frames import (
+    ADDR,
+    DATA,
+    MIXED,
+    Edge,
+    Frame,
+    Truth,
+    channel,
+    choose_set,
+    med_ratio,
+    render,
+    score,
+    to_walk,
+)
 
 
 def test_choose_set_chain_when_one_parent_explains():

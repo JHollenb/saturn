@@ -15,10 +15,19 @@ pytest.importorskip("transformers")
 
 from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
 from test_analysis_finite import (  # noqa: E402
-    AUTHORITY, CASES, DTYPES, ETA_REL, PROMPT, STATE, is_labelled, tiny, unlabelled_numbers,
+    AUTHORITY,
+    CASES,
+    DTYPES,
+    ETA_REL,
+    PROMPT,
+    STATE,
+    is_labelled,
+    tiny,
+    unlabelled_numbers,
 )
 
-from mdb.analysis import explain, finite  # noqa: E402
+from mdb.analysis import explain  # noqa: E402
+from mdb.analysis.numerics import finite  # noqa: E402
 from mdb.engine.ports import PortEdit, program_for  # noqa: E402
 from mdb.engine.run import Run  # noqa: E402
 
@@ -859,7 +868,7 @@ def test_analysis_has_no_private_access_to_a_run_object():
             node = node.value if not isinstance(node, ast.Call) else node.func
         return node.id if isinstance(node, ast.Name) else None
 
-    for path in sorted(root.glob("*.py")):
+    for path in sorted(root.rglob("*.py")):
         tree = ast.parse(path.read_text())
         for node in ast.walk(tree):
             if isinstance(node, ast.Attribute) and node.attr.startswith("_") \

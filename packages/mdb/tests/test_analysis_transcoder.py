@@ -15,8 +15,8 @@ pytest.importorskip("transformers")
 safetensors = pytest.importorskip("safetensors.torch")
 
 from mdb.analysis import components, features, sae  # noqa: E402
-from mdb.analysis.finite import f64  # noqa: E402
 from mdb.analysis.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.numerics.finite import f64  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
 P = [1, 5, 9, 3, 7]

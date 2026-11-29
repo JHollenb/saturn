@@ -142,7 +142,7 @@ def test_indirect_parts_close_to_the_native_consumer_change(debugger):
             assert layer["swiglu_closure"]["value"] < 1e-12            # P15 in float64
             assert set(layer["through"]) == {"gate", "up", "interaction", "mlp", "attention"}
             assert layer["through"]["mlp"]["authority"] == "derived-local"
-    from mdb.analysis.finite import f64, mlp_pullback
+    from mdb.analysis.numerics.finite import f64, mlp_pullback
     from mdb.analysis.reads import layer_module
 
     for layer in range(run.adapter.layers):          # the vector form of the P14 pullback

@@ -42,10 +42,10 @@ from mdb.core.kinds import FORECAST, procedure
 from mdb.core.pointers import occurrence_pointer, seal_digest
 from mdb.core.records import num, seal_record
 
-from . import verdict as _verdict
-from .accumulation import PREMISE_FAILS, accumulation, bound_state
 from .explain import _readout_refusal, _rope_refusal
-from .finite import BOUND, EXACT, MEASURED, f64
+from .numerics import verdict as _verdict
+from .numerics.accumulation import PREMISE_FAILS, accumulation, bound_state
+from .numerics.finite import BOUND, EXACT, MEASURED, f64
 
 SCHEMA = "mdb-forecast-v1"
 U32 = 2.0 ** -24          # unit roundoff of float32, the accumulation precision
@@ -1449,7 +1449,7 @@ def verify(run: Any, ids: list[int] | None = None, *, kernel_path: str = "mdb-st
 
     Every decided result names ``kernel_path``, the realisation the native value comes from
     (``mdb-stepped`` for this run; a caller replaying another path declares its own). A margin
-    forecast also carries ``stability`` (``analysis.stability``): the sign of the native
+    forecast also carries ``stability`` (``analysis.numerics.stability``): the sign of the native
     margin is ``stable`` only when ``|M| > k`` noise floors (2 spacings at the larger |logit|,
     the ``supplied.judge`` floor), else ``kernel-sensitive``; ``k`` from ``calibration`` (per
     model), else ``stable_floors``, else ``stability.STABLE_FLOORS`` = 4. The ``verdict`` field
@@ -1526,7 +1526,7 @@ def _margin_stability(native: Any, raw: Any, margin: Margin, kernel_path: str,
                       calibration: Any, stable_floors: float | None) -> dict[str, Any]:
     """The stability of a margin's sign: ``|M|`` in noise floors (2 spacings of the
     dtype at the larger |logit| of the pair) against ``k``."""
-    from .stability import stability
+    from .numerics.stability import stability
 
     flat = raw.reshape(-1).detach().abs().float()
     size = max(float(flat[margin.a]), float(flat[margin.b]))

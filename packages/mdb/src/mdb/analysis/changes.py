@@ -12,9 +12,9 @@ from typing import Any
 
 from mdb.core.pointers import check_bounded
 
-from . import finite
-from .finite import EXACT, MEASURED, f64, num
 from .forecast import Margin, Refusal
+from .numerics import finite
+from .numerics.finite import EXACT, MEASURED, f64, num
 from .propagate import state_digest
 from .reads import layer_module
 

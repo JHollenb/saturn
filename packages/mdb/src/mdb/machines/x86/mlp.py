@@ -16,7 +16,8 @@ instruction index, from 0) during which the dispatch ran.
 reads the decoded class): the exact contribution ``c_k = sum_{j: down_j} f[k, j]`` and the ablation
 ``a_k`` = number of output bits that flip when ``f[k]`` is zeroed. A unit is named when its score
 is the unique maximum and > 0; otherwise nothing is named (-1). Given the gate too, it also marks
-the *selected but zero-valued* units (gate on, every bit of ``f[k]`` zero: ``analysis.units``),
+the *selected but zero-valued* units (gate on, every bit of ``f[k]`` zero:
+``analysis.numerics.units``),
 and ``named_selected`` names the unique one: run 6's "nothing named" steps were all of this kind
 (a ``mov`` of 0), where the selection lives only in the gate.
 
@@ -35,7 +36,7 @@ from mdb.core.records import seal_record
 
 from .binary import Binary, torchx86
 from .lanes import Lanes
-from .session import verdict_of        # also declares the machine-whatif record kinds
+from .session import verdict_of  # also declares the machine-whatif record kinds
 from .trace import default_input
 
 NB = 134                              # bits per class unit: value 64, value2 64, six flags
@@ -151,7 +152,7 @@ def attribute(f: torch.Tensor, down: torch.Tensor, gate: torch.Tensor | None = N
     ``named_*`` is the unique argmax with a positive score, else -1. With ``gate`` [N, K]:
     ``selected_zero[n, k]`` (gate >= ``gate_floor`` and ``f[n, k]`` all zero) and ``named_selected``,
     the unique such unit, else -1."""
-    from mdb.analysis.units import selected_zero  # noqa: PLC0415
+    from mdb.analysis.numerics.units import selected_zero  # noqa: PLC0415
 
     on = down.bool()
     contrib = (f * on[:, None, :]).sum(-1)

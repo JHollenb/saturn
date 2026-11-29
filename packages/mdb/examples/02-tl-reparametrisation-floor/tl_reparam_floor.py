@@ -86,9 +86,10 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 import mdb
 from mdb.analysis import circuit_map as cm
-from mdb.analysis import stability, supplied, verdict
+from mdb.analysis import supplied
 from mdb.analysis.branches import edit
 from mdb.analysis.forecast import Margin
+from mdb.analysis.numerics import stability, verdict
 from mdb.engine.breakpoints import parse_selector, plan, stop_axes
 from mdb.interop import names, tl
 

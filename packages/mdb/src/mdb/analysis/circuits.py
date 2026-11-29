@@ -47,9 +47,9 @@ from mdb.core.kinds import CIRCUIT, procedure
 from mdb.core.pointers import RecordError, check_bounded
 from mdb.core.records import num, seal_record
 
-from .accumulation import accumulation
-from .finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
 from .forecast import Margin, Refusal, run_session_id
+from .numerics.accumulation import accumulation
+from .numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
 from .propagate import Edit
 from .reads import (
     claim,
