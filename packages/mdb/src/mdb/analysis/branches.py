@@ -571,6 +571,23 @@ class Branches:
                         selection=request["selection"])
         return PortPatch(int(layer_text[1:]), port, edit)
 
+    def _batched_record(self, e: Edit) -> dict[str, Any]:
+        """The edit record of a batched arm edit, in the stepped path's shape: a cell edit has
+        ``cell``, a port edit ``layer``/``row``; both ``port``, ``op``, ``selection``, ``origin``."""
+        from mdb.engine import refs
+
+        found = refs.resolve(self.debuggee, e.target)
+        origin = getattr(e.value, "pointer", e.origin)
+        if e.cell:
+            out = {"port": f"cache.L{found['layer']}.{found['tensor']}", "op": e.op,
+                   "selection": found["selection"],
+                   "cell": {"layer": found["layer"], "tensor": found["tensor"]}}
+        else:
+            layer, _, port = found["label"].partition(".")
+            out = {"port": port, "op": e.op, "selection": found["selection"],
+                   "layer": int(layer[1:]), "row": found["row"]}
+        return {**out, "origin": origin} if origin else out
+
     def _recheck_plan(self, rows: list[dict[str, Any]], recheck: Any) -> dict[int, str]:
         """``{arm index: why}`` of the arms to re-measure stepped, and (in place) the
         ``recheck`` record of every row (``done``, ``why``)."""
@@ -619,7 +636,8 @@ class Branches:
         whose effect is within the kernel-sensitive band and could flip, ``"all"`` every arm,
         an int ``k`` the ``k`` of largest ``|dM|``, ``0`` none. A rechecked row keeps both
         (``stepped`` on the row, ``kernel_delta`` = batched - stepped); every row carries
-        ``recheck = {done, why}``."""
+        ``recheck = {done, why}``. ``seconds`` of a batched row is the whole sweep's wall time
+        divided by the arms (the batch is one measurement); a stepped arm's is its own."""
         from .stability import BATCHED
         from .sweep import cell_sweep
 
@@ -638,11 +656,13 @@ class Branches:
             # the sweep runs the pending row whole from its first port: with nothing edited on
             # the path (cell_sweep refuses otherwise) the branch point's state is the same
             run.rewind(first)
+        started = time.monotonic()
         try:
             swept = cell_sweep(run, cells_of, batch=batch, stepped_logits=logits_all)
         finally:
             if moved:
                 run.restore(self.checkpoint)
+        sweep_seconds = time.monotonic() - started       # the whole batch's wall time
         extra = float(swept["null_vs_stepped"] or 0.0)
         # the same delta over the consumer's own tokens only (the showcase floors measured it
         # there; ``null_vs_stepped`` is the max over the whole vocabulary)
@@ -655,11 +675,10 @@ class Branches:
         rows = []
         for i, arm in enumerate(chosen):
             row_logits = swept["logits"][i]
-            arm.result = self._row(arm, row_logits, [], [{"cell": e.target, "op": e.op,
-                                                          "origin": getattr(e.value, "pointer",
-                                                                            e.origin)}
-                                                         for e in arm.edits], [], 0, 0.0, BATCHED,
-                                   extra=2 * extra)
+            records = [self._batched_record(e) for e in arm.edits]
+            arm.result = self._row(arm, row_logits, [r for r in records if "cell" not in r],
+                                   [r for r in records if "cell" in r], [], 0,
+                                   sweep_seconds / len(chosen), BATCHED, extra=2 * extra)
             arm.result["kernel_delta_null"] = num(extra, MEASURED)
             if own is not None:
                 arm.result["kernel_delta_null_consumer_tokens"] = num(own, MEASURED)

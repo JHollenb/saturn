@@ -353,3 +353,23 @@ def test_compact_branches_payload_sealed_in_sink(dbg, donor, tmp_path):
     measured = [a.result for a in br.arms.values() if a.result is not None]
     assert len(full) == 25 and sorted(full[0]["probes"]) == sorted(f"p{i}" for i in range(16))
     assert full == json.loads(json.dumps(measured))              # every arm's probe values
+
+
+def test_batched_rows_record_edits_like_stepped(dbg, donor):
+    """Port edits land under ``edits`` and cell edits under ``cells`` on the batched path, as on
+    the stepped one (same port/op/selection/layer/row), and ``seconds`` is the measured batch time."""
+    run = dbg.run(P, name="rec")
+    br = Branches(run, Margin(LAST, 3, 7))
+    br.add("f", [edit(f"t{LAST}.L1.f[i=3|5]", 0.0, "scale")])
+    cell = "cache.L1.v[kv0,row=1]"
+    br.add("c", [edit(cell, donor.ref(cell))])
+    batched = {r["name"]: r for r in br.run(mode="batched", recheck=0)}
+    stepped = {r["name"]: r for r in br.run_arms(again=True)}
+    assert batched["f"]["cells"] == [] and batched["c"]["edits"] == []
+    assert len(batched["f"]["edits"]) == 1 and len(batched["c"]["cells"]) == 1
+    for name, key in (("f", "edits"), ("c", "cells")):
+        got, want = batched[name][key][0], stepped[name][key][0]
+        for k in ("port", "op", "selection", *(("layer", "row") if name == "f" else ())):
+            assert got[k] == want[k], (name, k)
+        assert set(got) <= set(want)
+    assert all(r["seconds"]["value"] > 0 for r in batched.values())
