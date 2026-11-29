@@ -10,6 +10,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from mdb.core.records import num as _record_num
+
 EXACT = "derived-exact"
 LOCAL = "derived-local"
 BOUND = "bound"
@@ -49,42 +51,14 @@ def f64_at(x: Any, index: Any) -> Any:
 
 
 AUTHORITIES = ("measured", "derived-exact", "derived-local", "bound", "supplied")
-_RECORD_NUM: list[Any] = []
 
 
 def num(value: float, authority: str, proof: str | None = None) -> dict[str, Any]:
-    """A labelled number ``{value, authority, proof}``.
-
-    Uses ``mdb.core.records.num`` when that module imports cleanly (it does in this repository);
-    the local fallback below validates identically (booleans, non-numbers and non-finite floats
-    refused, integers kept as integers, numpy scalars unwrapped, authority checked against the
-    same vocabulary) and is used only if that import fails.
-    """
+    """A labelled number ``{value, authority, proof}``: ``mdb.core.records.num`` after 0-d
+    tensors and numpy scalars are unwrapped."""
     if not isinstance(value, (bool, int, float)) and hasattr(value, "item"):
         value = value.item()  # 0-d tensors and numpy scalars
-    if not _RECORD_NUM:
-        try:
-            from mdb.core.records import num as record_num
-        except Exception:  # noqa: BLE001 - any import-time failure means "not available"
-            record_num = None
-        _RECORD_NUM.append(record_num)
-    if _RECORD_NUM[0] is not None:
-        return _RECORD_NUM[0](value, authority, proof=proof)
-    import numbers
-
-    if (isinstance(value, bool) or not isinstance(value, numbers.Real)
-            or (not isinstance(value, numbers.Integral) and not math.isfinite(value))):
-        raise ValueError("a numeric claim needs a finite number")
-    if authority not in AUTHORITIES:
-        raise ValueError(f"authority must be one of {', '.join(AUTHORITIES)}")
-    out: dict[str, Any] = {
-        "value": int(value) if isinstance(value, numbers.Integral) else float(value),
-        "authority": authority}
-    if proof is not None:
-        if not isinstance(proof, str) or not proof or proof != proof.strip():
-            raise ValueError("proof must be short text")
-        out["proof"] = proof
-    return out
+    return _record_num(value, authority, proof=proof)
 
 
 def _is_finite(value: Any) -> bool:

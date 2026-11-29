@@ -1085,21 +1085,10 @@ def test_catalogue_p04_owns_the_rope_identities_and_p26_is_not_implemented():
         f["function"] for f in listing["P04"]["functions"]}
 
 
-def test_num_fallback_validates_like_records_num(monkeypatch):
+def test_num_is_records_num_and_the_vocabularies_match():
     from mdb.core import records
 
-    monkeypatch.setattr(labels, "_RECORD_NUM", [None])  # force the local fallback
-    cases = [(3, "supplied"), (2.5, "measured"), (True, "measured"), (float("nan"), "measured"),
-             (float("inf"), "measured"), ("1", "measured"), (1.0, "guess")]
-    for value, authority in cases:
-        try:
-            want = records.num(value, authority, proof="P19")
-        except ValueError:
-            with pytest.raises(ValueError):
-                finite.num(value, authority, "P19")
-        else:
-            assert finite.num(value, authority, "P19") == want
-            assert type(finite.num(value, authority)["value"]) is type(want["value"])
+    assert finite.num(2.5, "measured", "P19") == records.num(2.5, "measured", proof="P19")
     assert tuple(records.AUTHORITIES) == labels.AUTHORITIES or set(records.AUTHORITIES) == set(
         labels.AUTHORITIES)
 
