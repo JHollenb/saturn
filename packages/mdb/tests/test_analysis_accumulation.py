@@ -71,7 +71,7 @@ def debugger():
 
 
 def test_whatif_bound_takes_the_reduced_precision_premise_under_cuda(debugger, monkeypatch):
-    from mdb.analysis.predict import forecast
+    from mdb.analysis.predict import rowmodel
 
     run = debugger.run(PROMPT)
     run.until("t3.L0.h")
@@ -79,7 +79,7 @@ def test_whatif_bound_takes_the_reduced_precision_premise_under_cuda(debugger, m
     assert flag is True                     # the torch default, recorded in the scope
     edit, consumer = Edit("t3.L1.m", 1.5, "scale"), Margin(3, 4, 9)
     cpu = whatif(run, edit, consumer).report
-    monkeypatch.setattr(forecast, "accumulation", lambda owner: accumulation(_cuda_view(owner)))
+    monkeypatch.setattr(rowmodel, "accumulation", lambda owner: accumulation(_cuda_view(owner)))
     cuda = whatif(run, edit, consumer).report
     # the consumer bound (measured 144 at fp32) is wider than |exact| 3e-4: the note and the
     # number kept (`bound_value`), the premises still stated
@@ -98,10 +98,10 @@ def no_gamma(monkeypatch):
     the tiny models are too narrow (n u < 1 at bf16) to reach the refusal on their own."""
     from mdb.analysis.measure import readout as readout_module
     from mdb.analysis.numerics import accumulation as module
-    from mdb.analysis.predict import forecast
+    from mdb.analysis.predict import rowmodel
 
     coarse = Accumulation(1.0, "test premise: partial sums at u = 1", reduced=True)
-    for target in (module, forecast, readout_module, circuits):
+    for target in (module, rowmodel, readout_module, circuits):
         monkeypatch.setattr(target, "accumulation", lambda *a, **k: coarse)
     return coarse
 
@@ -211,7 +211,7 @@ def test_adapter_records_the_measurement_in_its_numeric_scope(monkeypatch):
 
 
 def test_whatif_bound_prints_the_measured_premise(debugger, monkeypatch):
-    from mdb.analysis.predict import forecast
+    from mdb.analysis.predict import rowmodel
 
     run = debugger.run(PROMPT)
     run.until("t3.L0.h")
@@ -222,7 +222,7 @@ def test_whatif_bound_prints_the_measured_premise(debugger, monkeypatch):
                          numeric_scope=scope)
         return accumulation(SimpleNamespace(dtype=owner.adapter.dtype, execution=execution))
 
-    monkeypatch.setattr(forecast, "accumulation", view)
+    monkeypatch.setattr(rowmodel, "accumulation", view)
     exact = whatif(run, Edit("t3.L1.m", 1.5, "scale"), Margin(3, 4, 9)).report["prediction"]["exact"]
     assert "bound" in exact or exact["bound_value"]["value"] > 0     # a bound, or the note on it
     assert any("measured on this device" in p for p in exact["premises"])

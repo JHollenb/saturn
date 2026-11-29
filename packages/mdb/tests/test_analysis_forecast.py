@@ -11,7 +11,11 @@ import pytest
 pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis.predict import forecast  # noqa: E402
+from mdb.analysis.predict import (
+    forecast,  # noqa: E402
+    rowmodel,  # noqa: E402
+    verify,  # noqa: E402
+)
 from mdb.core.pointers import AUTHORITIES, MAX_RECORD_BYTES  # noqa: E402
 from mdb.core.records import verify_record  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
@@ -49,7 +53,7 @@ def test_next_port_forecast_is_within_its_bound_at_every_port_with_an_identity(d
             run.step()
             continue
         run.step()
-        [result] = forecast.verify(run, [view["id"]])
+        [result] = verify.verify(run, [view["id"]])
         assert result["verdict"] == "confirmed", (where, result)
         assert result["residual_max_abs"]["authority"] in ("measured", "derived-exact")
         assert result["bound_max"]["authority"] == "bound"
@@ -65,7 +69,7 @@ def test_next_port_forecast_is_within_its_bound_at_every_port_with_an_identity(d
         again.until(f"t3.L{layer}.s")
         view = forecast.seal(again, f"t3.L{layer}.A")
         again.until(f"t3.L{layer}.o")
-        [result] = forecast.verify(again, [view["id"]])
+        [result] = verify.verify(again, [view["id"]])
         assert result["verdict"] == "confirmed", result
     # the stops with no forecast at the cursor before them, and why: the token list of the next
     # row has no identity, and A is computed by the native call that stops at p
@@ -102,7 +106,7 @@ def test_seal_precedes_native_and_a_computed_target_is_refused(debugger):
     run = debugger.run(PROMPT)
     view = forecast.seal(run, forecast.Margin(3, 4, 9))
     run.until("t3.sample")
-    [result] = forecast.verify(run, [view["id"]])
+    [result] = verify.verify(run, [view["id"]])
     order = result["order"]
     assert order["sealed_before_target"] and order["descends"] and not order["same_cut"]
     assert (order["sealed"]["row"], order["sealed"]["index"]) < (
@@ -132,7 +136,7 @@ def test_a_wrong_operand_makes_verify_fail(debugger, monkeypatch):
     view = forecast.seal(run)          # predicts t3.L0.a from the perturbed h
     monkeypatch.setattr(run, "read", read)
     run.step()
-    [result] = forecast.verify(run, [view["id"]])
+    [result] = verify.verify(run, [view["id"]])
     assert result["verdict"] == "not confirmed"
     assert "operand is not the one sealed" in result["reason"]
     assert result["within_bound"] is False          # information: against the exact prediction
@@ -147,13 +151,13 @@ def test_edit_after_sealing_is_reported_not_failed_and_unreached_stays_open(debu
     with pytest.raises(forecast.Refusal, match="staged edit"):
         forecast.seal(run, "t3.L0.o")
     run.until("t3.L0.o")
-    results = {r["id"]: r for r in forecast.verify(run)}
+    results = {r["id"]: r for r in verify.verify(run)}
     assert results[edited["id"]]["verdict"] == "edited"
     assert "residual_max_abs" not in results[edited["id"]]
     assert results[later["id"]]["verdict"] == "open"
     assert results[later["id"]]["status"] == "open"
     run.until("t3.L1.a")
-    [again] = forecast.verify(run, [later["id"]])
+    [again] = verify.verify(run, [later["id"]])
     assert again["verdict"] == "edited"  # the committed L0.v edit reaches L1.a upstream
 
 
@@ -182,7 +186,7 @@ def test_seal_including_staged_edits_forecasts_through_the_edited_layer(debugger
     if port in ("v", "r"):   # the edit moves the margin: the forecast is of the edited run
         assert view["predicted"]["value"]["value"] != unedited
     run.until("t3.logits")
-    [result] = forecast.verify(run, [view["id"]])
+    [result] = verify.verify(run, [view["id"]])
     assert result["verdict"] == "confirmed", result
     assert result["staged_included"] == [f"t3.L1.{port} {op}"]
 
@@ -193,7 +197,7 @@ def test_seal_including_a_staged_edit_decides_the_edited_target_itself(debugger)
     run.set("t3.L1.v", 0.5, "add")
     view = forecast.seal(run, "t3.L1.v", staged="include")
     run.until("t3.L1.o")
-    [result] = forecast.verify(run, [view["id"]])
+    [result] = verify.verify(run, [view["id"]])
     assert result["verdict"] == "confirmed", result   # not 'edited': the edit is in the chain
     run = debugger.run(PROMPT)
     run.until("t3.L1.h")
@@ -221,7 +225,7 @@ def test_a_staged_cell_edit_is_in_the_operands_of_a_forecast_sealed_before_its_l
             == ["cache.L1.v"]
         assert view["predicted"]["value"]["value"] != unedited
         run.until("t3.logits")
-        [result] = forecast.verify(run, [view["id"]])
+        [result] = verify.verify(run, [view["id"]])
         assert result["verdict"] == "confirmed", result
     # nothing staged, default mode: no staged block (legacy record bytes)
     assert "staged" not in forecast.ledger(base)[1].record["body"]
@@ -233,7 +237,7 @@ def test_rewind_and_replay_to_the_target_still_verifies_with_its_order(debugger)
     view = forecast.seal(run, "t3.L1.h")
     run.reverse_step("layer")      # back to the boundary the sealing stop belongs to
     run.until("t3.L1.h")
-    [result] = forecast.verify(run, [view["id"]])
+    [result] = verify.verify(run, [view["id"]])
     # 28 random layers: the worst-case bound may be infinite, which never decides the verdict:
     # the measured residual is within the dtype floor
     assert result["verdict"] == "confirmed" and result["state"] == "resolved"
@@ -307,7 +311,7 @@ def test_rounded_score_ties_put_the_exact_chain_tens_of_spacings_off_and_emulati
     run.until(f"t{row}.L0.m")
     scores = run.read(f"t{row}.L0.s").float().reshape(2, -1)
     assert bool((scores == scores[:, :1]).all())              # every native score tied
-    for result in forecast.verify(run, ids):
+    for result in verify.verify(run, ids):
         assert result["verdict"] == "confirmed", result
         assert result["residual_spacings"]["value"] == 0.0     # emulated: the native bits
         assert result["rounding_effect"]["spacings"]["value"] > 15, result["rounding_effect"]
@@ -334,7 +338,7 @@ def test_correct_margin_and_vector_forecasts_are_confirmed_with_their_residual_i
            forecast.seal(run, f"t3.L{layers - 1}.m")["id"],
            forecast.seal(run, "t3.fn")["id"], forecast.seal(run, "t3.logits")["id"]]
     run.until("t3.logits")
-    for result in forecast.verify(run, ids):
+    for result in verify.verify(run, ids):
         assert result["verdict"] == "confirmed", result
         assert result["residual_spacings"]["value"] <= result["floor_spacings"]["value"]
         assert result["rounded_steps"]["value"] >= layers          # information
@@ -347,7 +351,7 @@ def test_a_forecast_whose_prediction_is_perturbed_is_not_confirmed(debugger):
     entry = forecast.ledger(run)[view["id"]]
     entry.emulated = entry.emulated + 1.0   # a deliberately wrong prediction
     run.step()
-    [result] = forecast.verify(run, [view["id"]])
+    [result] = verify.verify(run, [view["id"]])
     assert result["verdict"] == "not confirmed" and result["state"] == "resolved"
     assert result["residual_max_abs"]["value"] > result["floor"]["value"]
     assert result["residual_spacings"]["value"] > result["floor_spacings"]["value"]
@@ -373,7 +377,7 @@ def test_a_wrong_identity_is_not_confirmed_at_the_stage_it_gets_wrong(monkeypatc
     run.until("t3.L0.n")
     view = forecast.seal(run, "t3.L0.m")
     run.until("t3.L0.m")
-    [result] = forecast.verify(run, [view["id"]])
+    [result] = verify.verify(run, [view["id"]])
     assert result["verdict"] == "not confirmed", result
     assert result["parting"]["stage"] == "t3.L0.sg" and result["parting"]["stop"] == "t3.L0.sg"
 
@@ -398,7 +402,7 @@ def test_drift_whose_every_stage_is_the_native_step_is_unresolved_and_names_the_
     row = run.parse(run.where)[0]
     view = forecast.seal(run, f"t{row}.L0.A")
     run.until(f"t{row}.L0.A")
-    [result] = forecast.verify(run, [view["id"]])
+    [result] = verify.verify(run, [view["id"]])
     assert result["verdict"] == "unresolved" and result["state"] == "unresolved", result
     # the scores part by one spacing (within the floor); the softmax is where they part
     assert result["parting"]["stop"] == f"t{row}.L0.p"
@@ -424,7 +428,7 @@ def test_a_large_weight_is_multiplied_block_by_block_and_no_float64_weight_is_ke
     whole = forecast.RowModel(run, row, known)
     value, bound = whole.get("logits"), whole.bound("logits")
     width = int(run.adapter.model.lm_head.weight.shape[1])
-    monkeypatch.setattr(forecast, "_CHUNK", 3 * width)  # three vocabulary rows per block
+    monkeypatch.setattr(rowmodel, "_CHUNK", 3 * width)  # three vocabulary rows per block
     blocks = forecast.RowModel(run, row, known)
     assert int(value.shape[-1]) > 3
     assert torch.allclose(blocks.get("logits"), value, rtol=1e-13, atol=0.0)
@@ -465,7 +469,7 @@ def _check_deep(run, view, store):
     assert sum(item["count"] for item in summary["layer_counts"]) + summary["global_steps"]["count"] == len(entry.chain)
     run.until("logits")
     before = (entry.predicted.clone(), None if entry.bound is None else entry.bound.clone())
-    (result,) = forecast.verify(run, [view["id"]])
+    (result,) = verify.verify(run, [view["id"]])
     # 28 random layers: the worst-case bound may be infinite, which never decides the verdict:
     # the measured residual is within the dtype floor
     assert result["verdict"] == "confirmed" and result["state"] == "resolved"
@@ -517,5 +521,5 @@ def test_rope_reads_the_model_inv_freq_buffer_not_the_theta_formula():
     run = attach(model).run(PROMPT)
     forecast.seal(run, "t3.L0.qr")
     run.until("t3.L0.kr")
-    result = forecast.verify(run)[0]
+    result = verify.verify(run)[0]
     assert result["verdict"] == "confirmed", result

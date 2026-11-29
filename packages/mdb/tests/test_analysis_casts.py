@@ -23,10 +23,15 @@ from mdb.analysis.circuits import build as circuits  # noqa: E402
 from mdb.analysis.measure import compare, reads  # noqa: E402
 from mdb.analysis.measure.readout import layer_module  # noqa: E402
 from mdb.analysis.numerics import finite  # noqa: E402
-from mdb.analysis.predict import explain, forecast, propagate  # noqa: E402
+from mdb.analysis.predict import (  # noqa: E402
+    explain,
+    forecast,
+    propagate,
+    verify,  # noqa: E402
+)
 from mdb.analysis.predict.consumers import Margin  # noqa: E402
-from mdb.analysis.predict.forecast import RowModel  # noqa: E402
 from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
+from mdb.analysis.predict.rowmodel import RowModel  # noqa: E402
 from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.ops.debugger import attach, open_tiny  # noqa: E402
@@ -94,7 +99,7 @@ def test_two_logits_are_indexed_then_cast(debugger, casts):
     run.until("t3.L1.n")
     forecast.seal(run, MARGIN)
     run.until("t3.logits")
-    forecast.verify(run)                                    # forecast._native
+    verify.verify(run)                                    # forecast._native
     compare.measure(run, [], MARGIN)                        # compare.consumer_value
     whatif(run, Edit("t3.L1.m", 0.5, "add"), MARGIN)        # propagate._scalar
     explain.explain_margin(run, 4, 9, first_order=True)     # explain_margin, _first_order

@@ -19,7 +19,7 @@ from mdb.core.bounded import keep_indices, load_json, put_json
 
 from ..numerics import finite
 from ..numerics.labels import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64, f64_at, num
-from .forecast import _readout_refusal, _rope_refusal
+from .rowmodel import _readout_refusal, _rope_refusal
 
 _RUN_STOPS = ("logits", "sample")
 # Edits at these ports change the residual stream at a layer boundary; explain_margin books them as

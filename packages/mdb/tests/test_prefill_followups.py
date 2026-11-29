@@ -16,7 +16,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 import mdb  # noqa: E402
-from mdb.analysis.predict.forecast import NOT_INFORMATIVE  # noqa: E402
+from mdb.analysis.predict.rowmodel import NOT_INFORMATIVE  # noqa: E402
 from mdb.core import index  # noqa: E402
 from mdb.core.bounded import load_json  # noqa: E402
 from mdb.core.records import verify_record  # noqa: E402

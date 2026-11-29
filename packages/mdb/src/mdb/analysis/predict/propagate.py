@@ -82,17 +82,15 @@ from ..numerics.accumulation import bound_state
 from ..numerics.labels import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
 from ..numerics.verdict import FLOOR_SPACINGS, NOT_CONFIRMED, decide, magnitude, spacing
 from .consumers import Logit, Margin, Refusal, run_session_id
-from .forecast import (
+from .rowmodel import (
     EMULATION_PREMISE,
     EMULATION_PREMISES,
     EmulatedRowModel,
     RowModel,
     _split,
-    containment,
     producers,
-    stage_checks,
-    stage_parting,
 )
+from .verify import containment, stage_checks, stage_parting
 
 SCHEMA = "mdb-whatif-v1"
 OPS = ("replace", "add", "scale")

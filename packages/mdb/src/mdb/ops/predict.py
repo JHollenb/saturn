@@ -157,13 +157,13 @@ def _forecast(ctx, target):
 
 
 def _verify(ctx, ids):
-    from mdb.analysis.predict import forecast
+    from mdb.analysis.predict import forecast, verify
 
     entries = forecast.ledger(ctx.run)
     unknown = [i for i in ids or () if i not in entries]
     if unknown:
         raise Refused(f"no forecast {unknown[0]} (have: {', '.join(map(str, entries)) or 'none'})")
-    results = forecast.verify(ctx.run, ids)
+    results = verify.verify(ctx.run, ids)
     return {"forecasts": results, "count": len(results), "where": ctx.run.where}
 
 

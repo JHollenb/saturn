@@ -63,7 +63,7 @@ def test_judge_keeps_its_verdict_and_adds_stability_and_kernel_path():
 def test_verify_marks_a_margin_forecast_with_its_stability_and_kernel_path():
     pytest.importorskip("torch")
     pytest.importorskip("transformers")
-    from mdb.analysis.predict import forecast
+    from mdb.analysis.predict import forecast, verify
     from mdb.ops.debugger import open_tiny
 
     run = open_tiny("qwen3", "bf16").run([1, 5, 9, 3])
@@ -71,7 +71,7 @@ def test_verify_marks_a_margin_forecast_with_its_stability_and_kernel_path():
     margin = forecast.seal(run, forecast.Margin(3, 5, 9))
     vector = forecast.seal(run, "t3.L1.o")
     run.until("t3.logits")
-    results = {r["id"]: r for r in forecast.verify(run, kernel_path="mdb-stepped")}
+    results = {r["id"]: r for r in verify.verify(run, kernel_path="mdb-stepped")}
     m = results[margin["id"]]
     assert m["verdict"] == "confirmed" and m["kernel_path"] == "mdb-stepped"
     s = m["stability"]
