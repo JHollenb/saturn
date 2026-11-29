@@ -162,6 +162,35 @@ def test_feature_watch_fires_in_run_forward_and_sees_edits(debugger, basis):
     assert not features.FeatureCondition("best_feature(S) != truth", ctx2).evaluate(env)
 
 
+def test_feature_context_acts_follow_staged_edits_and_restores(debugger, basis, monkeypatch):
+    """The memo is keyed on the run's cut, stop and staged edit objects, not on their count."""
+    ctx = features.FeatureContext(basis, row=2, layer=1)
+    run = debugger.run(PROMPT, prefill=1)
+    run.until("t2.L1.h")
+    width = int(debugger.model.config.hidden_size)
+    plain = ctx.acts(run)
+    clean = run.checkpoint()
+    run.set("h", torch.full((1, 1, width), 2.0).to(debugger.adapter.dtype), "add")
+    first = ctx.acts(run)
+    assert first != plain and first == features.activations(run, basis, 2, 1)
+    run.abort()
+    run.set("h", torch.full((1, 1, width), -3.0).to(debugger.adapter.dtype), "add")
+    assert len(run.edits) == 1                       # swapped, not added: the count is unchanged
+    second = ctx.acts(run)
+    assert second != first and second == features.activations(run, basis, 2, 1)
+    run.restore(clean)                               # same stop, different state
+    assert ctx.acts(run) == plain
+    # a staged cell edit changes the key (the memo recomputes) though h is unchanged here
+    calls = []
+    real = features.activations
+    monkeypatch.setattr(features, "activations", lambda *a: calls.append(1) or real(*a))
+    ctx.acts(run), ctx.acts(run)
+    assert calls == []                               # same cut, stop and edits: served from memo
+    run.set_cell(0, "v", 0.5, "add", rows=[1])
+    ctx.acts(run), ctx.acts(run)
+    assert calls == [1]
+
+
 def test_supplied_forecast_seals_and_is_judged(debugger):
     run = _run(debugger)
     rec = supplied.seal(run, target={"kind": "margin", "row": 4, "indices": [4, 9]},

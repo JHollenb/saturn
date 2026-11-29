@@ -410,6 +410,14 @@ class Run:
         return [cell.manifest() for cell in self._cells]
 
     @property
+    def stage_key(self) -> tuple[str, str, tuple[Any, ...], tuple[Any, ...]]:
+        """What the values readable at the cursor depend on, cheaply: the cut fingerprint, the
+        stop, and the staged port and cell edit objects (frozen, so identity is value; no tensor
+        is hashed). Compare the edit tuples element-wise with ``is``, never ``==``, and hold the
+        tuple while you rely on it (an unreferenced edit's ``id`` can be reused)."""
+        return self._trail[-1].fingerprint, self.where, tuple(self._edits), tuple(self._cells)
+
+    @property
     def checks(self) -> dict[str, Any]:
         """Replica checks (``s`` and the value mix) from the current layer's capture pass."""
         return dict(self._cache.checks) if self._cache is not None else {}

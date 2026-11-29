@@ -123,14 +123,18 @@ class FeatureContext:
     labels: dict[int, int] = field(default_factory=dict)
     candidates: dict[str, list[int]] = field(default_factory=dict)
     constants: dict[str, float] = field(default_factory=dict)
-    _memo: dict = field(default_factory=dict, repr=False)
+    _memo: Any = field(default=None, repr=False)   # (run, run.stage_key, acts): the last read
 
     def acts(self, run: Any) -> dict[int, float]:
-        key = (id(run), run.where, len(run.edits) if hasattr(run, "edits") else 0)
-        if key not in self._memo:
-            self._memo.clear()
-            self._memo[key] = activations(run, self.basis, self.row, self.layer)
-        return self._memo[key]
+        key = run.stage_key
+        memo = self._memo
+        if memo is not None and memo[0] is run and memo[1][:2] == key[:2] and all(
+                len(a) == len(b) and all(x is y for x, y in zip(a, b))
+                for a, b in zip(memo[1][2:], key[2:])):
+            return memo[2]
+        acts = activations(run, self.basis, self.row, self.layer)
+        self._memo = (run, key, acts)       # holds run and the edits: their ids cannot be reused
+        return acts
 
     def best_feature(self, run: Any, name: str) -> int:
         acts = self.acts(run)
