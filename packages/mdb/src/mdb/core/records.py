@@ -844,7 +844,7 @@ def seal_record(*, session_id, kind, model_identity, execution, authority, body,
     """Build and seal one record (schema v3). ``model_identity``/``execution`` are the
     session's values.
 
-    Custody (P8, ``core.custody``): while custody is declared the body gains ``custody`` (script
+    Custody (``core.custody``): while custody is declared the body gains ``custody`` (script
     and prereg sha256, library versions, kernel path) unless it carries its own; every open
     record sink receives the sealed record. ``run``: the run (or runs) the record is about; when
     one is rooted at a checkpoint whose path is not recomputed, custody gains

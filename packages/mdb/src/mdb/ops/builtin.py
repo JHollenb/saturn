@@ -401,7 +401,7 @@ def _pointer(ctx, target: Target, value) -> tuple[dict | None, str | None]:
     if authority is None:
         return None, f"no occurrence pointer: the value's label was refused ({reason})"
     if _edited(ctx):
-        # M8: an edited value is addressed by its cut and the edits applied after it; with a
+        # an edited value is addressed by its cut and the edits applied after it; with a
         # writable project the recipe (and every edit tensor, as a blob) is stored so
         # mdb.resolve and seek can reproduce it bitwise; without one it resolves to a refusal.
         try:

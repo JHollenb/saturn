@@ -1,4 +1,4 @@
-"""Subspace bindings: a named subspace of one value cell (DAS review 2026-11-14, entry 11b).
+"""Subspace bindings: a named subspace of one value cell.
 
 A ``SubspaceBinding`` is a sub-cell binding like ``components.ComponentBinding``: it holds no
 cells of its own (the partition of value cells is unchanged) and names a ``k``-dimensional
@@ -18,8 +18,8 @@ Numbers computed FROM a basis are labelled with the record vocabulary (``finite.
 ``mass`` (the share of a cell value's energy, or of a value difference's, in the subspace) and
 the direct consumer share at fixed attention are ``derived-exact``; an interchange result
 (``interchange``: the cell set to ``v + Q Q^T (v_src - v)`` on an mdb branch and run to the
-consumer) is ``measured``. ``iia`` summarises interchange records with the showcase floor rule
-(flip: ``M0 > floor`` and ``M_after < -m * floor``, ``m`` = 1 and the audit's 4-floor margin).
+consumer) is ``measured``. ``iia`` summarises interchange records with the floor rule
+(flip: ``M0 > floor`` and ``M_after < -m * floor``, ``m`` = 1 and a 4-floor margin).
 Measured IIA can be attached to the binding as labels (``attach``), so the symbol table
 (``symbols.table(subspaces=...)``) reports per binding: basis, authority, provenance, the mass of
 the native cell at the cursor and the attached IIA.
@@ -298,7 +298,7 @@ def interchange(debugger: Any, sb: SubspaceBinding, ids: list[int], row: int, so
                   "arm": key}
         if pointer is not None:
             origin["source"] = pointer
-            # selector edit (P5): ONE masked edit at the KV group, value cast once
+            # selector edit: ONE masked edit at the KV group, value cast once
             br.add(key, [edit(f"t{row}.L{sb.layer}.v[kv{sb.kv}]", value, origin=origin)])
             continue
         full = torch.zeros(shape, dtype=adapter.dtype)

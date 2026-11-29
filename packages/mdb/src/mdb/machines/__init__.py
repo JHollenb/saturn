@@ -1,7 +1,7 @@
 """Machine backends beside the decoder engine: programs that are not Hugging Face decoders.
 
 The decoder engine (``mdb.engine``, ``ports.FAMILIES``) is specialised to transformer families and
-stays that way. A machine here is an *addressed step machine* (advisor memo 2026-11-16 §1): sites
+stays that way. A machine here is an *addressed step machine*: sites
 holding values, ops with typed read and write sets, a schedule, and a hierarchy of clock domains.
 ``Program`` is the small protocol every backend implements; the verbs are defined once over it.
 

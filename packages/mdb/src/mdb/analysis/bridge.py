@@ -1,4 +1,4 @@
-"""Bridge and channel instruments for a batched Llama-family forward (organism studies v1-v5, 2026-11-16/17).
+"""Bridge and channel instruments for a batched Llama-family forward.
 
 These are the verbs that decided the organism results, lifted out of the study drivers so a session can call them
 on any small Llama-type HF model (eager, MHA or GQA with equal heads), optionally under a structural attention mask.

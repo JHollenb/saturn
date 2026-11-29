@@ -1,8 +1,7 @@
-"""``path-diverged`` for transformers (binary ground truth 2026-11-16, lesson 7; request
-``mdb-verdict-path-diverged``).
+"""``path-diverged`` for transformers (measured first on binaries).
 
 On the binaries, 60-85% of aligned-resample patches of branch-feeding cells changed the control
-path (MEASURED, SCORES.md run 2(c)); read as data effects they would have been misread. The
+path (MEASURED); read as data effects they would have been misread. The
 transformer analogue of a branch outcome is an attention selection: the source a head weights
 most. After an edit at row ``r``, layer ``l``, the downstream selections are the ``p`` rows of
 every head at every row ``>= r`` from the first layer the edit reaches (``l`` for a port that

@@ -1,6 +1,6 @@
 """Symbol-table method v2: the frozen run-1 method (``method.py``, 3d0baff, unchanged) plus two
-lessons read off its score. POST HOC: both were chosen after the run-1 key was scored
-(SCORES.md lessons 2 and 4), so any score of v2 is a post-hoc score, not a held-out one.
+lessons read off its score. POST HOC: both were chosen after the run-1 key was scored,
+so any score of v2 is a post-hoc score, not a held-out one.
 
 1. **Multi-byte bindings.** The frozen method binds byte cells, so a u64 variable becomes eight
    bindings (DWARF recall@0.5 was 0 on bigadd and bsort). v2 merges the bindings of two cells

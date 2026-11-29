@@ -113,7 +113,7 @@ class Binding:
     cells: list[Source]
     addresses: list[str]
     _by_row: dict[int, list[Source]] | None = field(default=None, repr=False, compare=False)
-    # the circuit-map slot that bound it (``circuit_map.bind``), and labels (review 2.7):
+    # the circuit-map slot that bound it (``circuit_map.bind``), and labels:
     # ``labels[name] = (value, authority)``, supplied or derived
     role: str | None = field(default=None, compare=False)
     slot: str | None = field(default=None, compare=False)
@@ -387,12 +387,12 @@ def cell_readout(run: Any, target: CellTarget) -> Any:
 def hop_edge(run: Any, edited: Any, reader: Any, *, cell_layer: int, top_neurons: int = 8,
              spectral: bool = False, top_bins: int = 32, seed: int = 0,
              cache: dict | None = None, neurons: bool = True) -> dict[str, Any]:
-    """The exact hop ladder of a finite cell edit at the consumer's row (advisor memo 4.2).
+    """The exact hop ladder of a finite cell edit at the consumer's row.
 
     With a ``cell`` reader (``cell_readout``) the consumer is a value cell's content at an
     intermediate row and layer: the ladder runs over layers ``cell_layer .. reader.layer - 1``
     at that row, the native delta is the change of ``C`` read from the two caches, and the
-    norm term uses the cell layer's input norm (advisor memo 2026-11-14 §1.6).
+    norm term uses the cell layer's input norm.
 
     ``run`` is the native run and ``edited`` the same prompt with the cell edit staged and run
     natively to the consumer's logits; ``reader`` the native scalar ``Readout`` (``c``, native
@@ -603,7 +603,7 @@ def gate_switch_forecast(run: Any, edited: Any, reader: Any, *, cell_layer: int,
                          ks: tuple[int, ...] = (8, 32, 128), switch_layers: Any = None,
                          cache: dict | None = None) -> dict[str, Any]:
     """First-order forecasts of a cell edit's consumer change, with and without exact gate
-    switches (advisor memo 2026-11-14-open-problems §2.3; the ``hop_edge`` ladder's ``linear``).
+    switches (the ``hop_edge`` ladder's ``linear``).
 
     Same runs as ``hop_edge`` (``run`` native, ``edited`` with the cell edit, both run to the
     consumer's logits; ``reader`` a margin or logit ``Readout``). Per MLP layer ``l >= cell_layer``
@@ -806,7 +806,7 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
     symbols that cannot be bound on this run yet (name -> ``addresses``, ``reason``), listed
     ``unresolved``.
 
-    Additions (review 2026-11-14; ``docs/SYMBOL-TABLE-SCHEMA.md`` lists every column):
+    Further columns (``docs/SYMBOL-TABLE-SCHEMA.md`` lists every column):
 
     * ``sink``: sink rows for ``mass_nonsink`` (default ``(0,)``: t0; ``None`` or ``()``: off);
       token row 0 also gets ``sink_ratio``. ``contrast``, ``mask_delta`` and ``share`` are added
@@ -1171,7 +1171,7 @@ class _Grid:
         torch = _torch()
         self.sink = tuple(int(s) for s in sink)
         # scalar consumer only: per binding and head, the contrast-form effect and the
-        # direct-path mask prediction (review 2.5); per binding and head the mass from sink rows
+        # direct-path mask prediction; per binding and head the mass from sink rows
         self.contrast: dict[tuple[int, int], Any] = {}
         self.mask_delta: dict[tuple[int, int], Any] = {}
         self.sink_mass: dict[tuple[int, int], Any] = {}
@@ -1471,7 +1471,7 @@ _SPECIAL = ("<|", "<s>", "</s>", "<pad>", "<unk>")
 
 
 def token_meta(run: Any, row: int, tokenizer: Any) -> dict[str, Any]:
-    """Per-row token metadata (review 2.6, structural from the tokenizer): ``token_class``
+    """Per-row token metadata (structural, from the tokenizer): ``token_class``
     (``special``, ``bos_or_t0``, ``whitespace``, ``punct``, ``digit``, ``word_initial`` or
     ``continuation``) and ``pieces_of_word`` (index of this piece within its whitespace-delimited
     word, and the word's piece count). Without a tokenizer only ``bos_or_t0`` is known."""

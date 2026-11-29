@@ -170,12 +170,12 @@ class Run:
     ``tokens`` instead of prefilling them; ``root_transitions`` is the transition count that
     cut had in the run that stored it, so ``restore`` finds a checkpoint taken at that cut.
 
-    ``prefill`` (the procedure, M26/M35): the first ``prefill`` prompt rows are computed in one
+    ``prefill`` (the procedure): the first ``prefill`` prompt rows are computed in one
     batched native call; every later prompt row is stepped one row at a time with its next
     prompt token forced at ``sample`` (``DecoderAdapter.session(..., prefill=K)``), through the
     same transitions and port machinery as a generated row, so its ports are real stops.
     Default ``len(tokens) - 1`` (all but the last, as before); ``0`` steps every row. A batched
-    and a stepped row can differ by a rounding step in their cached K/V bits (M5, measured), so
+    and a stepped row can differ by a rounding step in their cached K/V bits (measured), so
     the split is part of every checkpoint and recipe, and a checkpoint of another split
     re-roots the run under that split on restore (``reroot``).
 
@@ -784,7 +784,7 @@ class Run:
     def ref(self, target: str) -> Any:
         """The value at ``ADDR[sel]`` (a port or stop occurrence, or ``cache.L<l>.k|v[...]``)
         with its origin pointer, as an ``engine.refs.ValueRef``: pass it to another run's
-        ``set`` and the edit records where the value came from (P5). Moves nothing."""
+        ``set`` and the edit records where the value came from. Moves nothing."""
         from . import refs
 
         return refs.ref(self, target)
@@ -1151,13 +1151,13 @@ class Run:
         whether the edit fires is checked when the layer commits. Atomic: on any failure,
         ``KeyboardInterrupt`` included, nothing stays staged.
 
-        Staging runs nothing native (M54): an edit realised after the cursor's port leaves the
+        Staging runs nothing native: an edit realised after the cursor's port leaves the
         held captures as they are (they stop before it); an edit at or before it drops them,
         and the next read (or ``staged_info``) probes the layer once with every staged edit.
         ``check=True`` probes such an edit now instead, so a realisation failure un-stages it
         here rather than at the next read (the ``set`` op, which prints the realised edit).
 
-        Selectors and origins (P5, ``engine.refs``): ``target`` may carry the REPL's selector
+        Selectors and origins (``engine.refs``): ``target`` may carry the REPL's selector
         (``t5.L1.p[h0,src=1:3]``, ``L1.v[kv1]``, ``t@last.L1.A[h1]``): it becomes ONE masked edit
         with ``selection`` the selector text. ``value`` may be a ``ValueRef`` (``other.ref(ADDR)``)
         whose pointer is recorded as ``origin``; a ref must have the selected block's shape. A
@@ -1405,7 +1405,7 @@ class Run:
                              "transition; it becomes a cell when the layer commits")
         edit.check(current.shape)
         # drops the held captures (their probe records the cell's realisation); ``check``
-        # (default) probes again now, as before M54, else the next read or staged_cells does
+        # (default) probes again now, as before, else the next read or staged_cells does
         self._stage(self._cells, edit, None, check)
         if isinstance(edit.value, torch.Tensor):
             self._values[tensor_digest(edit.value)] = edit.value
@@ -1603,7 +1603,7 @@ class Run:
              name: str | None = None) -> dict[str, Any] | None:
         """Two meanings, by argument type.
 
-        ``hold(ADDRESS, source=RUN, name=)`` (P4, ``engine.holds``): keep a port (``p``, ``A``,
+        ``hold(ADDRESS, source=RUN, name=)`` (``engine.holds``): keep a port (``p``, ``A``,
         ``m``, ...), an RMSNorm scale (``attn_norm_scale``, ``mlp_norm_scale``, ``norm_scale``)
         or a cache cell (``cache.L<l>.k|v[kv,row=...]``) at ``source``'s values on every covered
         ``(row, layer)`` this run steps from now on, e.g. ``run.hold("t@last.L>3.p",
@@ -1622,7 +1622,7 @@ class Run:
             (self._masks if value.dtype == torch.bool else self._values)[sha] = value
             self._pinned.add(sha)
 
-    # --- holds (P4) ----------------------------------------------------------------------
+    # --- holds ----------------------------------------------------------------------
 
     @property
     def holds(self) -> list[dict[str, Any]]:

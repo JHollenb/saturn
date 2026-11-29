@@ -222,9 +222,9 @@ class FeatureBasis:
 
 @dataclass
 class TranscoderBasis:
-    """A transcoder (gap audit P3): a dictionary that READS the MLP input ``L<l>.n`` and WRITES
-    the MLP output ``L<l>.m``. mwhanna layout (SAELens ``mwhanna_transcoder`` loader, verified in
-    the library review): ``acts = relu(W_enc n + b_enc)`` (every positive pre-activation is
+    """A transcoder: a dictionary that READS the MLP input ``L<l>.n`` and WRITES
+    the MLP output ``L<l>.m``. mwhanna layout (SAELens ``mwhanna_transcoder`` loader, verified
+    against the library): ``acts = relu(W_enc n + b_enc)`` (every positive pre-activation is
     active, no top-k), no ``b_dec`` subtracted from the input, and the write
 
         m = b_dec + sum_{f active} a_f d_f + e
@@ -233,8 +233,8 @@ class TranscoderBasis:
     ``FeatureBasis``) and ``e = m - b_dec - sum a_f d_f`` the error against the NATIVE ``m``
     (defined as the remainder, so the identity closes to float64 roundoff; never dropped). The
     active set is chosen in float32 (``x`` widened exactly), the activations recomputed in float64
-    from the native bits (rows sliced, then cast), as exp3/exp4 did by hand. Same interface as
-    ``FeatureBasis`` (``encode``, ``direction(s)``, ``bias``, ``describe``) plus ``decompose(n,
+    from the native bits (rows sliced, then cast), as experiment scripts did by hand. Same interface
+    as ``FeatureBasis`` (``encode``, ``direction(s)``, ``bias``, ``describe``) plus ``decompose(n,
     m)``; ``components.transcoder_binding`` makes it a ``ComponentBinding`` of the MLP write."""
 
     name: str

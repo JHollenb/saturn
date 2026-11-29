@@ -15,7 +15,7 @@ shape). Each chunk therefore carries a null arm (no edit) at batch index 0, and 
 reports ``null_vs_stepped``: the largest ``|logit|`` difference between that null arm and the
 run's stepped native logits, measured, so a caller can put it into its noise floor.
 
-Port patches (``PortPatch(layer, port, edit)``, gap fix 2026-11-14): an arm may also carry edits
+Port patches (``PortPatch(layer, port, edit)``): an arm may also carry edits
 of the native-module ports of the pending row (``a q k v n g sg u f A o m ...``: every port whose
 program entry is a ``pre`` or ``out`` hook on a layer submodule, so not ``h``, ``r``, ``h_out``
 or the eager-attention ports). ``edit`` is the engine's own ``PortEdit`` (value, op, mask); a

@@ -1,4 +1,4 @@
-"""Selectors and cross-run origins for the Python ``Run.set`` (gap audit 2026-11-14, P5).
+"""Selectors and cross-run origins for the Python ``Run.set``.
 
 The REPL's ``set ADDR[sel] = ORIGIN:ADDR[sel]`` builds one masked edit from a selector and takes
 the donor value with its origin pointer (``ops.builtin.port_request``); a Python script had to

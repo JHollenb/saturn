@@ -1,5 +1,4 @@
-"""First-class candidate sets for content readouts (symbol-table additions review 2026-11-14,
-2.3 and 2.4).
+"""First-class candidate sets for content readouts.
 
 A ``CandidateSet`` is a supplied word list turned into token ids by a declared rule, with its
 provenance sealed (the sha256 of the canonical word list, its source and the rule): the
@@ -14,7 +13,7 @@ deterministic function of the tokenizer files).
 
 * ``first_subword``: the best token is the first piece of a multi-piece word of the set;
 * ``collision``: the best token stands for more than one word of the set (``words`` lists them);
-* ``kind``: the other declared sets that also hold the best token (B1: the Czech country and
+* ``kind``: the other declared sets that also hold the best token (e.g. the Czech country and
   language tokens are identical, so a "names the country" count includes language wins).
 
 Readouts beside ``content`` (all float64, linear in the write, derived-exact P19):
@@ -22,11 +21,11 @@ Readouts beside ``content`` (all float64, linear in the write, derived-exact P19
 * ``lexical_null(source_token)``: the same readout applied to ``W_U[source_token]`` itself
   (through the same ``gamma``): does the token's own unembedding already name the truth? A
   ``names_truth`` beside a lexical null that also names it is a test with no power
-  (AUDIT-SCALE: 46-48/48 on the capital test).
+  (46-48/48 on the capital test).
 * ``co_readout``: read set ``S`` with a whole subspace projected out of the write: by default
   the span of every ``gamma * W_U[t]`` of another set (``project_out``), or its top ``k``
   principal directions. One direction is not enough: projecting out a single country
-  direction leaves the true country in the write (AUDIT-SCALE.md:133-157), so the default is
+  direction leaves the true country in the write, so the default is
   the whole span. Reports ``raw``, ``projected``, ``lexical_null`` (the readout of the removed
   part alone: the projection of the write onto the subspace) and ``counts`` = projected names
   the truth and the removed part alone does not. The projection is ``supplied`` (the caller

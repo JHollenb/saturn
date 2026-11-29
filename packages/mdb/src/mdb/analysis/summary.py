@@ -5,7 +5,7 @@ authority)`` for every ``{"value": number, "authority": ...}`` mapping (``path``
 key path, list items by index: ``reads.0.mass``), and ``verdicts(result)`` its verdict and
 state fields (``path -> text`` for string leaves under the keys ``verdict`` and ``state``).
 
-Name keys (review 2026-11-14 2.1): a list whose items are all mappings carrying a distinct
+Name keys: a list whose items are all mappings carrying a distinct
 text ``symbol`` (``NAME_KEYS``) is walked by that name, not by position:
 ``bindings.carrier.mass``, never ``bindings.0.mass``. A symbol table's page order depends on
 which slots bound on the item (``circuit_map.bind`` skips a slot that binds no row), so a
@@ -207,7 +207,7 @@ def modes(results: list[dict[str, Any]], paths: list[str], *,
     """The most common value of each dotted path over the results that have it (categorical
     fields: a layer, a KV head, a best token): ``mode``, its ``count``, ``n`` (results with the
     path) and every value's count. ``ties``: ``first`` breaks a tie by first appearance (depends
-    on item order, AUDIT-B1); ``value`` by the smallest value (order-independent). A tie is
+    on item order); ``value`` by the smallest value (order-independent). A tie is
     always reported (``tie``: the tied values)."""
     if ties not in ("first", "value"):
         raise ValueError("ties is first or value")

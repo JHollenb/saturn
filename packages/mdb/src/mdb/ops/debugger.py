@@ -526,7 +526,7 @@ class Debugger:
                         keep=keep, prefill=None if prefill is None else str(prefill),
                         shard=shard, core=core)
 
-    # --- debugger objects of the gap audit (P1, P6, P8) --------------------------------------
+    # --- debugger objects: branches, pools, custody --------------------------------------
 
     def branches(self, run: Run, consumer: Any, **options: Any) -> Any:
         """Named native branches of ``run`` from one checkpoint (``analysis.branches``)."""

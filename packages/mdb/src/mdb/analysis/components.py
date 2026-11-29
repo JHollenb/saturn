@@ -1,5 +1,4 @@
-"""Component bindings: a value cell split into named parts by a feature basis (advisor memo
-2026-11-14 "showcase", shared build B-a).
+"""Component bindings: a value cell split into named parts by a feature basis.
 
 A value cell ``cache.L<l>.v[kv<g>,row=<r>]`` of a model with no V norm is a linear image of the
 residual entering layer ``l`` at row ``r`` (``h = t<r>.L<l>.h``):
@@ -285,8 +284,8 @@ def component_binding(run: Any, name: str, cell: str, basis: Any, *,
 
 def transcoder_binding(run: Any, name: str, site: str, basis: Any, *,
                        features: list[int] | None = None) -> ComponentBinding:
-    """The MLP write ``t<r>.L<l>.m`` split by a transcoder (``sae.TranscoderBasis``, gap audit
-    P3): one component per listed feature (default: every active one), ``other_features``,
+    """The MLP write ``t<r>.L<l>.m`` split by a transcoder (``sae.TranscoderBasis``):
+    one component per listed feature (default: every active one), ``other_features``,
     ``bdec`` and ``error`` (= native ``m`` minus the reconstruction: the binding's ``Unbound``).
     The same decomposition family as the value-cell binding and ``SubspaceBinding.decompose``:
     ``component_table`` reads it (the write reaches a scalar consumer at row ``r`` directly, P19),

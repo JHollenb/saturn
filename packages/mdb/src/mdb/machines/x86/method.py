@@ -1,6 +1,6 @@
-"""Symbol-table recovery on a binary by intervention (the run-1 method of the 2026-11-16 PREREG).
+"""Symbol-table recovery on a binary by intervention (the frozen run-1 method).
 
-Frozen specification (PREREG, run 1), and how each clause is implemented here:
+Frozen specification, and how each clause is implemented here:
 
 1. **Cells from write events.** The base run's cells (``trace.Trace``): every byte (flag bit) a tick
    writes starts a cell that lasts until the site is rewritten; the injected input and sites read
@@ -25,7 +25,7 @@ from the same patch lanes: binding A -> B when patching a cell of A changes a ce
 change is typed ``ctrl`` (the lane's pc path had diverged before B's cell was defined), ``addr`` (an
 effective address had), or ``data``. These are total effects, so the edges are transitive.
 
-Baselines (PREREG run 1) on the same cell universe: ``b1`` site-as-symbol (one label per register,
+Baselines on the same cell universe: ``b1`` site-as-symbol (one label per register,
 EFLAGS, or 8-byte memory slot, over the whole run) and ``b2`` value-equality clustering (cells with
 equal values on the base and every donor input).
 """
@@ -234,7 +234,7 @@ def _take(res, lane: int):
 
 
 def baselines(base: Trace, V: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """B1 site-as-symbol and B2 value-equality labels per base cell (PREREG run 1 baselines)."""
+    """B1 site-as-symbol and B2 value-equality labels per base cell (the run-1 baselines)."""
     b1, b2, names, groups = [], [], {}, {}
     for i, c in enumerate(base.cells):
         if c.site < FLAG0:

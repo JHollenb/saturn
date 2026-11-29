@@ -87,7 +87,7 @@ def create_app(project_path, *, read_only=True, static_dir=None, heartbeat=10.0,
     async def lifespan(_app):
         """Under uvicorn, tell the event sockets to close the moment SIGTERM/SIGINT arrives:
         uvicorn's graceful exit waits for open websockets, so an open browser tab made the
-        first signal look ignored (M39). Uvicorn installs its handlers before the lifespan
+        first signal look ignored. Uvicorn installs its handlers before the lifespan
         starts; each is wrapped, not replaced. Off the main thread (tests) nothing is wrapped."""
         wrapped = []
         if threading.current_thread() is threading.main_thread():

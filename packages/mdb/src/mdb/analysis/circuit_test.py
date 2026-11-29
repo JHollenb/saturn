@@ -1,6 +1,6 @@
 """``circuit test``: a built circuit checked against a REFERENCE run by native activation patching.
 
-Zero-ablation is not offered (issue M4): zeroing components is off-distribution, and on
+Zero-ablation is not offered: zeroing components is off-distribution, and on
 Qwen2.5-1.5B zeroing the 26,924-node complement moved the margin by 27.75 against a circuit
 effect of 1.81, so the old sufficiency verdict was always ``not sufficient``. Here every
 patched component takes the value a reference computed instead: another run of the debugger

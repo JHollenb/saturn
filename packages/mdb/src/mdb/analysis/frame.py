@@ -1,5 +1,4 @@
-"""Long-frame export of symbol tables, circuit maps and traces, with a published JSON Schema
-(symbol-table additions review 2026-11-14, 2.2).
+"""Long-frame export of symbol tables, circuit maps and traces, with a published JSON Schema.
 
 ``to_frame(table, level=...)`` turns a ``symbols.Table`` into a long pandas DataFrame:
 
@@ -341,8 +340,8 @@ def _label_value(value: Any) -> Any:
 
 def loo_position_mean(frame: Any, value: str, by: str = "position") -> Any:
     """``value`` minus the leave-one-out mean of ``value`` over the other rows with the same
-    ``by`` (a position or role); NaN where no other row shares it (TP1: identical prefixes put
-    up to 32 copies of a row in its own position mean, so the mean must exclude the row)."""
+    ``by`` (a position or role); NaN where no other row shares it (identical prefixes can put
+    many copies of a row in its own position mean, so the mean must exclude the row)."""
     groups = frame.groupby(by)[value]
     total = groups.transform("sum")
     count = groups.transform("count")
@@ -352,7 +351,7 @@ def loo_position_mean(frame: Any, value: str, by: str = "position") -> Any:
 
 def token_constancy(frame: Any, by: str = "position", token: str = "token") -> Any:
     """Per ``by`` value: whether every item has the same ``token`` there (a template row), the
-    number of items and of distinct tokens (derived across items; review 2.6)."""
+    number of items and of distinct tokens (derived across items)."""
     groups = frame.dropna(subset=[token]).groupby(by)[token]
     out = groups.agg(n="count", distinct="nunique").reset_index()
     out["constant"] = out["distinct"] == 1

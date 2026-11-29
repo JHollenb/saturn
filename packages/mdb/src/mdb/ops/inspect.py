@@ -255,7 +255,7 @@ def _symbols(ctx, consumer, rows, min_mass, readers, offset, limit, sets=None, t
         report["stored"] = stored
     listed = named.listing(ctx)
     if listed:
-        report["named"] = listed     # transplant symbols (M23); not part of the table record
+        report["named"] = listed     # transplant symbols; not part of the table record
     return report
 
 

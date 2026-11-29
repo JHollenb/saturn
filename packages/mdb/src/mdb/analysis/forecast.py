@@ -16,7 +16,7 @@ range over the operand box), so a forecast several stops ahead keeps a bound.
 
 ``EmulatedRowModel`` evaluates the same chain with the run's dtype rounding at every point where
 eager HF rounds, each step with the backend's own kernels: a second prediction, of the native
-bits (``derived-exact`` under ``EMULATION_PREMISE``). ``verify`` decides on it (M42): the exact
+bits (``derived-exact`` under ``EMULATION_PREMISE``). ``verify`` decides on it: the exact
 chain can sit tens of spacings from native where rounded attention scores tie, and that
 ``rounding_effect`` (native - exact) is reported beside the verdict, not hidden in a floor.
 
@@ -164,9 +164,9 @@ class RowModel:
     ``edits`` maps a stop to ``fn(model, label, value, bound) -> (value, bound)``: an edit that
     fired (or will fire) at that port natively, applied only when this model computes the stop
     (a captured value already carries it). ``propagate`` builds them from the run's staged and
-    committed edits (M55).
+    committed edits.
 
-    The worst-case bound (M56) assumes every rounding error aligns. ``broken`` records the first
+    The worst-case bound assumes every rounding error aligns. ``broken`` records the first
     stop where the bound cannot be carried on (not finite, would overflow, or a premise fails):
     ``{stage, cause, text}``, the cause with its numbers. The bound is not propagated past that
     stop (its descendants carry the reason); no inf or nan ever leaves the bound code. A finite
@@ -576,7 +576,7 @@ class RowModel:
 
     def _inv_freq(self, width: int) -> Any:
         """The RoPE inverse frequencies the model runs with: float64 of its float32
-        ``rotary_emb.inv_freq`` buffer (M49: the buffer, not ``theta^(-2i/d)`` recomputed in
+        ``rotary_emb.inv_freq`` buffer (the buffer, not ``theta^(-2i/d)`` recomputed in
         float64, which differs from it by the buffer's float32 rounding); the formula only for a
         model without the buffer."""
         buffer = getattr(self._rotary(), "inv_freq", None)
@@ -724,7 +724,7 @@ class EmulatedRowModel(RowModel):
     on CUDA (3 prompts, sealed at L0.h and L14.h; bf16 28 layers and an fp32 2-layer cut)
     ``kernel`` bit-exact (100% of elements at every stop, M[a,b] equal), ``round-once`` 0-8
     spacings in bf16 (1-ulp sum differences carried forward) and 1-35 in fp32, where the
-    exact chain is 35-78 spacings off at L0.m in bf16 (the rounded-score ties of M42)."""
+    exact chain is 35-78 spacings off at L0.m in bf16 (the rounded-score ties)."""
 
     def __init__(self, run: Any, row: int, known: Callable[[str], Any], *,
                  sums: str = "kernel", **options: Any):
@@ -907,7 +907,7 @@ STAGED_RULE = {
 
 def _staged_edits(run: Any, row: int) -> tuple[dict[str, Any], dict[str, Any], list[dict]]:
     """``(exact, emulated, manifests)``: the ``RowModel.edits`` functions of the staged port
-    edits of the pending layer (``propagate``'s edit functions, M55) and their manifests."""
+    edits of the pending layer (``propagate``'s edit functions) and their manifests."""
     from mdb.engine.ports import PortEdit
 
     from .propagate import _edit_function
@@ -985,7 +985,7 @@ def _resolve_target(run: Any, target: str | Margin | None) -> tuple[str, Margin 
 
 
 def refuse_held(run: Any) -> None:
-    """Issue DC5 (measured 2026-11-14, tiny qwen2 fp32): the forecast chains reason from the
+    """Measured on a tiny qwen2 in fp32: the forecast chains reason from the
     committed edits, not from the edits active holds will stage ahead of the cursor, so a
     whatif under ``t@last.L>0.p`` held predicted the free continuation bit for bit (-8.6021e-05)
     while the held native change was -8.4773e-05. Until holds are part of the edit plan, a
@@ -1004,7 +1004,7 @@ def seal(run: Any, target: str | Margin | None = None, *, store: Any = None,
          staged: str = "refuse") -> dict[str, Any]:
     """Predict ``target`` (default: the next stop) from values at the cursor and seal it.
 
-    ``staged`` (SC3): ``"refuse"`` (default) refuses while a staged port edit sits between the
+    ``staged``: ``"refuse"`` (default) refuses while a staged port edit sits between the
     cursor and the target; ``"include"`` applies the staged port edits of the pending layer in
     both chains where they compute the edited stop, so a forecast sealed before the edited
     layer computes covers the edit's own layer (a repair forecast, not an engine-fidelity check
@@ -1083,7 +1083,7 @@ def seal(run: Any, target: str | Margin | None = None, *, store: Any = None,
     body["operands"], operands_summary = bound_list(
         body["operands"], MAX_ITEMS, store=store, run=run,
         keep=f"the first {MAX_ITEMS} in capture order (a row's ports, then its cache reads)")
-    if operands_summary is not None:       # M40: the operand list grows with the layers too
+    if operands_summary is not None:       # the operand list grows with the layers too
         tensor = operands_summary["pointer"].pop("tensor", None)
         pointers += [] if tensor is None else [tensor]
         body["operands_summary"] = operands_summary
@@ -1344,7 +1344,7 @@ def consumer_note(worst: float, size: float, stage: str,
 
 def bound_view_of(model: RowModel, label: str, bound: Any, dtype: Any,
                   value: Any = None) -> dict[str, Any]:
-    """The sealed ``bound`` sub-dict of a forecast (M56): the worst-case interval with its
+    """The sealed ``bound`` sub-dict of a forecast: the worst-case interval with its
     premises; or, where it stopped being informative, the stop and the cause with its numbers
     (``informative: False``, no state: an uninformative worst case is information, not an
     unresolved result); or the refused premise; else unresolved with the reason. Always marked
@@ -1381,7 +1381,7 @@ def view(entry: Forecast) -> dict[str, Any]:
            "predicted": body["predicted"],
            "emulated": body.get("emulated"),
            "bound": body["bound"]}
-    if len(entry.chain) > MAX_ITEMS:       # M40: the view obeys the record bound too
+    if len(entry.chain) > MAX_ITEMS:       # the view obeys the record bound too
         out["method_listed"] = {
             "count": len(entry.chain), "listed": MAX_ITEMS,
             "keep": f"the first {MAX_ITEMS} identities; all of them are in Forecast.chain and "
@@ -1449,7 +1449,7 @@ def verify(run: Any, ids: list[int] | None = None, *, kernel_path: str = "mdb-st
 
     Every decided result names ``kernel_path``, the realisation the native value comes from
     (``mdb-stepped`` for this run; a caller replaying another path declares its own). A margin
-    forecast also carries ``stability`` (SC6, ``analysis.stability``): the sign of the native
+    forecast also carries ``stability`` (``analysis.stability``): the sign of the native
     margin is ``stable`` only when ``|M| > k`` noise floors (2 spacings at the larger |logit|,
     the ``supplied.judge`` floor), else ``kernel-sensitive``; ``k`` from ``calibration`` (per
     model), else ``stable_floors``, else ``stability.STABLE_FLOORS`` = 4. The ``verdict`` field
@@ -1524,7 +1524,7 @@ STABILITY_FLOOR_SPACINGS = 2.0   # the noise floor stability counts in (supplied
 
 def _margin_stability(native: Any, raw: Any, margin: Margin, kernel_path: str,
                       calibration: Any, stable_floors: float | None) -> dict[str, Any]:
-    """The stability of a margin's sign (SC6): ``|M|`` in noise floors (2 spacings of the
+    """The stability of a margin's sign: ``|M|`` in noise floors (2 spacings of the
     dtype at the larger |logit| of the pair) against ``k``."""
     from .stability import stability
 
@@ -1645,7 +1645,7 @@ def stage_checks(run: Any, stages: list[tuple[int, str]],
 
 def containment(checks: list[dict[str, Any]], label: str,
                 seconds: float | None = None) -> dict[str, Any]:
-    """The summary of ``stage_checks`` (M56): ``each stage within its own rounding bound on
+    """The summary of ``stage_checks``: ``each stage within its own rounding bound on
     native operands: 77/77`` with the worst ratio and its stage, the failing stages and the
     unchecked ones (each list capped at ``MAX_TIES``, with its count). A finite statement about
     every native step walked; labelled as a per-stage bound (``PER_STAGE``), not a chain bound."""
@@ -1722,7 +1722,7 @@ def stage_parting(run: Any, emulators: list[EmulatedRowModel], label: str,
     """Where emulated row models (one per row of a chain, in row order, each evaluated through
     what the chain needed) and the native values part, the cursor at or past every stop they
     computed (``_parting``; the whatif checks of ``propagate`` use it inside the edited
-    excursion, over several rows too: M55). The first stop, in row order, where they part by
+    excursion, over several rows too). The first stop, in row order, where they part by
     more than ``verdict.FLOOR_SPACINGS`` spacings; from there on, each stage's check on its
     native operands (``checks``, ``stage_checks`` over the same walk): a native value outside
     its identity's bound is ``not confirmed`` (the identity does not describe the native step),

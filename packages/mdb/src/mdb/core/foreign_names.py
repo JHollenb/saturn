@@ -1,4 +1,4 @@
-"""Foreign names of mdb cells, rows and reads (symbol-table additions review 2026-11-14, 2.8).
+"""Foreign names of mdb cells, rows and reads.
 
 Pure text, no imports above ``core``: ``analysis.symbols`` attaches these to every table row,
 ``interop.names`` re-exports them beside its port table (``residual_names`` lives there, since

@@ -1,9 +1,9 @@
-"""Pools: sealed value sets collected at one address over a prompt set (gap audit 2026-11-14, P6).
+"""Pools: sealed value sets collected at one address over a prompt set.
 
-Leave-one-out means were coded four times and donor picking five times; TP1 hit the
-self-inclusion bug (``next/AUDIT-RUN1-TP1.md:156``) and the hop-math ``mean_cell(exclude=...)``
-argument was dead code (``AUDIT-HOPMATH.md`` section 1). A ``Pool`` is "values taken from other
-runs" as one debugger object with provenance:
+Leave-one-out means and donor picking were hand-coded again and again in driver scripts; one
+hit a self-inclusion bug and the hop-math ``mean_cell(exclude=...)`` argument was dead code.
+A ``Pool`` is
+"values taken from other runs" as one debugger object with provenance:
 
     pool = collect(dbg, items, "cache.L20.v[kv6,row=@carrier]", labels=("country",),
                    where=lambda item, run: item["correct"], name="carrier-v")

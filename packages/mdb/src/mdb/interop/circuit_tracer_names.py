@@ -2,7 +2,7 @@
 addresses (``core.foreign_names.ct_*``).
 
 circuit-tracer 0.5.0 declares ``huggingface-hub<1.0``; under hub 1.x its package import fails
-on ``HF_HUB_ENABLE_HF_TRANSFER`` (obsidian/reviews/2026-11-14-library-env-setup.md).
+on ``HF_HUB_ENABLE_HF_TRANSFER``.
 ``import_circuit_tracer`` sets that constant to False before importing. Attribution itself does
 not run under transformers 5.x / nnsight 0.8 / TransformerLens 4 (``ReplacementModel`` import
 errors; ``circuit_tracer_graph`` and docs/INTEROP.md give the pins that run it); the node ids

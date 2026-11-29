@@ -1,4 +1,4 @@
-"""Library-supplied forecasts and vector edits (advisor memo 2026-11-14 "showcase", B-c).
+"""Library-supplied forecasts and vector edits.
 
 A library (nnsight ``grads`` x activation, a transcoder edge, a TransformerLens patch on a
 processed bridge) nominates an edit and predicts its effect on a consumer. mdb seals that
@@ -59,7 +59,7 @@ def judge(record: dict[str, Any], native_delta: float, *, magnitude: float, dtyp
     consumer's size for the spacing (e.g. the larger |logit| of the margin's pair);
     ``extra_floor`` adds a measured kernel-path delta (batched vs stepped) to the floor.
 
-    The floor is a noise bound, not a stability margin (SC6): ``stability`` marks the verdict
+    The floor is a noise bound, not a stability margin: ``stability`` marks the verdict
     ``stable`` only when ``|native| > k`` floors, else ``kernel-sensitive`` (``native_effect``
     and ``sign_agrees`` are unchanged). ``k`` comes from the model's ``calibration``
     (``stability.Calibration``, its JSON or a path), else ``stable_floors``, else

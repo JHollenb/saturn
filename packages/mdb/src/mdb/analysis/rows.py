@@ -74,7 +74,7 @@ class Trace:
              **identity: Any) -> dict[str, Any]:
         """This trace as a sealed ``trace`` record (``analysis.sealed.seal_trace``): the step
         records in a sha256-checked blob (``store``: a project or its store), so "sealed
-        before scoring" is a record, not a file time (issue C3)."""
+        before scoring" is a record, not a file time."""
         from .sealed import seal_trace
 
         return seal_trace(self, session_id=session_id, run=run, store=store, **identity)
@@ -334,7 +334,7 @@ def _row_ablation(run: Any, cache: Any, tokens: list[int], cols: list[int], ids:
             mask[torch.arange(C, device=device), T + torch.arange(C, device=device)] = 0.0
             # a row inside the arm reads its own value cell on the diagonal (the freshly
             # appended V, which the zeroed cache rows do not cover): zero it there too, so the
-            # row's read of its own column is ablated like the stepped p-zero (AUDIT-B2)
+            # row's read of its own column is ablated like the stepped p-zero
             own = [i for i in range(C) if a + i in arm]
             with torch.no_grad(), _zero_appended_values(cache, own):
                 o = base(input_ids=torch.tensor([tokens[a:b]], device=device),

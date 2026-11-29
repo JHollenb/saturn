@@ -506,7 +506,7 @@ class BinRun:
 
     def taint(self, sites: list[int], t: int) -> set[int]:
         """Output byte positions of y reachable from ``sites`` after tick t through any typed read
-        (data, addr or ctrl; the structural upper bound, P3 of the PREREG)."""
+        (data, addr or ctrl; the structural upper bound)."""
         tr = self.trace
         tainted, out, ctrl = set(sites), set(), False
         for tk in tr.ticks[t + 1:]:

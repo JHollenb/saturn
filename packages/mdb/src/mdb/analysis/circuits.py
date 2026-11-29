@@ -29,7 +29,7 @@ checks only the float64 summation, and ``remainders_within`` is the rounding che
 natively from a REFERENCE run (or a prompt set's per-component mean) at the consumer's row:
 only the circuit (knock-out) and everything but the circuit (keep-only), and reports the
 measured margins with ``(keep - ref) / (base - ref)`` and ``(base - ko) / (base - ref)``.
-Zero-ablation is not offered (issue M4).
+Zero-ablation is not offered.
 """
 
 from __future__ import annotations

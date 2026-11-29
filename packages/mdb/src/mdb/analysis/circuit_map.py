@@ -1,6 +1,5 @@
 """A frozen cross-item circuit map: slots that bind per item, edges between them, a consumer
-rule, declared candidate sets and constants frozen from per-item results (advisor memo
-2026-11-14, B1).
+rule, declared candidate sets and constants frozen from per-item results.
 
 A symbol table at a cursor is a snapshot of one prompt. A map is the same schema across
 prompts: a ``Slot`` is a rule that binds a set of cache cells on each item (``bind`` calls
@@ -311,7 +310,7 @@ def freeze(m: Map, reports: list[dict[str, Any]], categorical: list[str], *,
     verdict counts over the paths every report has) and ``modes`` (the most common value of
     each categorical dotted path, with counts). Table bindings are keyed by symbol name
     (``table.bindings.<slot>.*``), never by page position. Mode ties are broken by value
-    (``ties``; AUDIT-B1: first appearance depends on item order) and reported.
+    (``ties``: first appearance depends on item order) and reported.
 
     ``switch``: a label path (``labels.family.label``, or ``labels.depth.value`` for a number): constants are also stored per switch
     value under ``by_switch`` (the pooled ``summary`` stays the fallback for an unseen value,
@@ -400,7 +399,7 @@ def _label(report: dict[str, Any], switch: str) -> Any:
 
 @dataclass
 class MapTable:
-    """A cross-item view of a map: one row per slot (review 2.1). Every row keeps the per-item
+    """A cross-item view of a map: one row per slot. Every row keeps the per-item
     values behind it (``items``: item name, site, the binding row), so different native
     locations are never silently merged (the ``mdb_lanes.symbol_trace`` safeguard)."""
 
@@ -506,8 +505,8 @@ class MapTable:
 
 def _permutation_null(entries: list[tuple[dict[str, Any], dict[str, Any]]]) -> dict[str, Any]:
     """The answer-permutation null of ``names_truth``: the expected count when each item's best
-    is compared with the other items' truths (mean over all derangement pairs; AUDIT-SCALE:
-    the real chance is an answer permutation, not a shuffled direction)."""
+    is compared with the other items' truths (mean over all derangement pairs: the
+    real chance is an answer permutation, not a shuffled direction)."""
     pairs = [(e["best"], e["truth"]) for _, e in entries if "truth" in e]
     n = len(pairs)
     if n < 2:
@@ -536,7 +535,7 @@ def group_writers(o_weight: Any, heads: int, kv: int) -> Any:
 
 def group_heads(adapter: Any, kv: int) -> tuple[int, ...]:
     """The query heads of KV group ``kv`` (``kappa^-1(kv)``, the grouping ``group_writers`` sums
-    over), for a per-model ``Slot(rule_heads=...)`` (gap audit P11; showcase exp6 built it by
+    over), for a per-model ``Slot(rule_heads=...)`` (experiment scripts built it by
     hand)."""
     heads, groups = int(adapter.num_heads), int(adapter.num_kv_heads)
     if not 0 <= kv < groups:
@@ -549,7 +548,7 @@ def group_writer(adapter: Any, layer: int, kv: int | None = None) -> Any:
     weight as it is NOW on every call (no cache: ``.data`` edits do not bump a parameter's
     version counter, so no cache key can see them, and the sum is one reshape): ``(kv, d_model,
     head_dim)`` float64, or one group's ``(d_model, head_dim)`` when ``kv`` is given. Replaces
-    the per-script ``W_O`` sums (gap audit P11)."""
+    the per-script ``W_O`` sums."""
     from .reads import layer_module
 
     weight = layer_module(adapter, layer).self_attn.o_proj.weight

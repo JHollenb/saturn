@@ -1,4 +1,4 @@
-"""Core files (gap audit 2026-11-14, P2), now checkpoints (#517, ``engine.checkpoint``).
+"""Core files, now checkpoints (``engine.checkpoint``).
 
 ``dump(run, path, ...)`` writes a checkpoint file (``mdb-checkpoint-file-v2``): the state at the
 cut as content-addressed tensors, rehydrated with no prefix recompute, exact at any cursor

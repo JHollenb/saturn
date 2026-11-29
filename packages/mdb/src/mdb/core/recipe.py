@@ -6,7 +6,7 @@
      prefill, numeric_scope, lookahead, transitions: [{transition, layer, edits}],
      staged: [edit], target: {where, transitions, port}, cut, fingerprint}
 
-``prefill`` is the procedure (M26): the number of prompt rows the run computed in one batched
+``prefill`` is the procedure: the number of prompt rows the run computed in one batched
 call before stepping the rest row by row (``Run(prefill=K)``). A batched and a stepped row can
 differ by a rounding step in their cached K/V bits, so a replay must use the same split; every
 recipe written now carries it (a default run's too, so recipe fingerprints changed when it was

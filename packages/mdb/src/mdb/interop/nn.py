@@ -364,8 +364,7 @@ GRAD_PORTS = tuple(n.port for n in names.NAMES if n.nn_layout == "seq")
 
 class _Frozen:
     """Parameters set ``requires_grad=False`` for the duration, then restored. An input-only
-    backward then builds no weight gradients (Qwen3-1.7B: +3.4 GB when they were left on,
-    issue T7, job-b3bc03382981)."""
+    backward then builds no weight gradients (Qwen3-1.7B: +3.4 GB when they were left on)."""
 
     def __init__(self, model: Any):
         self.model = model

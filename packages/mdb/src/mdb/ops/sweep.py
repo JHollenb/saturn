@@ -1,4 +1,4 @@
-"""``sweep``: the position x layer activation-patching sweep, measured natively (M35).
+"""``sweep``: the position x layer activation-patching sweep, measured natively.
 
 ``sweep PORT [rows=R0:R1] [layers=L0:L1] = ORIGIN --consumer C`` patches ``t<r>.L<l>.PORT``
 with the value of the run ``ORIGIN`` at the same address (``set t<r>.L<l>.PORT =
@@ -11,7 +11,7 @@ Rows must be stepped rows of both runs (``start ... prefill=K``: a prefilled row
 The cells are visited from the latest layer boundary to the earliest: each one rewinds to the
 boundary before its layer (``t<r>.emb`` or ``t<r>.L<l-1>.h_out``) with one restore of a trail
 mark the earlier cells never touched (the trail below an edit is that of the unedited run), so
-no cell replays the prompt; the edit is staged there with no probe (M54). At the end the run
+no cell replays the prompt; the edit is staged there with no probe. At the end the run
 comes back to the trail it held before the sweep (``Run.excursion``/``come_back``: a restore of
 the held cut, no replay). Cost model (derived before the sweep runs; the counts in the result
 are measured): a cell ``(r, l)`` with the consumer in row ``c`` costs ``L - l`` native layer
@@ -19,7 +19,7 @@ calls in row ``r`` plus ``L`` per row ``r+1..c`` (plus the post-layer transition
 and at most one full-layer probe of the origin run to read its value (cached per layer); the
 base reading costs the forward from the cursor to the consumer. The rows between a cell and
 the consumer are the cost that remains: each is stepped at batch 1 under the run's split, and
-batching them would change the procedure (M26). The plan is printed before the sweep runs
+batching them would change the procedure. The plan is printed before the sweep runs
 (``Context.notice``) and a plan over ``max_calls`` (default ``MAX_LAYER_CALLS``) is refused.
 
 The result is bounded JSON: the rows x layers table of deltas inline (``delta`` a

@@ -1,4 +1,4 @@
-"""Causal liveness of symbol-table bindings (symbol-table additions review 2026-11-14, 2.11).
+"""Causal liveness of symbol-table bindings.
 
 Mass says who is read, contrast says what the read carries, liveness says whether the consumer
 needs it. Per binding, ``liveness`` measures the native consumer change when the consumer
@@ -13,8 +13,8 @@ Procedure (measured, batch 1, stepped): one native forward of rows ``0..j-1`` wi
 then per arm one forward of row ``j`` against that cache with the arm's value cells zeroed
 (cells at row ``j`` itself are zeroed as they are appended). A null arm (no cell zeroed) runs
 the same program; ``null_vs_stepped`` is its consumer difference from the run's own stepped
-value, the noise ``floor`` of every verdict. Arms run one at a time (batch 1): issue T2
-measured batched edited arms differing from stepped by up to 0.625 on Qwen3-1.7B, so no
+value, the noise ``floor`` of every verdict. Arms run one at a time (batch 1): batched
+edited arms differing from stepped by up to 0.625 on Qwen3-1.7B, so no
 batched arm decides a verdict here.
 
 Verdicts (the ``reads.verdict`` vocabulary, ported as ``mdb_lanes.symbol_reads`` scopes): an

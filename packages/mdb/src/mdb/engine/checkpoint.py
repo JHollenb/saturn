@@ -1,4 +1,4 @@
-"""Checkpoints: a run's state at a cut as content-addressed pointers to its tensors (#517).
+"""Checkpoints: a run's state at a cut as content-addressed pointers to its tensors.
 
 One checkpoint object serves ``Run.checkpoint(durable=...)``, ``Run.dump`` / ``Debugger.run_from``
 (the core files of mdb 0.2.2) and ``Debugger.checkpoint`` / ``restart`` (a project):

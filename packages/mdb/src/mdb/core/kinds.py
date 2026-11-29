@@ -10,10 +10,10 @@ from __future__ import annotations
 
 from .records import declare_kind
 
-# The prefill split a record's numbers were computed under (M26, M54): ``prefill`` prompt rows
+# The prefill split a record's numbers were computed under: ``prefill`` prompt rows
 # batched, ``first_row`` the run's first stepped row (its root), ``prompt_rows`` the prompt
-# length. Optional in every kind below (records written before M54 lack it; their cut
-# fingerprint alone binds the split); ``sweep`` requires it.
+# length. Optional in every kind below (records written before the split was recorded lack it;
+# their cut fingerprint alone binds the split); ``sweep`` requires it.
 PROCEDURE = ("procedure.prefill", "procedure.first_row", "procedure.prompt_rows")
 
 
@@ -90,7 +90,7 @@ SYMBOL_TABLE = declare_kind(
                    "bindings.*.hop.edge.mlp.*.spectral.bins",
                    "bindings.*.hop.edge.mlp.*.spectral.top_bins",
                    "bindings.*.hop.edge.mlp.*.spectral.neurons_at_same_fraction",
-                   # review 2026-11-14 additions: candidate flags, nulls, co-readouts, switched
+                   # candidate flags, nulls, co-readouts, switched
                    # readouts, foreign names, feature components, candidate-set provenance
                    "bindings.*.content.*.truth", "bindings.*.content.*.lexical_null.best",
                    "bindings.*.content.*.lexical_null.truth_rank",
@@ -113,14 +113,14 @@ SYMBOL_TABLE = declare_kind(
                    "components.*.components.*.content.*.size",
                    "components.*.components.*.content.*.truth_rank",
                    "components.*.components.*.content.vocab_top.tokens",
-                   # machine backends (mdb.machines, 2026-11-16): a binding over site-bit x
+                   # machine backends (mdb.machines): a binding over site-bit x
                    # tick-interval cells (docs/SYMBOL-TABLE-SCHEMA.md "Machine bindings")
                    "bindings.*.cells.**", "bindings.*.n_cells", "bindings.*.weight",
                    "bindings.*.lifetime.**", "bindings.*.cells_full.**", "unbound.**",
                    "machine.**", "method.**"),
 )
 
-# ``symbol NAME = whatif|compare.a|EACH:ITEM`` (M23): a named symbol declared from a transplant
+# ``symbol NAME = whatif|compare.a|EACH:ITEM``: a named symbol declared from a transplant
 # result: the writer without its row (role), the source row (role-relative or absolute, with the
 # prompt's and prefix's sha256), the readers as ``reads`` lists them, the consumer and the
 # measured effect, the donor and the run. Labelled numbers and pointers only.
@@ -133,8 +133,8 @@ SYMBOL = declare_kind(
                    *PROCEDURE),
 )
 
-# ``sweep PORT rows= layers= = ORIGIN --consumer C``: the position x layer patching table (M35,
-# M54). The table itself is a sha256-checked JSON blob (``table``, a ``core.bounded`` pointer);
+# ``sweep PORT rows= layers= = ORIGIN --consumer C``: the position x layer patching table.
+# The table itself is a sha256-checked JSON blob (``table``, a ``core.bounded`` pointer);
 # the record keeps the base, the top cells, the cost and the procedure of both runs.
 SWEEP = declare_kind(
     "sweep",
@@ -144,7 +144,7 @@ SWEEP = declare_kind(
                    *(p.replace("procedure", "origin_procedure") for p in PROCEDURE)),
 )
 
-# ``supplied-forecast`` (advisor memo 2026-11-14 B-c): a scalar forecast made by a library
+# ``supplied-forecast``: a scalar forecast made by a library
 # (nnsight gradient x activation, a transcoder edge, a TL patch) sealed beside mdb's own exact and
 # linear terms before the native arm runs. ``supplied`` is the library's number with its
 # library, version and the address map it used; ``exact``/``linear`` are mdb's, when computed.
@@ -154,7 +154,7 @@ SUPPLIED_FORECAST = declare_kind(
     plain_numeric=("target.row", "target.indices", "edit.row", "edit.layer", *PROCEDURE),
 )
 
-# Sealed traces, watch hits and circuit maps (symbol-table additions review 2026-11-14, 2.9).
+# Sealed traces, watch hits and circuit maps.
 # The payload (a trace's per-step records; a watch's per-step truth values; a map's exact JSON)
 # is a sha256-checked JSON blob (``core.bounded.put_json``); the record keeps what a reader
 # needs to find and check it: counts, names, predicate texts and the payload's sha256.
@@ -179,11 +179,11 @@ CIRCUIT_MAP = declare_kind(
                    "payload.tensor.shape.*", "table.bytes", "table.tensor.shape.*"),
 )
 
-# Debugger objects of the gap audit 2026-11-14 (P1, P6). ``branches``: named native branches from
+# Debugger objects. ``branches``: named native branches from
 # one checkpoint, every arm measured at one consumer against ONE floor, with its edits (origins
 # included), holds, kernel path and effect in floors. ``pool``: values collected at one address
 # over a prompt set, one per item with its origin, as a sha256-checked blob. Both always carry
-# ``custody`` (P8).
+# ``custody``.
 BRANCHES = declare_kind(
     "branches",
     required=("schema", "name", "at", "consumer", "base", "floor", "arms", "custody"),
@@ -201,7 +201,7 @@ POOL = declare_kind(
                    "labels.**", "items_omitted", "duplicates"),
 )
 
-# ``core-file`` (gap audit P2): a run's prefix (K/V of every layer at a row start, the prompt,
+# ``core-file``: a run's prefix (K/V of every layer at a row start, the prompt,
 # captured values) written once; the record holds every tensor's sha256 so a reload is checked.
 CORE_FILE = declare_kind(
     "core-file",
@@ -210,7 +210,7 @@ CORE_FILE = declare_kind(
                    "procedure.**", "path_edits.**", "post_split_edits", "tensors.count"),
 )
 
-# ``checkpoint-state`` (#517, ``mdb.engine.checkpoint``): a run's state at a cut as
+# ``checkpoint-state`` (``mdb.engine.checkpoint``): a run's state at a cut as
 # content-addressed tensors. The record holds the sha256 of the state document and of every
 # tensor part (``tensors.sha256``: packed hex, 60 digests per string), the cut and root
 # fingerprints, the prompt digest, the procedure, the lineage and custody.

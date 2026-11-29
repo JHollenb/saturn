@@ -513,7 +513,7 @@ def _verdict(result: Any, min_effect: float) -> dict[str, Any]:
     out["predicted"] = (prediction["exact"]["value"] if prediction["state"] == "resolved"
                         else {"state": prediction["state"], "reason": prediction["reason"]})
     emulated = prediction.get("emulated")
-    if emulated is not None:   # the emulated change (M51): what the verdict holds native against
+    if emulated is not None:   # the emulated change: what the verdict holds native against
         out["emulated"] = (emulated["value"] if "value" in emulated
                            else {"state": emulated["state"], "reason": emulated["reason"]})
     terms = {} if result.report["split"].get("state") == "refused" else {

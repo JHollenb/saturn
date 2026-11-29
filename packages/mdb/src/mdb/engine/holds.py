@@ -1,10 +1,9 @@
-"""Holds: keep ports of a run at a reference run's values while the run continues (gap audit
-2026-11-14, P4).
+"""Holds: keep ports of a run at a reference run's values while the run continues.
 
-The attribution-graph "frozen attention and norms" linearisation, and exp4's held arms, kept the
-answer row's attention weights and RMSNorm scales at the base run's values at every layer after
-an edit; exp4 did it by stepping each later layer and re-setting ``p``, ``a`` and ``n`` by hand
-(``mdb-experiments/results/showcase-20261114/exp4/exp4_brackets.py`` in the repository). A hold is that as a debugger switch:
+The attribution-graph "frozen attention and norms" linearisation, and held-arm experiments, kept
+the answer row's attention weights and RMSNorm scales at the base run's values at every layer
+after an edit; scripts did it by stepping each later layer and re-setting ``p``, ``a`` and ``n``
+by hand. A hold is that as a debugger switch:
 
 ``run.hold("t@last.L>1.p", source=base)`` / ``run.hold("t@last.L>1.norm_scale", source=base)``
 

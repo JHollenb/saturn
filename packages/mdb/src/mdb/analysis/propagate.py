@@ -339,7 +339,7 @@ def plan(run: Any, edit: Edit, consumer: Any) -> Plan:
 def _port_edits(run: Any, p: Plan) -> dict[int, dict[str, list[Any]]]:
     """Every port edit that fires (staged at the pending layer) or fired (committed) in the
     rows ``p.row .. p.consumer_row``, as the engine's ``PortEdit`` (value and mask from the run's
-    held edit tensors), by row and stop, in firing order (M55). The chains apply them where they
+    held edit tensors), by row and stop, in firing order. The chains apply them where they
     compute the stop; a captured value already carries its edit."""
     from mdb.engine.ports import PortEdit
 
@@ -428,7 +428,7 @@ def _chain(run: Any, p: Plan, *, bounds: bool, overrides: dict[str, Any] | None 
     rows ``0..p.row-1`` every row reads (a state-cell edit; the first row then reads them
     through it too). ``model``: ``RowModel`` (float64) or ``EmulatedRowModel`` (the dtype's
     rounding, no bounds). Every staged or committed port edit of those rows is applied where
-    the chain computes its stop (``_edit_functions``, M55); staged cells are in the cache the
+    the chain computes its stop (``_edit_functions``); staged cells are in the cache the
     rows read (``Run.read_cache``)."""
     torch = _torch()
     models: list[RowModel] = []
@@ -704,8 +704,8 @@ def _emulated_edited(run: Any, p: Plan, edit: Edit, written: Any) -> list[RowMod
 
 def _emulate(run: Any, p: Plan, edit: Edit, shared: dict | None) -> dict[str, Any]:
     """The emulated base and edited consumer values and their change, or ``emulated_reason``.
-    Staged and committed port edits are applied where the chains compute their stops (M55,
-    ``_edit_functions``); ``emulated_walk_*``: the stops each chain computed, by row (the stages
+    Staged and committed port edits are applied where the chains compute their stops
+    (``_edit_functions``); ``emulated_walk_*``: the stops each chain computed, by row (the stages
     the measurement's checks walk)."""
     try:
         base = _emulated_base(run, p, shared)
@@ -1157,7 +1157,7 @@ def _realised_reason(p: Plan, model: RowModel, found: dict[str, Any]) -> str:
 
 
 def _bound_note(reason: str, broken: dict[str, str] | None) -> dict[str, Any]:
-    """Why a worst-case interval is absent, as information (M56/M57): the stop where it stopped
+    """Why a worst-case interval is absent, as information: the stop where it stopped
     being informative and the cause with its numbers, else the refused premise or the reason."""
     if broken is not None and bound_state(reason) != "refused":
         return {"bound_note": broken["text"], "bound_informative": False,
@@ -1262,7 +1262,7 @@ def _within_view(found: dict[str, Any], stage: str = "") -> dict[str, Any]:
 
 
 def _bound_scope(view: dict[str, Any], ahead: int) -> dict[str, Any]:
-    """What the sealed worst-case bound covers, said plainly (M54): it is interval arithmetic
+    """What the sealed worst-case bound covers, said plainly: it is interval arithmetic
     on the dtype's rounding, compounded through every stop of the chain, and through each
     forecast stop (one past the cursor, computed by the chain, not captured) on top of the
     rounding of the operands. Each RMSNorm scales an input interval by about ``1/rms`` of its
@@ -1303,9 +1303,9 @@ def _checker(p: Plan, edit: Edit, found: dict[str, Any], report: bool = True) ->
     """``check(run, side, value)``, run while the native run of ``side`` (``edited`` or
     ``base``) stands at the consumer: every stage the side's chain walked (the emulated chain's
     stops, else the exact chain's), over every row of the chain, checked by its identity on its
-    native operands (``forecast.stage_checks``; ``stages``: the containment summary, M56); the
+    native operands (``forecast.stage_checks``; ``stages``: the containment summary); the
     spacings between the native consumer value and the emulated one; beyond the floor, where
-    they part (``finding``, ``stage_parting`` across the rows, M55: not confirmed when a stage
+    they part (``finding``, ``stage_parting`` across the rows: not confirmed when a stage
     lies outside its identity's bound on its native operands, else unresolved).
 
     The checks read every walked port natively: a port inside a committed layer costs a probe
@@ -1432,7 +1432,7 @@ def _prepare(run: Any, edit: Edit, consumer: Any, before_native: Any = None,
         applied = [f"t{row}.{label} {' then '.join(e.op for e in edits)}"
                    for row, stops in sorted(_port_edits(run, p).items())
                    for label, edits in stops.items()]
-        if applied:     # M55: the chains honour every staged and committed edit of their rows
+        if applied:     # the chains honour every staged and committed edit of their rows
             prediction["other_edits"] = {
                 "applied": applied[:MAX_ITEMS], "count": num(len(applied), EXACT),
                 "rule": "staged and committed port edits of the chain's rows, applied where the "
@@ -1542,7 +1542,7 @@ def _finish(run: Any, prep: _Prepared, native: dict[str, Any], after: str) -> Wh
     }
     stages = {side: native[f"check_{side}"]["stages"] for side in ("edited", "base")
               if "stages" in (native.get(f"check_{side}") or {})}
-    if stages:      # each walked stage on its native operands (M56), information
+    if stages:      # each walked stage on its native operands, information
         report["stages"] = stages
     tensors = {"native_base": native["base"], "native_edited": native["edited"],
                "realised": native["realised"], "native_delta": change}

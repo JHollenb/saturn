@@ -27,7 +27,7 @@ every per-item result holds ordinary canonical addresses:
   ``pair-SET-PAIR:t<its last>.L20.A[h5]``, whatever length the two prompts are; the item row's
   ``donor`` lists the donor addresses used.
 
-``prefill=K`` or ``prefill=@ROLE`` (M54) starts each item's run, and its pair's clean run,
+``prefill=K`` or ``prefill=@ROLE`` starts each item's run, and its pair's clean run,
 under that split, bound per item (``@ROLE``: that item's own role row), so the rows from it on
 are stepped with ports (``sweep``, cross-row ``set``/``whatif`` at earlier rows); the item's row
 in the summary holds the bound value (``prefill``).
@@ -114,7 +114,7 @@ class PromptSet:
 
 def roles_from_text(tokenizer: Any, text: str, spans: dict[str, Any], *,
                     ids: list[int] | None = None) -> dict[str, list[int]]:
-    """Token rows of named text spans (gap audit P7, the CoT drivers' four ``spans_for``):
+    """Token rows of named text spans (what chain-of-thought drivers each wrote as ``spans_for``):
     ``spans`` maps a role to a substring (its first occurrence), ``(substring, after)`` (the first
     occurrence at or after character ``after``, or after the end of the role named ``after``)
     or ``(start, end)`` character offsets. A row belongs to a role when its token's character
@@ -290,7 +290,7 @@ class Bound:
         self.item = item
         self.debugger = debugger
         # a set-level checkpoint is for the items that bring no prompt or tokens of their own:
-        # an item with its own starts from them (audit M3)
+        # an item with its own starts from them
         self.core = item.core if item.core is not None else (
             core if item.prompt is None else None)
         if self.core is not None:
@@ -376,7 +376,7 @@ def bind_text(text: str, item: Bound, pair: Bound | None = None,
 
 
 def _named(text: str, item: Bound) -> str:
-    """Named symbols (M23) in ``text`` for ``item``: a role symbol becomes ``t@ROLE...`` (bound
+    """Named symbols in ``text`` for ``item``: a role symbol becomes ``t@ROLE...`` (bound
     by the item's roles next), an absolute one its row when the item's prefix matches."""
     from . import named
 

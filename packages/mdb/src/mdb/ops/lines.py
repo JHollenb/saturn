@@ -352,7 +352,7 @@ def _compare_args(text: str) -> dict[str, Any]:
 
 def _symbol_args(text: str) -> dict[str, Any]:
     """``symbol NAME = ADDR[,ADDR...]``; ``symbol NAME = whatif|compare.a|compare.b|EACH:ITEM
-    [role=R] [readers=K] [causal=false]`` (a named symbol from a transplant result, M23);
+    [role=R] [readers=K] [causal=false]`` (a named symbol from a transplant result);
     ``symbol show|delete NAME``."""
     from . import named
 

@@ -1,4 +1,4 @@
-"""Named symbols declared from a transplant result (issue M23).
+"""Named symbols declared from a transplant result.
 
 A transplant is a ``whatif`` or ``compare`` edit that writes a value taken from another run (or
 another address of the same run) at one source occurrence, ``t18.L20.v[kv0] = clean:t18.L20.

@@ -4,7 +4,7 @@ pyvene 0.1.8 maps Qwen2 but not Qwen3 (``KeyError: Qwen3ForCausalLM`` in
 ``IntervenableModel``). Qwen3's decoder module tree is Qwen2's (``model.layers[l].self_attn
 .{q,k,v,o}_proj``, ``mlp``), so ``register_qwen3()`` copies the Qwen2 entries of
 ``type_to_module_mapping`` and ``type_to_dimension_mapping`` to the Qwen3 classes (verified on
-Qwen3-0.6B-Base, obsidian/reviews/2026-11-14-library-env-setup.md). Idempotent.
+Qwen3-0.6B-Base). Idempotent.
 
 ``value_cell_config(layer, kv, head_dim)``: the pyvene config of mdb's cell
 ``cache.L<l>.v[kv<g>,row=r]`` as a sequence-scope interchange at position ``r`` of
@@ -19,7 +19,7 @@ from typing import Any
 
 
 def register_qwen3() -> list[str]:
-    """Alias of ``mdb.interop.pyvene_names.qwen3_shim`` (one shim; kept for the showcase scripts)."""
+    """Alias of ``mdb.interop.pyvene_names.qwen3_shim`` (one shim; kept for older scripts)."""
     from .pyvene_names import qwen3_shim
 
     return qwen3_shim()

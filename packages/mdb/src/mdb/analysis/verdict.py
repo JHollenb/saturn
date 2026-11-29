@@ -6,7 +6,7 @@ on the retained operands (``derived-exact``). The emulated chains (``forecast.Em
 the run's dtype rounding at every point where eager HF rounds, the backend's own kernels) split the
 rounding into ``rounding effect = emulated delta - exact delta`` (``derived-exact`` under the
 emulation premises) and ``residual = native delta - emulated delta`` (``measured``), which is 0
-when the emulation holds (measured bit-exact on tiny models and Qwen2.5-1.5B, M42/M51). A
+when the emulation holds (measured bit-exact on tiny models and Qwen2.5-1.5B). A
 verdict reads:
 
 * ``floor = FLOOR_SPACINGS x spacing`` (``FLOOR_SPACINGS`` = 1, ``supplied``, the one constant
@@ -17,7 +17,7 @@ verdict reads:
   native delta is not zero and the emulated delta has its sign; ``no effect`` (resolved) when
   they agree and both are zero: the dtype shows no change at the consumer. Within the floor but
   with different signs (or one of them zero) ``unresolved``: a floor of one spacing cannot decide
-  a change no bigger than itself (M59). ``size_spacings`` is ``|native delta|`` in spacings and
+  a change no bigger than itself. ``size_spacings`` is ``|native delta|`` in spacings and
   ``rests_on`` says what an effect rests on. The exact delta is reported either way, as a fact
   beside the verdict (``note``: an exact change the dtype cannot show; a native change that is
   the dtype's rounding).
@@ -63,14 +63,14 @@ def spacing(magnitude: float, dtype: Any) -> float:
     return 2.0 ** math.floor(math.log2(size)) * float(info.eps)
 
 
-MARGIN_FLOOR_SPACINGS = 2.0  # the showcase / B1 / P6 wording that held: 2 spacings
+MARGIN_FLOOR_SPACINGS = 2.0  # the wording that held: 2 spacings
 
 
 def margin_floor(logits: Any, a: int, b: int, *, dtype: Any = None,
                  spacings: float = MARGIN_FLOOR_SPACINGS, extra: float = 0.0) -> float:
     """The noise floor of a margin ``logits[a] - logits[b]``: ``spacings`` x the dtype spacing
-    at the larger ``|logit|`` of the pair, plus a measured kernel-path delta ``extra`` (the
-    showcase ``common.floor_of``, ``scale_common`` and exp5 copies, on ``spacing``). ``dtype``
+    at the larger ``|logit|`` of the pair, plus a measured kernel-path delta ``extra`` (on
+    ``spacing``). ``dtype``
     defaults to the logits' dtype (read the logits in the model dtype, not upcast)."""
     flat = logits.reshape(-1)
     size = max(abs(float(flat[a])), abs(float(flat[b])))
@@ -166,7 +166,7 @@ def _decide(native: Any, emulated: Any, size: float, dtype: Any, *, exact: Any =
     m = float(emulated[k])
     if (n == 0) != (m == 0) or n * m < 0:
         # within the floor, but the two disagree on whether (or which way) the consumer moved:
-        # the floor cannot decide a change no bigger than itself (M59)
+        # the floor cannot decide a change no bigger than itself
         out.update(verdict=UNRESOLVED, state="unresolved",
                    reason=f"native Δ {n:.5g} and emulated Δ {m:.5g} agree within the floor "
                           f"({worst / step:.2g} spacings) but not on the sign of the change")

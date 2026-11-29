@@ -4,8 +4,8 @@
 pyvene 0.1.8 has Qwen2 entries only, so ``IntervenableModel`` on a Qwen3 model raises
 ``KeyError: Qwen3ForCausalLM``. Qwen3's decoder modules carry the same names as Qwen2's
 (``layers[l].self_attn.{q,k,v,o}_proj``, ``layers[l].mlp``), so ``qwen3_shim`` copies the
-Qwen2 entries of ``pyvene.models.intervenable_modelcard`` to the Qwen3 classes (the workaround
-in obsidian/reviews/2026-11-14-library-env-setup.md). Residual sites use an explicit module
+Qwen2 entries of ``pyvene.models.intervenable_modelcard`` to the Qwen3 classes (the workaround).
+Residual sites use an explicit module
 path (``"model.layers[l].output"``, unit ``pos``), which needs no model-card entry.
 
 Measured on tiny Qwen3 (``tests/test_interop_symtab.py``): ``collect`` of a value cell's spec

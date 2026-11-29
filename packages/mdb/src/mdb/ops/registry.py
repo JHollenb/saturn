@@ -39,7 +39,7 @@ INTEGER_KEYS = frozenset({
     "total", "limit", "omitted", "hits_total", "nan", "posinf", "neginf", "edits_total",
     "deleted_total", "mask_count", "mask_shape", "under_edits_total", "staged_total", "committed_total", "depth", "line", "lines",
     "kv", "d", "staged_at", "staged_cells", "committed_cells", "realised_in_layer",
-    "prefill", "first_row", "prompt_rows",       # a record's procedure (prefill split, M54)
+    "prefill", "first_row", "prompt_rows",       # a record's procedure (prefill split)
 })
 
 
@@ -275,7 +275,7 @@ def validate(op: Op, args: dict[str, Any] | None) -> dict[str, Any]:
 
 def has_unresolved(node: Any) -> bool:
     """Whether any field of a result is ``{"state": "unresolved", ...}``. A field marked
-    ``"information": True`` (a forecast's worst-case interval, M56) is information beside the
+    ``"information": True`` (a forecast's worst-case interval) is information beside the
     result and never makes it unresolved."""
     if isinstance(node, dict):
         if node.get("information") is True:

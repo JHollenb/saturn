@@ -1,7 +1,7 @@
 """Execution index: the input-invariant name of a dynamic instruction instance.
 
-An instance is named by (call string, iteration count of every enclosing loop, pc) (advisor memo
-§1.3, Xin/Sumner/Zhang PLDI 2008). Loops are natural loops of the static CFG, headed by a node that
+An instance is named by (call string, iteration count of every enclosing loop, pc) (Xin/Sumner/Zhang, PLDI 2008).
+Loops are natural loops of the static CFG, headed by a node that
 dominates its back edge's source (``Binary.loops``), not merely targets of backward jumps.
 
 Rule per tick, in this order:

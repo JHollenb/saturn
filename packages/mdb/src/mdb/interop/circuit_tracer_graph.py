@@ -1,5 +1,4 @@
-"""circuit-tracer attribution graphs as mdb edges, and mdb's exact direct effects to check them
-(SC8).
+"""circuit-tracer attribution graphs as mdb edges, and mdb's exact direct effects to check them.
 
 A circuit-tracer 0.5.0 ``Graph`` is a dense adjacency over nodes in the order ``[active
 features, error nodes (layer-major, then position), token embeddings, logits]`` (rows: targets,

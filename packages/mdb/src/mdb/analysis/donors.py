@@ -1,8 +1,8 @@
-"""Donor counts on causal nulls (binary ground truth 2026-11-16, SCORES.md lessons 2 and 8).
+"""Donor counts on causal nulls (measured on real binaries).
 
 On real binaries, where the answer key is exact, a single resample donor wrongly said "no effect"
 on 41-71% of live cells (mean over the 32 single-donor choices), and among donors whose value
-differed from the base's only 0-3.5% did (MEASURED, SCORES.md run 2(d)). Almost all single-donor
+differed from the base's only 0-3.5% did (MEASURED). Almost all single-donor
 nulls were identity interventions: the donor carried the base's own value. A null therefore says
 what it rests on:
 

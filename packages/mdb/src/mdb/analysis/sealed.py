@@ -1,6 +1,6 @@
-"""Sealed traces, watch hits and circuit maps (symbol-table additions review 2026-11-14, 2.9).
+"""Sealed traces, watch hits and circuit maps.
 
-A ``rows.Trace`` was a plain dataclass (issue C3) and a frozen ``circuit_map.Map`` a JSON
+A ``rows.Trace`` was a plain dataclass and a frozen ``circuit_map.Map`` a JSON
 file, so "sealed before scoring" rested on file times. Here each becomes a record:
 
 * ``seal_trace(trace, ...)``: kind ``trace``. The per-step records are one sha256-checked

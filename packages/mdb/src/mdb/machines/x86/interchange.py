@@ -1,4 +1,4 @@
-"""Two verbs a CoT-faithfulness monitor needs on binaries (study C, 2026-11-16): the answer's dependence cone,
+"""Two verbs a CoT-faithfulness monitor needs on binaries: the answer's dependence cone,
 and multi-donor interchange of a whole block (a buffer, a field) on many base runs at once.
 
 ``cone(trace)``: the backward dynamic dependence cone of the answer, the bytes the run's last ``write``

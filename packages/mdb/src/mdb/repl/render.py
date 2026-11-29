@@ -653,7 +653,7 @@ def _forecast_lines(result: dict[str, Any]) -> list[str]:
 
 
 def bound_text(bound: dict[str, Any], vector: bool = False) -> str:
-    """The sealed worst-case interval as information (M56): its largest value, or the stop where
+    """The sealed worst-case interval as information: its largest value, or the stop where
     it stopped being informative and why, or why there is none."""
     if "max" in bound:
         return (f"worst-case rounding interval {_claimed(bound['max'])}"
@@ -727,7 +727,7 @@ def _verify_lines(result: dict[str, Any]) -> list[str]:
 
 
 def stages_text(stages: dict[str, Any]) -> str:
-    """The per-stage containment on native operands (M56), labelled as a per-stage bound."""
+    """The per-stage containment on native operands, labelled as a per-stage bound."""
     if stages.get("state") in ("refused", "unresolved"):
         return f"stages: {stages['state']} ({stages['reason']})"
     return f"stages [per-stage bound, not a chain bound]: {stages['text']}"
@@ -1177,7 +1177,7 @@ def _named_here(here: dict[str, Any]) -> str:
 
 
 def _named_symbol_lines(body: dict[str, Any]) -> list[str]:
-    """A named symbol (M23) as schema plus bindings: role, row, readers, evidence, origin."""
+    """A named symbol as schema plus bindings: role, row, readers, evidence, origin."""
     row, role, evidence = body["row"], body["role"], body["evidence"]
     writer = role["writer"]
     token = ""

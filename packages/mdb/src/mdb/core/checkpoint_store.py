@@ -1,4 +1,4 @@
-"""Where checkpoint bytes live: a local project, a directory or an S3-compatible bucket (#517).
+"""Where checkpoint bytes live: a local project, a directory or an S3-compatible bucket.
 
 A checkpoint (``mdb.engine.checkpoint``) is a sealed ``checkpoint-state`` record plus blobs: its
 document and every tensor part, each a saturn_pub tensor blob addressed by the sha256 of its

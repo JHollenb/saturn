@@ -2,7 +2,7 @@
 
 A forecast or an interchange test names a causal unit next to the consumer. On a shortcut program
 (no intermediate is ever computed) that unit is the input itself, and multi-donor interchange
-still confirms it causal (binary ground truth 2026-11-16, study L). What separates a bridge from a
+still confirms it causal. What separates a bridge from a
 re-encoded input is a cross-item test of the unit's *value*. This module holds that test and the
 walk that applies it along a reads graph.
 

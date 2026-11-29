@@ -1,10 +1,10 @@
-"""Record custody and record sinks (gap audit 2026-11-14, P8).
+"""Record custody and record sinks.
 
-The showcase audit could prove sealing order only from git commit times, flagged that a prereg's
-"written" time is unreliable and that ``REVISION`` pinned the library but not the driver; three
-drivers kept only record ids, so the sealed bodies were never stored. Two debugger switches fix
-that for every sealed record (forecast, trace, watch-hits, circuit-map, supplied-forecast,
-branch, pool, ...), because they act inside ``records.seal_record``:
+Sealing order could be proved only from git commit times, a prereg's "written" time is
+unreliable, ``REVISION`` pinned the library but not the driver, and drivers that kept only record
+ids never stored the sealed bodies. Two debugger switches fix that for every sealed record
+(forecast, trace, watch-hits, circuit-map, supplied-forecast, branch, pool, ...), because they
+act inside ``records.seal_record``:
 
 * ``declare(script=, prereg=, kernel_path=)``: custody for this process. While declared, every
   record sealed gets ``body.custody`` = ``{schema, script, script_sha256, prereg,
@@ -21,7 +21,7 @@ branch, pool, ...), because they act inside ``records.seal_record``:
   ``{"mdb_execution": "mdb-execution-v1", "sha256", "execution"}`` line; ``Sink.records()``
   reads v3 and v2 lines (one file may hold both).
 
-  Sink names (pre-release custody fix, 2026-11-14): shard jobs that all opened
+  Sink names: shard jobs that all opened
   ``records-<tag>.jsonl`` were collected into one directory and only the last shard's records
   survived. So ``path`` may be omitted (``records-<run>.jsonl`` in the working directory), a
   directory (``<dir>/records-<run>.jsonl``) or contain ``{run}``; ``<run>`` is ``run_tag()``

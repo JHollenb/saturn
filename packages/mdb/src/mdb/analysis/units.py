@@ -1,10 +1,10 @@
-"""Gate-side attribution of gated MLP units (binary ground truth 2026-11-16, run 6).
+"""Gate-side attribution of gated MLP units (measured on a binary).
 
 On the binary's gated-MLP dispatch, contribution attribution on ``f = gate * up`` named the
 right unit or nothing; it named nothing on 3.7% of lane-steps, all of them steps where the
-selected unit's output was zero (a ``mov`` of 0): the selection lived only in the gate (MEASURED,
-RUN6.md (a)). A unit can be *selected but zero-valued*: its gate is on, and its value channel
-carries ~nothing, so it contributes ~0 and contribution ranking never lists it.
+selected unit's output was zero (a ``mov`` of 0): the selection lived only in the gate (MEASURED). A unit can be
+*selected but zero-valued*: its gate is on, and its value channel carries ~nothing, so it
+contributes ~0 and contribution ranking never lists it.
 
 ``selected_zero(gate, contribution)`` marks those units: ``|gate| >= gate_floor`` and
 ``|contribution| <= zero_tol`` (absolute thresholds; ``relative`` scales them by the row's

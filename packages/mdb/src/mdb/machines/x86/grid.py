@@ -1,7 +1,7 @@
 """Run-2 machinery: a patch grid {zero, unaligned resample, aligned resample} x {step index, execution
 index} over cells of a base run, executed as lanes, one row per (cell, rule, alignment, donor).
 
-The cell list is the base run's (``Trace.cells``; the PREREG asks for every live cell). For a cell c
+The cell list is the base run's (``Trace.cells``; every live cell is patched). For a cell c
 defined at tick t on site s, the patched value is:
 
 - ``zero``: 0. The alignment does not enter (the base run is the reference), so both alignments
@@ -12,7 +12,7 @@ defined at tick t on site s, the patched value is:
 - ``aligned`` resample, ``step`` index: the value of site s in donor d after tick t (same step
   index, same site), i.e. activation patching by position.
 - ``aligned`` resample, ``exec`` index: the value of the donor cell with c's alignment key
-  (execution index of the defining tick + write slot), the PREREG's donor family Q.
+  (execution index of the defining tick + write slot).
 
 Each patch runs on two lanes from the base input: free, and held (branch outcomes and effective
 addresses frozen to the base run, ``lanes`` hold). Per row: ``verdict`` of the free lane (``fault``

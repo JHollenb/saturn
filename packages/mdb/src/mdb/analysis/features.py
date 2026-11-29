@@ -1,5 +1,4 @@
-"""Derived feature addresses and feature watch predicates (issue S4; advisor memo 2026-11-14
-"showcase", shared build B-b).
+"""Derived feature addresses and feature watch predicates.
 
 Address forms (``parse_feature_address``):
 
@@ -18,7 +17,7 @@ candidate set read from the context cell's current value through ``gamma_F * W_U
 KV group's ``W_O``; rho-free, a ranking) and declared numeric constants (``truth``). It reads
 the run it is evaluated on (``ConditionEnv.run``), so it fires on edited values as well.
 
-Multi-site watches (gap fix 2026-11-14): a ``FeatureContext`` is tied to one site (one basis,
+Multi-site watches: a ``FeatureContext`` is tied to one site (one basis,
 one layer). ``FeatureCondition(text, contexts)`` also takes several contexts (a sequence, or
 ``{layer: context}``; ``feature_sites`` builds one per layer from a ``{layer: basis}``): the
 condition then reads, at each stop, the context of that stop's layer (``ConditionEnv.site``),

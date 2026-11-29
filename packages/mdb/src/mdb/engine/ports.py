@@ -1120,7 +1120,7 @@ class PortController:
         patched = [name or "<layer>" for name, module in layer_module.named_modules()
                    if rewritten_forward(module)]
         if patched:
-            # issue I2: a tool (nnsight .source) rewrote a forward AFTER attach; the eager
+            # a tool (nnsight .source) rewrote a forward AFTER attach; the eager
             # interceptor would not fire there, so qr/kr/s/p reads would crash and edits at
             # them would silently not apply. Refuse with the reason instead.
             raise ValueError(

@@ -1,4 +1,4 @@
-"""torchx86's ALU dispatch as a gated MLP, read as mdb sites (run 6 of the binary-ground-truth PREREG).
+"""torchx86's ALU dispatch as a gated MLP, read as mdb sites.
 
 torchx86's ``Dispatch`` computes every ALU class on every lane (``up``), gates by the decoded class
 (``gate``), ``f = gate * up``, ``down = sum_k f[k]``. This module records those four sites per

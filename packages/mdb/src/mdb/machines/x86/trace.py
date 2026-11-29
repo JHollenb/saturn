@@ -4,14 +4,14 @@ Tick ``t`` executes ``pc[t]``; ``regs[t]``/``flags[t]`` are the state after it (
 the final ``exit`` tick carries the state before it). ``t = -1`` is the initial state.
 
 A **cell** is (site, [def, kill)): a maximal interval in which a site byte (or flag bit) is not
-rewritten (advisor memo §1.1). Cells come from write events; the initial state contributes cells
+rewritten. Cells come from write events; the initial state contributes cells
 (``def = -1``) for the input buffer and for every site read before it is written. A write of an
-architecturally undefined flag ends the flag's cell and starts none (PREREG: undefined flags are
+architecturally undefined flag ends the flag's cell and starts none (undefined flags are
 excluded from every cell). Each cell carries its **alignment key**: (execution-index key of the
 defining tick, write slot), or (``init``, site) for initial cells, the name by which the same cell
 is found in another run.
 
-Read edge types follow the advisor memo §1.1, one rule per operand: base/index registers of a
+Read edge types, one rule per operand: base/index registers of a
 memory access are ``addr`` (``lea``: ``data``); flags tested by jcc/cmov are ``ctrl``; the bytes a
 ``ret`` or ``jmp [m]`` reads and a ``jmp reg`` target are ``ctrl``; implicit RSP of push/pop/call/
 ret (RBP of leave) is ``addr`` and ``data``; the ``write`` syscall reads RAX ``ctrl``, RDI ``data``,

@@ -1,5 +1,5 @@
 """Branches: named native branches from one checkpoint, all measured at one consumer against one
-floor (gap audit 2026-11-14, P1).
+floor.
 
 Eight experiment drivers wrote the same loop by hand: checkpoint, edit, run to the logits, read
 the margin, restore, keyed by an arm label, with a matched-norm null drawn differently in four of
@@ -23,7 +23,7 @@ included: a ``ValueRef`` from another run or a ``Pool`` keeps its pointer), its 
 stable above ``k`` floors, else kernel-sensitive; ``k`` from a calibration, the caller, or 4) and
 the kernel path it was measured on.
 
-The floor is ONE number for every arm: ``floor_spacings`` (2, the showcase wording) x the dtype
+The floor is ONE number for every arm: ``floor_spacings`` (2) x the dtype
 spacing at the base margin's larger ``|logit|`` (``verdict.margin_floor``) plus ``extra_floor``
 (a measured kernel-path delta), or the caller's ``floor``. A callable consumer gives no
 magnitude: pass ``floor`` or the arms carry no floor columns.
@@ -45,14 +45,14 @@ Built-in nulls (each derived from an arm ``like`` and recorded with its rule):
 delta: a margin is a difference of two logits): state-cell arms (``replace`` of whole cells) and
 port arms at the pending row's native-module ports (``a q k v n g sg u f A o m``; any op, selector
 or mask, applied per arm by a forward hook with the stepped run's own arithmetic). A batched
-forward is a different kernel path from the stepped one, and the audited showcase found that
+forward is a different kernel path from the stepped one, and it was measured that
 this only changes verdicts for effects within about 4 floors (0/214 above), so the default
 ``recheck="band"`` re-measures stepped only the arms that could flip: ``1/k <= |dM| / floor <= k``
 (``k`` = the stability margin, 4 unless calibrated); arms above ``k`` floors (stable) or below
 ``1/k`` (clearly null) keep their batched row, which says why (``recheck.why``). ``recheck=0``
-none, ``"all"`` every arm, an ``int`` the ``k`` arms of largest ``|dM|`` (the exp5 pattern).
+none, ``"all"`` every arm, an ``int`` the ``k`` arms of largest ``|dM|``.
 
-``probes`` (amplitude programme 2026-11-14): named callables ``probe(run) -> number | list`` read
+``probes``: named callables ``probe(run) -> number | list`` read
 on every stepped arm (and the base) after the consumer's logits are computed and before the
 restore, so an arm can report a value OTHER than the consumer (a cache cell's projection, a
 port's norm) from the branch it ran; stored per row as ``probes`` (measured). Batched arms carry
@@ -276,7 +276,7 @@ class Branches:
         """The edit with a cache-cell value in the block shape ``(1, kv, rows, d)`` the stepped
         ``Run.set`` wants, when it holds exactly that many numbers in another shape (a flat
         ``(d,)`` for one kv head and one row): normalised once here so the batched path and the
-        stepped recheck accept the same arms (EX1)."""
+        stepped recheck accept the same arms."""
         if not e.cell:
             return e
         from dataclasses import replace
@@ -502,7 +502,7 @@ class Branches:
             "final_scale": arm.final_scale, "kernel_path": kernel_path,
             "seconds": num(seconds, MEASURED)}
         if isinstance(self.consumer, (Margin, Logit)):
-            # the consumer's |logit| size on this arm: a floor over an item's arms (exp6's rule)
+            # the consumer's |logit| size on this arm: a floor over an item's arms
             out["magnitude"] = num(magnitude(self.consumer, logits), MEASURED)
         if arm.final_scale == "held":
             out["final_scale_authority"] = EXACT
@@ -675,8 +675,8 @@ class Branches:
                 run.restore(self.checkpoint)
         sweep_seconds = time.monotonic() - started       # the whole batch's wall time
         extra = float(swept["null_vs_stepped"] or 0.0)
-        # the same delta over the consumer's own tokens only (the showcase floors measured it
-        # there; ``null_vs_stepped`` is the max over the whole vocabulary)
+        # the same delta over the consumer's own tokens only (measured there;
+        # ``null_vs_stepped`` is the max over the whole vocabulary)
         own = None
         if isinstance(self.consumer, (Margin, Logit)) and len(swept["null"]):
             ids = ([self.consumer.a, self.consumer.b] if isinstance(self.consumer, Margin)
@@ -744,7 +744,7 @@ class Branches:
 
     def seal(self, *, session_id: str | None = None) -> dict[str, Any]:
         """A ``branches`` record of every measured arm (at most 64; ``arms_omitted`` counts the
-        rest), with custody (P8)."""
+        rest), with custody."""
         from mdb.core.custody import custody
 
         run = self.debuggee
