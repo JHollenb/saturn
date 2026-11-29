@@ -22,14 +22,12 @@ jobs:
       - run: ruff format --check .
       - run: python -m build --outdir dist/saturn
       - run: python -m build packages/mdb --outdir packages/mdb/dist
-      - run: python -m build packages/mdb-lanes --outdir packages/mdb-lanes/dist
       - run: python scripts/check_package_isolation.py
       - run: python examples/custom_adapter.py
       - run: python examples/ar_debug.py
       - run: python examples/diffusion_debug.py
       - run: python examples/causal_panel.py
       - run: python examples/reversible_training.py
-      - run: python examples/shared_memory.py
       - run: saturn-pub debug --family ar --script examples/debug_commands.txt
   mdb-mechanics:
     runs-on: ubuntu-latest
@@ -52,5 +50,3 @@ jobs:
       # Exercise native tiny fixtures without requiring private scheduler repositories.
       - run: python -m pip install -e ../.. -e '.[autoregressive,transformerlens,serve,dev]' 'diffusers==0.39.0' 'pillow>=10'
       - run: python -m pytest -q -rs
-      - run: python -m pip install -e ../mdb-lanes
-      - run: python -m pytest -q -rs tests/test_cli_plugins.py

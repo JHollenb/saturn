@@ -46,7 +46,7 @@ The error-component swap and the entity-copy check are not run.
 One job on one CUDA GPU (RTX 4080) through our job scheduler (bf16 eager, 39 items): succeeded in
 291 s wall. The scheduler recorded a peak VRAM of 3842 MB and a peak RSS of 2775 MB; torch reported a peak
 allocation of 3388 MB. Collecting the 117-cell pool took 122 s, and each item took 2.5-7 s.
-Validation log: `validation-job-2d3c8107e3b9.log` in this directory. Smoke run (2 items, Anitkabir
+Validation log: the maintainers' validation log (kept in the saturn-lab research repository). Smoke run (2 items, Anitkabir
 and Franz Kafka): both items matched the original run on every field. The scheduler marked that job
 failed only because the trailing `grep` in `run.sh` returned 1 (`SCRIPT_RC 0`). `run.sh` now exits with
 the script's own code.

@@ -35,7 +35,7 @@ artifacts = ["src/mdb/serve/static/**"]
 
 [tool.hatch.build.targets.sdist]
 # Only what a user needs to build, test and learn the package. Internal experiments, results,
-# trackers and lane-era docs live in ../mdb-experiments and are never packed.
+# trackers and lane-era docs live in the separate saturn-lab repository.
 include = [
   "src/mdb/**",
   "tests/**",

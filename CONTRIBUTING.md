@@ -6,13 +6,13 @@ This page is for anyone changing code in this repository. It covers what is in t
 
 | Path | Distribution / import | Ships? | What it is |
 |---|---|---|---|
-| `src/saturn_pub/` | `saturn-pub` / `saturn_pub` | yes | The runtime: typed contracts, sessions, store and custody primitives, native model adapters (`adapters/`), residency, evidence, training. Version in `pyproject.toml` and `saturn_pub.__version__`. |
+| `src/saturn_pub/` | `saturn-pub` / `saturn_pub` | yes | The runtime: typed contracts, sessions, store and custody primitives, native model adapters (`adapters/`), residency, training. Version in `pyproject.toml` and `saturn_pub.__version__`. |
 | `packages/mdb/` | `mdb-runtime` / `mdb` | yes | The debugger (`mdb engine`, `mdb serve`, the Python API). Its own `pyproject.toml`, `README.md`, `docs/`, `examples/`, `tests/`, `web/`, `CHANGELOG.md`. |
-| `packages/mdb-lanes/` | `mdb-lanes` / `mdb_lanes` | built in CI, not released | The plug-in holding the older lane-era commands (`mdb lanes VERB`), registered through the `mdb.lanes` entry-point group. The engine never imports it. |
-| `packages/mdb-experiments/` | none | no | Internal research that uses mdb: `experiments/`, `results/`, audits, lane-era docs, and the internal ledgers (`issues.jsonl`, `investigations.jsonl`, `features.json`). Not built, not installed. Results here are custody records: do not edit them in place. |
-| `tests/`, `examples/`, `notebooks/`, `docs/`, `experiments/` (root) | | | saturn-pub's tests, examples, notebooks, docs and validation experiments. |
+| `tests/`, `examples/`, `notebooks/`, `docs/` | | | saturn-pub's tests, examples, notebooks and docs. |
 
-The dependency direction is `mdb -> saturn_pub`, never the reverse. `mdb-runtime` declares `saturn-pub` in its metadata (`saturn-pub>=0.4.4,<0.5` on `main`) and imports only installed packages: no sibling-checkout discovery and no `sys.path` patching at run time. Private workspace packages (`saturn`, `common`, `common_harness`) are forbidden in both packages; `packages/mdb/tests/conftest.py` blocks them and `scripts/check_package_isolation.py` checks the built wheels. Anything that is an experiment, a result, an audit, a proposal or an internal tracker goes in `packages/mdb-experiments`, never in `packages/mdb`.
+Research lives in a separate repository, [saturn-lab](https://github.com/JHollenb/saturn-lab): the `mdb-lanes` plug-in (the older lane-era commands behind `mdb lanes VERB`, registered through the `mdb.lanes` entry-point group; the engine never imports it), the experiments and their results, audits, lane-era docs, the internal ledgers (`issues.jsonl`, `investigations.jsonl`, `features.json`), and the research subpackages that used to ship in `saturn_pub` (`evidence`, `certificate`, `experimental`, the Instrument Trial bundle verifier). It is not a supported library and depends on this repository, never the reverse.
+
+The dependency direction is `mdb -> saturn_pub`, never the reverse. `mdb-runtime` declares `saturn-pub` in its metadata (`saturn-pub>=0.4.4,<0.5` on `main`) and imports only installed packages: no sibling-checkout discovery and no `sys.path` patching at run time. Private workspace packages (`saturn`, `common`, `common_harness`) are forbidden in both packages; `packages/mdb/tests/conftest.py` blocks them and `scripts/check_package_isolation.py` checks the built wheels. Anything that is an experiment, a result, an audit, a proposal or an internal tracker goes in saturn-lab, never in this repository.
 
 Inside mdb, layers import only downward: `core < engine < analysis < ops < interop < repl < serve < top`, and no engine module imports a lane module. `packages/mdb/tests/test_import_contract.py` enforces this. `import mdb` must not load torch, and framework-free commands (`mdb version`, reading records, `mdb serve --project`) must keep working without a model framework.
 
@@ -38,7 +38,7 @@ python -m pytest -q tests/test_engine_run.py
 python examples/00-hello-tiny/hello_tiny.py     # CPU, nothing downloaded, a few seconds
 ```
 
-Without installing, the source trees work through `PYTHONPATH` (`W` is the repository root): `env PYTHONPATH=$W/src:$W/packages/mdb/src OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 python -m pytest -q -p no:cacheprovider tests/test_engine_trace.py`, run from `packages/mdb`. Add `$W/packages/mdb-lanes/src` for the lane plug-in. Without the `autoregressive` extra (torch and transformers) most mdb tests skip rather than fail, so a green run in a bare venv proves little; check the skip count with `-rs`.
+Without installing, the source trees work through `PYTHONPATH` (`W` is the repository root): `env PYTHONPATH=$W/src:$W/packages/mdb/src OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 python -m pytest -q -p no:cacheprovider tests/test_engine_trace.py`, run from `packages/mdb`. Add saturn-lab's `packages/mdb-lanes/src` for the lane plug-in. Without the `autoregressive` extra (torch and transformers) most mdb tests skip rather than fail, so a green run in a bare venv proves little; check the skip count with `-rs`.
 
 Every automated test runs on random tiny CPU models (`mdb.engine.models.tiny_model`, `tiny:qwen2|qwen3|llama|mistral`; the `tiny_config` of each family in `saturn_pub.adapters.decoder`). Nothing downloads: CI sets `HF_HUB_OFFLINE=1`, and `mdb` loads checkpoints with `local_files_only=True`. External contributors never need a GPU or model weights.
 
@@ -59,8 +59,6 @@ mdb (`mdb-runtime`), described in full in [packages/mdb/docs/RELEASING.md](packa
 - `CHANGELOG.md` discipline: every user-visible change adds an entry under `## [Unreleased]` in the same commit, in the sections `Added`, `Changed`, `Changed (breaking)`, `Fixed`, `Deprecated`. When a change alters output a user may compare (record ids, a printed number), say what changed and what stayed the same, as the 0.2.2 and Unreleased entries do with the `examples/00-hello-tiny` record id. User-facing known issues go under "Known issues" there, not in the internal ledger alone.
 
 saturn-pub has its own version (`pyproject.toml` at the root and `saturn_pub.__version__` in `src/saturn_pub/__init__.py`; now `0.4.3`). Its changelog is `CHANGELOG.md` at the repository root and each version carries an annotated tag `saturn-pub-vX.Y.Z` on the commit that sets it (tags are never moved or reused; versions 0.2.0 to 0.4.3 were tagged retroactively from `git log`). Add user-visible changes under `## [Unreleased]` there in the same commit. Its releases are also the versions mdb pins. When an mdb change needs new saturn-pub API, bump saturn-pub (both places) and raise the lower bound of mdb's `saturn-pub` dependency **in the same commit** (as `saturn-pub 0.4.2 (set_shared_store); mdb pins >=0.4.2` did), and note it in mdb's changelog, so that any one ref installs a matching pair. If a released-series fix needs the saturn-pub change, cherry-pick both.
-
-`mdb-lanes` stays at `0.1.0` and is not released.
 
 ## Branches, commits, worktrees
 
@@ -95,8 +93,8 @@ If ids or receipts do change on purpose, the commit says so, the changelog says 
 - **Verdict-affecting settings are never configurable.** Floors, `recheck`, branch `mode`/`batch`, `lookahead`, `prefill`, `retain_rows`, `prereg`, `script`, `seed` and `allow_remote` are refused by name in a config file and in an init file; they stay in the call, where the hashed script shows them. A new setting that can change a verdict joins that list ([CONFIG.md](packages/mdb/docs/CONFIG.md#what-a-config-file-may-not-set)).
 - **Eager attention, eval mode.** Adapters and the engine require `attn_implementation="eager"` and refuse a module in training mode (`mdb.engine.ports.check_deterministic`). Loading casts parameters only, never buffers (RoPE `inv_freq` stays float32; see `mdb.engine.models.cast_weights` and `load_local`).
 - **Fail closed.** A checkpoint outside a family's rules is refused with a message naming the rule; never accept a new family because its tensor shapes match. Sharing code does not make existing cuts interchangeable or qualify a new model/backend/dtype lane.
-- **Examples are owner-approved.** `packages/mdb/examples/` holds only examples the owner approved. Put a new demo in `packages/mdb-experiments` and propose it.
-- **User docs are about mdb, not about our research.** `packages/mdb/README.md`, `packages/mdb/docs/` and the examples explain an object, command or API. They carry no job ids, internal issue ids or paths into `packages/mdb-experiments` or other internal notes. A real-model number in them is labelled as measured on the developers' GPU.
+- **Examples are owner-approved.** `packages/mdb/examples/` holds only examples the owner approved. Put a new demo in saturn-lab and propose it.
+- **User docs are about mdb, not about our research.** `packages/mdb/README.md`, `packages/mdb/docs/` and the examples explain an object, command or API. They carry no job ids, internal issue ids or paths into saturn-lab or other internal notes. A real-model number in them is labelled as measured on the developers' GPU.
 
 ## Adding a model family (a "port")
 
@@ -129,7 +127,7 @@ mdb's port program (`engine/ports.py`) is written for one native block shape: RM
 
 ### 3. Real-model validation (maintainers)
 
-Tiny models prove mechanics, not a family. Before a family is called supported on real weights, a maintainer runs it on the developers' GPU host: for saturn-pub, `experiments/family_validation/run.py` (16-token greedy decode identical to native, fresh-process replay exact, max logit delta recorded); for mdb, `python -m mdb.engine.selfcheck --model PATH ...`. Results are recorded with the run's id, backend, device, dtype and source revision; the family table says "tiny fixture only" until then. External contributors stop at the tiny-model checklist.
+Tiny models prove mechanics, not a family. Before a family is called supported on real weights, a maintainer runs it on the developers' GPU host: for saturn-pub, saturn-lab's `experiments/family_validation/run.py` (16-token greedy decode identical to native, fresh-process replay exact, max logit delta recorded); for mdb, `python -m mdb.engine.selfcheck --model PATH ...`. Results are recorded with the run's id, backend, device, dtype and source revision; the family table says "tiny fixture only" until then. External contributors stop at the tiny-model checklist.
 
 ### Port checklist
 
@@ -150,13 +148,13 @@ A machine (`packages/mdb/src/mdb/machines/`) is a program that is not a Hugging 
 - [ ] Optional dependencies are imported inside functions and missing ones raise an `ImportError` that says what to install; tests `importorskip` them
 - [ ] New record fields are declared in `core/kinds.py` (as x86 added its machine-binding paths to `SYMBOL_TABLE`) and documented in the schema doc ([SYMBOL-TABLE-SCHEMA.md](packages/mdb/docs/SYMBOL-TABLE-SCHEMA.md) "Machine bindings")
 - [ ] `tests/test_machines_<name>.py` on a small hand-built program, with no reference data
-- [ ] Experiment drivers and results go in `packages/mdb-experiments`, not in the machine package
+- [ ] Experiment drivers and results go in saturn-lab, not in the machine package
 
 ## Bugs, model port requests and feature requests
 
 **Everyone: GitHub Issues** on [JHollenb/saturn-pub](https://github.com/JHollenb/saturn-pub/issues). Pick a template: *Bug report* (versions, the smallest reproduction, preferably on a tiny model), *Model port request* (the `model_type`, a checkpoint, what differs from a registered family), or *Feature request* (what you want to do and why). Search first; a thumbs-up on an existing issue counts as a vote. Security problems are not filed publicly (see Security).
 
-**Maintainers: the internal ledgers** in `packages/mdb-experiments/`, which carry measured evidence and run ids that do not belong in a public issue:
+**Maintainers: the internal ledgers** in saturn-lab (repository root), which carry measured evidence and run ids that do not belong in a public issue:
 
 | Ledger | For | Fields |
 |---|---|---|
@@ -173,12 +171,12 @@ The maintainers' wider workspace also keeps a cross-project request list for Sat
 - One page per subject; a new user-facing mdb page is listed in [packages/mdb/docs/README.md](packages/mdb/docs/README.md), a saturn-pub page in [docs/README.md](docs/README.md).
 - Docs describe what the code does now. A change to a command, flag, record field or default updates its doc in the same commit.
 - Numbers carry their authority: measured (and where: "on the developers' GPU", "laptop CPU"), derived, or asserted. Never present a tiny-model check as a real-model result.
-- The mdb user-doc rule above (no job ids, issue ids or internal paths) applies to `packages/mdb`. Experiment reports and run logs live in `packages/mdb-experiments`.
+- The mdb user-doc rule above (no job ids, issue ids or internal paths) applies to `packages/mdb`. Experiment reports and run logs live in saturn-lab.
 - Markdown: one paragraph per line, no hard wraps in the middle of a sentence.
 
 ## Real-model runs
 
-Real-model validation happens on the maintainers' GPU host through their job scheduler, not on contributors' machines and not in CI. Each run is recorded with its job id, backend, device, dtype and the source revisions used, and the id travels with the result in `packages/mdb-experiments` (or an example's `validation-job-<id>.log`). Real models run sequentially, one at a time per device, with strict preflight and no blind retries; a failure is investigated from its logs before rerunning. Long runs (over about 15 minutes) are reviewed independently before they are submitted. New research runs that depend on pretrained weights include a `retrieve_weights.py` and a `parameter-artifacts.json` that bind the named tensors to immutable checkpoint files and hashes (see `packages/mdb/AGENTS.md`).
+Real-model validation happens on the maintainers' GPU host through their job scheduler, not on contributors' machines and not in CI. Each run is recorded with its job id, backend, device, dtype and the source revisions used, and the id travels with the result in saturn-lab. Real models run sequentially, one at a time per device, with strict preflight and no blind retries; a failure is investigated from its logs before rerunning. Long runs (over about 15 minutes) are reviewed independently before they are submitted. New research runs that depend on pretrained weights include a `retrieve_weights.py` and a `parameter-artifacts.json` that bind the named tensors to immutable checkpoint files and hashes (see `packages/mdb/AGENTS.md`).
 
 If you contribute a change that needs a real-model check, say so in the PR and a maintainer will run it.
 

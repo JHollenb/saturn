@@ -88,8 +88,8 @@ at L14, against 0.27 to 0.41 for other rows.
 ## Validation run of this example
 
 One job on one CUDA GPU (RTX 4080) through our job scheduler (bf16 eager, `MDB_NPAIRS=6`): succeeded
-in 149 s wall, peak VRAM 4580 MB, peak RSS 6359 MB. Validation log: `validation-job-6df33e74e5cb.log`
-in this directory. 21 of 21 checks passed:
+in 149 s wall, peak VRAM 4580 MB, peak RSS 6359 MB. Validation log:
+the maintainers' validation log (kept in the saturn-lab research repository). 21 of 21 checks passed:
 
 - The six census pairs equal the original rows (base, Delta, Phi, E within 0.5; in practice exact), L* = 20, `|Delta - cell| <= 0.5` on 6/6.
 - Source side (L4, L10, L16, full / Phi / E minus null) for the same six pairs is within 0.5 of the original on every cell.

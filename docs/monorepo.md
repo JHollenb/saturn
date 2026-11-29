@@ -7,9 +7,9 @@ MDB may depend on and import the public `saturn_pub` package through declared
 package requirements. The dependency direction is `mdb -> saturn_pub`; the
 Saturn-pub core remains independent of MDB. MDB declares `saturn-pub>=0.4.4,<0.5`
 and retains its existing state and numerical contracts. The new public-session
-adapter delegates execution to Saturn-pub; see [public-session projects](../packages/mdb-experiments/docs/SATURN-PUB-PROJECTS.md).
+adapter delegates execution to Saturn-pub; see [public-session projects](https://github.com/JHollenb/saturn-lab/blob/main/docs/SATURN-PUB-PROJECTS.md).
 The [documentation index](README.md) covers both packages; start with the
-[MDB overview](mdb.md) or [Saturn capability guide](usage.md).
+[MDB overview](../packages/mdb/README.md) or [Saturn capability guide](usage.md).
 
 ## Choose and install a package
 
@@ -84,14 +84,14 @@ serialized schema names, checkpoint identities and extraction provenance remain
 unchanged by the move. Existing qualification receipts remain historical evidence
 for their recorded sources; relocation does not certify a new model/backend lane.
 
-The domains workspace keeps `~/domains/mdb` as a compatibility symlink to
-`saturn-pub/packages/mdb`. Local result archives and indexes remain ignored and
-are retained with the relocated package. The original standalone checkout is
-archived under `~/domains/backups/mdb-before-monorepo-*` for recovery.
-That workspace symlink is not needed by installed code or other checkouts.
+After `682dd16` the research trees (`packages/mdb-lanes`, `packages/mdb-experiments`, the root
+`experiments/`) and the research subpackages of `saturn_pub` (`evidence`, `certificate`,
+`experimental`, the Instrument Trial bundle verifier) moved to the separate
+[saturn-lab](https://github.com/JHollenb/saturn-lab) repository; they remain in this repository's
+history at that commit.
 
-Maintainer extraction tools that consume the private Saturn research checkout
-require an explicit `--upstream /path/to/saturn`. Do not rerun extraction as part
+Maintainer extraction tools (now in saturn-lab `tools/`) that consume the private Saturn research
+checkout require an explicit `--upstream /path/to/saturn`. Do not rerun extraction as part
 of ordinary installation or overwrite adapted runtime modules casually.
 
 Shared contracts and cross-package backends are permitted. Prefer direct reuse

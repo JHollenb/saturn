@@ -53,7 +53,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-MODEL = Path(os.environ.get("MDB_MODEL", "/data/a/llm-models/Qwen3-1.7B-Base"))
+MODEL = Path(os.environ.get("MDB_MODEL", "models/Qwen3-1.7B-Base"))
 OUT = Path(os.environ.get("MRUN_ARTIFACTS_DIR") or os.environ.get("MDB_OUT") or "out")
 OUT.mkdir(parents=True, exist_ok=True)
 COUNTRIES = [c for c in os.environ.get("MDB_COUNTRIES", "").split(",") if c]   # "" = all 19
@@ -318,7 +318,7 @@ for c in MEASURED_C:
 #   alignment rather than a matched alternative.
 #
 # `Branches.run(mode="batched", recheck=k)` batches *state-cell* arms (`cache.L<l>.k|v`) and, since
-# mdb 0.2.0, port edits such as these `f` knock-outs too (release-gate probe job-36ee29ad9cb2: 24
+# mdb 0.2.0, port edits such as these `f` knock-outs too (a release-gate probe: 24
 # `f` arms batched, max |batched - stepped| 0.375 at about 49 floors). This validated run predates
 # that and took its batched numbers from nnsight (step 6), with `Branches` stepped as the authority
 # for the arms below.
@@ -486,7 +486,7 @@ NOW["set_forecast_over_stepped_median"] = st.median(j["ratio"]["value"] for j in
 RESULT.update(now=NOW, showcase_same_items=SHOWCASE, items=len(ROWS),
               records=SINK.count)
 
-print(f"\n== showcase (job-09feeeb61cbe) vs now, same {len(ROWS)} B items")
+print(f"\n== showcase vs now, same {len(ROWS)} B items")
 for key, label in [("N1_set_beats_random_set_by_0.5", "N1 set beats random set by 0.5 (batched)"),
                    ("median_dM_set", "median dM named set (batched)"),
                    ("median_dM_random_set", "median dM random set (batched)"),

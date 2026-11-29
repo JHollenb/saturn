@@ -35,7 +35,8 @@ def __getattr__(name):
                 raise AttributeError(
                     f"module 'mdb' has no attribute {name!r}; lane APIs (BenchSession, Project, "
                     f"StateGraph, ...) come from the {plugins.PLUGIN_DIST} plug-in, which is not "
-                    "installed (no 'mdb.lanes.exports' entry points found)")
+                    "installed (no 'mdb.lanes.exports' entry points found; the plug-in lives in the "
+                    "saturn-lab research repository)")
             raise AttributeError(f"module 'mdb' has no attribute {name!r}")
     globals()[name] = value
     return value

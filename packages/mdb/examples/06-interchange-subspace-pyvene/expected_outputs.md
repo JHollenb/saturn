@@ -10,8 +10,8 @@ Qwen3-1.7B-Base, bf16, eager attention, one CUDA GPU, single seed. SAE: Qwen-Sco
 The original run covered all 64 pairs (whole cell with mdb and pyvene, SAE pushforward, random).
 A DAS follow-up measured the readout spans `full69` and `a69` (the k=32 arms are re-measured
 here). This example was run twice as a 3-pair smoke (the first was marked failed by a `pipefail`
-exit in `run.sh`, since fixed; the second added the diagnostic arms) and once as the 34-pair
-validation (`validation-job-1c4d004eebc0.log` in this directory).
+exit in the job entry point, since fixed; the second added the diagnostic arms) and once as the 34-pair
+validation (the maintainers' validation log (kept in the saturn-lab research repository)).
 
 ## The original result (64 pairs)
 
@@ -43,7 +43,7 @@ Masada). The reference numbers on these 34 pairs are computed from the original 
 ## Validation run (measured)
 
 One job on one CUDA GPU (RTX 4080) through our job scheduler. Validation log:
-`validation-job-1c4d004eebc0.log` in this directory. 241 s wall (script 240 s, about 5.4 s per pair), peak VRAM 3888 MB, peak RSS
+the maintainers' validation log (kept in the saturn-lab research repository). 241 s wall (script 240 s, about 5.4 s per pair), peak VRAM 3888 MB, peak RSS
 3.4 GB. The log prints each pair's numbers next to the original run's, then this comparison:
 
 | number (34 pairs) | original run | now |

@@ -52,7 +52,7 @@ import time
 from pathlib import Path
 
 HERE = Path(os.environ.get("MDB_EXAMPLE_DIR", ".")).resolve()
-MODELS_DIR = Path(os.environ.get("MDB_MODELS", "/data/a/llm-models"))
+MODELS_DIR = Path(os.environ.get("MDB_MODELS", "models"))
 NITEMS = int(os.environ.get("MDB_NITEMS", "24"))      # items per model (the subset has 24)
 MODELS = [("Qwen3-0.6B-Base", 20, 6), ("Qwen2.5-0.5B", 21, 0)]   # (model, L_c, carrier KV group)
 DEVICE = os.environ.get("MDB_DEVICE", "cuda")

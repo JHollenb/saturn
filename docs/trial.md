@@ -7,35 +7,12 @@ reading a standard instrument declared and let the **unchanged native consumer**
 rest of the model, run to completion) decide whether that reading holds, inverts, or is
 inconclusive — using saturn-pub's own Session / fork / compare / Receipt.
 
-The module has two independent jobs. Importing it never imports torch.
+Importing the module never imports torch. The offline verifier that re-derives the shipped
+Instrument Trial case verdicts from a hash-pinned receipt bundle (`verify_bundle`, formerly
+`saturn-pub-trial-verify`) moved with its bundle to the
+[saturn-lab research repository](https://github.com/JHollenb/saturn-lab/blob/main/docs/trial-verify.md) (`saturn_lab.trial`).
 
-## 1. Re-derive the shipped case verdicts offline
-
-```python
-from saturn_pub.trial import verify_bundle
-
-result = verify_bundle()  # checks the bundle shipped inside the package
-assert result["ok"]
-```
-
-or from the command line:
-
-```bash
-saturn-pub-trial-verify           # exit 0 = reproduced, 3 = mismatch, 2 = structural error
-```
-
-`verify_bundle` checks every receipt against its SHA-256 in `manifest.json`, then
-re-derives six case verdicts (eleven arm verdicts) from the raw receipt scalars using the
-frozen mechanical decision rules in the module (no interpretation layer), and compares
-them to `expected.json`. It is stdlib-only and needs no GPU or model framework.
-
-The six cases are the owner's preregistered head-to-head between standard instruments and
-consumer-gated certification; in four of four graded non-reserve cases the standard arm
-is a misreport while the consumer-gated arm matches ground truth. The receipts were
-produced on public weights (FLUX.2 Klein 4B and Qwen-family models); the bundle shipped
-here is a redacted, re-pinned copy (see [PROVENANCE](../PROVENANCE.md)).
-
-## 2. Arbitrate your own reading
+## Arbitrate your own reading
 
 ```python
 from saturn_pub import Act
@@ -163,8 +140,8 @@ for trap in traps():
 python examples/instrument_trial.py
 ```
 
-It verifies the shipped bundle, then arbitrates the same distributed-store ablation on the
-supplied redundant-writer circuit under two readings: a naive single-site reading inverts,
+It arbitrates the same distributed-store ablation on the supplied redundant-writer circuit
+under two readings: a naive single-site reading inverts,
 and a consumer-gated reading agrees. The arbiter is the consumer; the verdict depends only
 on what the instrument claimed about the same measured effect. The report is written to
 `outputs/instrument-trial/report.json`.

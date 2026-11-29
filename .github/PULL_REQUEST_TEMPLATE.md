@@ -6,7 +6,7 @@
 
 - [ ] `saturn-pub` (`src/saturn_pub`)
 - [ ] `mdb-runtime` (`packages/mdb`)
-- [ ] `mdb-lanes` / `mdb-experiments` / repository tooling
+- [ ] Repository tooling (CI, scripts, docs)
 
 ## Tests run
 
@@ -21,7 +21,7 @@
 ## Docs and changelog
 
 - [ ] `packages/mdb/CHANGELOG.md` `[Unreleased]` entry for user-visible mdb changes
-- [ ] Docs updated in this PR; mdb user docs carry no job ids, internal issue ids or `mdb-experiments` paths
+- [ ] Docs updated in this PR; mdb user docs carry no job ids, internal issue ids or research-repository paths
 - [ ] Version numbers untouched (the owner sets versions), or the owner asked for this bump
 
 ## Real-model check

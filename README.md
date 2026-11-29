@@ -22,6 +22,9 @@ MDB's optional scheduler and diffusion integrations use the public
 [mrun-pub](https://github.com/JHollenb/mrun-pub) execution package. MDB depends on the public `saturn_pub` core and reuses its sessions, symbols and observers; the Saturn-pub core remains independent of MDB.
 Model weights and local result archives are not bundled. See [the repository guide](docs/monorepo.md)
 for installation, independent validation and migration details.
+Research built on these packages (experiment recipes and results, the lane-era `mdb-lanes`
+plug-in, the evidence plane and other research subpackages) lives in the separate
+[saturn-lab](https://github.com/JHollenb/saturn-lab) repository, which is not a supported library.
 
 ## Install
 
@@ -77,27 +80,28 @@ Mamba-1 runs through `adapters/mamba.py`. Every adapter uses eager attention, ba
 decoding, and refuses an out-of-rule config by naming the rule. Real-weight rows below were
 measured fp32, `tf32` off; each reproduced the native 16-token greedy decode exactly and replayed a
 mid-layer cut exactly in a fresh interpreter. Full numbers are in
-[`experiments/family_validation/results.json`](experiments/family_validation/results.json).
+[`experiments/family_validation/results.json`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/family_validation/results.json)
+in the saturn-lab research repository.
 
 | Family | Adapter | Real-weight checkpoints (max abs logit Δ vs native) | Parity | Limits |
 | --- | --- | --- | --- | --- |
 | gpt2 | Decoder | gpt2 — macOS arm64 CPU (1.8e-4) | 16/16 greedy exact, fresh-process replay exact | learned absolute positions; gelu_new; eager |
-| gpt_neox (Pythia) | Decoder | pythia-70m/160m/410m — `job-beeea1a95e3c` (1.6e-5 / 1.7e-6 / 3.8e-6) | 16/16 greedy exact, replay exact | MHA, parallel residual, partial rotary; untied |
-| llama | Decoder | SmolLM2-360M — `job-d75df96810fe` (2.2e-5) | 16/16 greedy exact, replay exact | `pretraining_tp==1`; default RoPE |
-| qwen2 | Qwen / Decoder | Qwen2.5-0.5B — `job-d75df96810fe` (1.8e-5) | 16/16 greedy exact, replay exact | full attention only, no sliding window |
-| qwen3 | Decoder | Qwen3-0.6B — `job-d75df96810fe` (1.4e-5) | 16/16 greedy exact, replay exact | attention qk-norm required |
-| mamba (Mamba-1) | Mamba | mamba-130m/370m-hf — `job-d75df96810fe` (1.0e-4 / 9.4e-5) | 16/16 greedy exact, replay exact; single-token zero-state step bit-exact | no attention/positions; numeric (not bit-exact) parity |
+| gpt_neox (Pythia) | Decoder | pythia-70m/160m/410m (1.6e-5 / 1.7e-6 / 3.8e-6) | 16/16 greedy exact, replay exact | MHA, parallel residual, partial rotary; untied |
+| llama | Decoder | SmolLM2-360M (2.2e-5) | 16/16 greedy exact, replay exact | `pretraining_tp==1`; default RoPE |
+| qwen2 | Qwen / Decoder | Qwen2.5-0.5B (1.8e-5) | 16/16 greedy exact, replay exact | full attention only, no sliding window |
+| qwen3 | Decoder | Qwen3-0.6B (1.4e-5) | 16/16 greedy exact, replay exact | attention qk-norm required |
+| mamba (Mamba-1) | Mamba | mamba-130m/370m-hf (1.0e-4 / 9.4e-5) | 16/16 greedy exact, replay exact; single-token zero-state step bit-exact | no attention/positions; numeric (not bit-exact) parity |
 | phi | Decoder | tiny fixture only | tiny-fixture parity | no cached checkpoint available |
 | mistral | Decoder | tiny fixture only | tiny-fixture parity | only Mistral-7B cached (exceeds the 4080 VRAM guardrail); accepted only while context <= `sliding_window` |
 | mixtral | Decoder | tiny fixture only | bounded MoE parity | no cached checkpoint available |
 | gemma (Gemma-1) | Decoder | tiny fixture only | tiny-fixture parity | no cached checkpoint available |
-| gemma2 (Gemma-2) | Decoder | gemma-2-2b — `job-9d26c9585494` (3.8e-5) | 16/16 greedy exact, replay exact | soft-capped attention/logits; alternating local/global sliding-window (context ≤ `sliding_window`); GeGLU; pre+post norms; tied, scaled embeddings |
+| gemma2 (Gemma-2) | Decoder | gemma-2-2b (3.8e-5) | 16/16 greedy exact, replay exact | soft-capped attention/logits; alternating local/global sliding-window (context ≤ `sliding_window`); GeGLU; pre+post norms; tied, scaled embeddings |
 
 Real-weight runs used cached checkpoints on an RTX 4080 (16 GB) host via one batched job plus a
 supplementary pythia job; gpt2 was measured on macOS arm64 CPU because it was not cached on that host.
 phi, gemma, mixtral, and mistral have no usable cached checkpoint (mistral only as a 7B that exceeds
 the VRAM budget), so they are exercised by the tiny-fixture suite only. See
-[family validation](experiments/family_validation/README.md).
+[family validation](https://github.com/JHollenb/saturn-lab/blob/main/experiments/family_validation/README.md).
 
 ### Block-streamed residency (debug a model larger than the card)
 
@@ -114,12 +118,12 @@ substitutes without mutating the module, **streamed output equals resident bitwi
 device wherever the model fits resident**. Rows measured fp32/bf16, `tf32` off, on an RTX 4080
 (16 GB); exactness checks the 16-token greedy decode and a mid-layer fresh-process replay. Full
 numbers and the plain-Python runner are in
-[`experiments/lm_block_residency/`](experiments/lm_block_residency/README.md).
+[`experiments/lm_block_residency/`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/lm_block_residency/README.md) in saturn-lab.
 
-| Model | Adapter | Fits resident? | Streamed == native | Fresh-process replay | Peak VRAM (resident / streamed) | Job |
-| --- | --- | --- | --- | --- | --- | --- |
-| Qwen2.5-0.5B (fp32) | Decoder (qwen2) | yes | bitwise equal to resident (0.0 logit Δ), 16/16 greedy exact | exact | 1.90 GB / 0.53 GB (3.5x) | `job-16a9286db5ab` |
-| Qwen3-8B (bf16) | Decoder (qwen3) | no (15.26 GB weights vs 15.54 GB usable) | 16/16 greedy exact vs accelerate CPU-offload reference | exact | — / 1.21 GB | `job-6afb6e14cc9a` |
+| Model | Adapter | Fits resident? | Streamed == native | Fresh-process replay | Peak VRAM (resident / streamed) |
+| --- | --- | --- | --- | --- | --- |
+| Qwen2.5-0.5B (fp32) | Decoder (qwen2) | yes | bitwise equal to resident (0.0 logit Δ), 16/16 greedy exact | exact | 1.90 GB / 0.53 GB (3.5x) |
+| Qwen3-8B (bf16) | Decoder (qwen3) | no (15.26 GB weights vs 15.54 GB usable) | 16/16 greedy exact vs accelerate CPU-offload reference | exact | — / 1.21 GB |
 
 The 8 B weights (15.26 GB) leave no room for the CUDA context, activations, and key/value cache on
 the 15.54 GB usable card, so resident inference is infeasible; streamed, its decode peaks at
@@ -146,13 +150,14 @@ readout at a time with the native flow Euler update and VAE. A transformer that 
 card runs **block-streamed**: weights stay in host memory and one native block is copied to the
 device at a time. Rows below were measured bf16, 512×512, 4 steps on an RTX 4080 (16 GB); "exact"
 means every per-step latent digest is equal. Reports and thumbnails are in
-[`experiments/diffusion_family_validation/results/`](experiments/diffusion_family_validation/results/README.md).
+[`experiments/diffusion_family_validation/results/`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/diffusion_family_validation/results/README.md)
+in saturn-lab.
 
 | Family | Adapter | Real-weight checkpoint | Stepped = native | Streamed = resident | Fresh-process replay | Streamed peak VRAM |
 | --- | --- | --- | --- | --- | --- | --- |
-| FLUX.2 Klein-4B | `Flux2KleinAdapter` | `job-ece5315bc64b` | exact | exact | exact | 0.65 GB |
-| FLUX.2 Klein-9B | `Flux2KleinAdapter` | `job-6be0bc01cc95` | exact | — (does not fit resident) | exact | 1.07 GB |
-| FLUX.1-schnell | `Flux1Adapter` | `job-69b0e456925b` | exact | — (does not fit resident) | exact | 0.81 GB |
+| FLUX.2 Klein-4B | `Flux2KleinAdapter` | real weights | exact | exact | exact | 0.65 GB |
+| FLUX.2 Klein-9B | `Flux2KleinAdapter` | real weights | exact | — (does not fit resident) | exact | 1.07 GB |
+| FLUX.1-schnell | `Flux1Adapter` | real weights | exact | — (does not fit resident) | exact | 0.81 GB |
 | FLUX.1-dev | `Flux1Adapter` | tiny fixture only | tiny-fixture parity | — | — | no real checkpoint available |
 | FLUX.2 Klein 9B-KV | — | refused with a reason | — | — | — | reference-KV trajectory ABI |
 
@@ -171,10 +176,8 @@ python examples/measured_program.py
 python examples/dependency_reuse.py
 python examples/reversible_training.py
 python examples/structural_rewind.py
-python examples/shared_memory.py
 python examples/instrument_trial.py
 saturn-pub debug --family ar
-saturn-pub-trial-verify
 ```
 
 The tiny examples demonstrate mechanics on random native models and supplied synthetic tasks.
@@ -198,11 +201,10 @@ circuit, observes native repair, suppresses that repair, measures collateral, an
 suffixes in fresh processes. [Symbols and causal paths](docs/debug-symbols-paths.md) explains
 qualified symbols, operation backtraces, temporal schedules, and recovery-window comparisons.
 
-`instrument_trial.py` re-derives the six shipped Instrument Trial case verdicts from a
-hash-pinned receipt bundle (stdlib, no torch), then arbitrates the same distributed-store
-ablation on the supplied redundant-writer circuit under two declared readings: a naive
-single-site patching reading inverts against the native consumer, and a consumer-gated
-reading agrees. See [the trial guide](docs/trial.md).
+`instrument_trial.py` arbitrates the same distributed-store ablation on the supplied
+redundant-writer circuit under two declared readings: a naive single-site patching reading
+inverts against the native consumer, and a consumer-gated reading agrees. See
+[the trial guide](docs/trial.md).
 
 ## Research tools
 
@@ -211,15 +213,11 @@ breakpoints, state inspection, intervention, rewind, and fresh-process replay.
 [Runtime and memory scope](docs/runtime-memory-scope.md) maps what is included and what
 remains outside this release.
 
-Run the [complete writer experiment](experiments/flux2_writer/README.md), including
-construction, native-image feedback, rollback, and fresh-process replay, without a scheduler:
-
-```bash
-python experiments/flux2_writer/run.py
-```
-
-It loads pinned Hugging Face checkpoints or your local cache. The
-[experiment catalog](experiments/README.md) includes the measured reference results.
+The experiment recipes that used to live in `experiments/` (the complete FLUX.2
+[writer experiment](https://github.com/JHollenb/saturn-lab/blob/main/experiments/flux2_writer/README.md), family validation, block
+residency, the circuit-tracer flagship and more) are in the
+[saturn-lab research repository](https://github.com/JHollenb/saturn-lab/blob/main/experiments/README.md), with their measured reference
+results. They are research code built on this package, not part of it.
 
 | Tool | Purpose |
 | --- | --- |
@@ -234,14 +232,11 @@ It loads pinned Hugging Face checkpoints or your local cache. The
 | SAELens / TransformerLens interop | Find a feature with their hooks, intervene on Saturn's aligned carrier, replay the receipt |
 | circuit-tracer interop (`saturn_pub.interop.circuit_tracer`) | Take an attribution graph, re-run each feature edge (and whole-group ablate / −2× steer) as a native intervention on the real weights at the transcoder's write carrier, label native-necessity and compare it to circuit-tracer's own predicted drop (agree / invert) under a frozen rule, report error nodes as uncovered, seal an offline-re-derivable verdict table |
 | Investigation | Same-parent causal panels with per-arm evidence and errors |
-| Instrument Trial (`saturn_pub.trial`) | Arbitrate a standard-instrument reading (patching/probe/cosine/SAE) against native continuation into an agree/invert/inconclusive row with a frozen decision rule; offline `verify_bundle` re-derives the six case verdicts from a hash-pinned bundle |
-| Induction certificate (`saturn_pub.certificate`) | Freeze a candidate direct-source attention circuit, control arms, held-out panels and thresholds in advance; supply measured outcomes and get a signed (content-hashed) certificate or a named failing gate. Stdlib-only gate; a torch measurement helper runs the relational-induction causal battery on a native decoder adapter; registers as an evidence claim |
+| Instrument Trial (`saturn_pub.trial`) | Arbitrate a standard-instrument reading (patching/probe/cosine/SAE) against native continuation into an agree/invert/inconclusive row with a frozen decision rule |
 | Program | Replay measured interventions within explicit recipient/context support |
 | ReplayBundle | Seal a measured program, local cut graph, receipts, environment and adapter provenance |
 | DependencyGraph | Declared dirty closure and exact instance-local reuse |
 | TrainingTransaction | Inspect candidate updates; promote or restore the registered closure |
-| Experimental memory | Immutable shared Qwen ancestry, private tails, modular phase transport |
-| Evidence plane (`saturn_pub.evidence`) | Stdlib-only, torch-free: first-divergence bisect over a cut lattice, hash-chained claim registry with drift audit, SQLite cross-reference index, and index-ready citations |
 | Shared tensor store (`saturn_pub.shared_store`) | Immutable tensor files shared by hardlink across stores on one filesystem; the pool is `set_shared_store(root)` if set, else `MDB_SHARED_TENSOR_STORE`, else the nearest `.mdb-storage.json` |
 | Metadata-delta route (`saturn_pub.route`) | Payload-free catalog of candidate deltas: select by tag before hydrating any bytes, resolve the chosen delta through a caller-owned content-verified resolver (deduplicated, byte-accounted), then apply, replay vs native, and roll back exactly |
 
@@ -260,8 +255,8 @@ nodes** carry 11–19 % of node influence the feature circuit never exposes. A f
 mis-dosed the native interventions (an activation-indexing bug, now fixed and regression-tested)
 and its group conclusions were withdrawn; see the correction note in the experiment. Limits: single-GPU, greedy, batch-one, fp32
 native vs bf16 replacement; agreement is measured against circuit-tracer's *own* predicted drop,
-not ground-truth causal necessity. Every number, CI, and job id is in
-[`experiments/circuit_tracer/`](experiments/circuit_tracer/README.md); the adapter's
+not ground-truth causal necessity. Every number and CI is in the
+[circuit-tracer experiment](https://github.com/JHollenb/saturn-lab/blob/main/experiments/circuit_tracer/README.md) (saturn-lab); the adapter's
 block-streamed path reproduces the resident forward **bitwise** on these weights (max logit Δ 0.0,
 2.4 GB vs 10.6 GB peak VRAM).
 
@@ -276,13 +271,10 @@ Start with the [documentation index](docs/README.md) to choose a package and wor
 ### MDB
 
 - [Engine README: `mdb engine` REPL, `mdb serve` and web viewer, state-cell edits, measured numbers](packages/mdb/README.md)
-- [Overview, use cases and quickstart](docs/mdb.md) (lane-era tool)
 - [Installation](packages/mdb/docs/INSTALL.md)
-- [Usage, memory and debugger](packages/mdb-experiments/docs/USAGE.md)
-- [Local MDB console: Counter, tiny Qwen and local checkpoints](packages/mdb-experiments/docs/LOCAL-DEBUGGER.md)
-- [Experiment walkthroughs](packages/mdb-experiments/docs/EXPERIMENTS.md)
-- [Model-backed qualification and boundaries](packages/mdb-experiments/docs/QUALIFICATION.md)
-- [E6/E20 paper experiments](packages/mdb-experiments/experiments/time_circuits/README.md)
+- The lane-era tool (the `mdb-lanes` plug-in behind `mdb lanes VERB`), its usage guides,
+  qualification records and the mdb experiments live in the
+  [saturn-lab research repository](https://github.com/JHollenb/saturn-lab/blob/main/README.md).
 - [Repository layout and independent builds](docs/monorepo.md)
 
 ### Saturn toolkit
@@ -298,14 +290,11 @@ Start with [when and how to use each capability](docs/usage.md), then choose a
 - [Write an adapter](docs/adapters.md)
 - [SAELens and TransformerLens interop](docs/interop.md)
 - [circuit-tracer: arbitrate attribution-graph edges against the native consumer](docs/circuit-tracer.md)
-- [Related experiments and papers: circuit-tracer follow-ups and the research papers](docs/related-experiments.md)
 - [FLUX diffusion families and block-streamed residency](docs/diffusion-families.md)
 - [Pretrained model recipes](docs/pretrained.md)
 - [Build a writer, debug its futures, and replay](docs/writer-demo.md)
 - [Instrument Trial: arbitrate a reading against the native consumer](docs/trial.md)
-- [Induction certificate: preregister, measure, and sign a bounded circuit claim](docs/certificate.md)
 - [Capabilities and numerical contracts](docs/capabilities.md)
-- [The evidence plane: bisect, claims, xref, cite](docs/evidence.md)
 - [The metadata-delta route: select a delta before hydrating, apply, roll back](docs/route.md)
 - [Release validation](docs/validation.md)
 - [Extraction provenance](PROVENANCE.md)

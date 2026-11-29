@@ -42,8 +42,8 @@ import time
 from pathlib import Path
 
 HERE = Path(os.environ.get("MDB_EXAMPLE_DIR", Path.cwd()))
-MODEL = Path(os.environ.get("MDB_MODEL", "/data/a/llm-models/Qwen3-1.7B-Base"))
-SAE = os.environ.get("MDB_SAE", "/data/a/llm-models/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50")
+MODEL = Path(os.environ.get("MDB_MODEL", "models/Qwen3-1.7B-Base"))
+SAE = os.environ.get("MDB_SAE", "models/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50")
 NPAIRS = int(os.environ.get("MDB_NPAIRS", "34"))     # first N pairs in id order (the study: 64)
 DEVICE = os.environ.get("MDB_DEVICE", "cuda")
 OUT = Path(os.environ.get("MRUN_ARTIFACTS_DIR") or os.environ.get("MDB_OUT") or "out")

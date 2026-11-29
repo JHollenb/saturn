@@ -69,7 +69,7 @@ item by the panel.
 
 One job on one CUDA GPU (RTX 4080) through our job scheduler: succeeded, 261.8 s wall, peak VRAM
 11936 MB (torch peak allocated 11483 MB Qwen3 / 10791 MB Qwen2.5), peak RSS 16.3 GB. Validation
-log: `validation-job-285ed57bae28.log` in this directory. **24/24 checks pass.** Smoke run: 2 items
+log: the maintainers' validation log (kept in the saturn-lab research repository). **24/24 checks pass.** Smoke run: 2 items
 per model, 37 s, peak VRAM 11930 MB, 24/24.
 
 Original run vs now, same 24 items: **every margin is bitwise equal** (mdb native base, 2H head arms

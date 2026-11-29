@@ -1,7 +1,0 @@
-{
-  "canonical_path": "/data/a/llm-models/Qwen2.5-1.5B/model.safetensors",
-  "preserved_bytes_path": "/data/c/model-archive/Qwen2.5-1.5B/model.safetensors",
-  "sha256": "a961db72e75d52b18e6b0c9d379e51a26973b233385e0e127fdda7d648aec796",
-  "bytes": 3087467144,
-  "stat_original_mtime_ns": 1780903431000000000
-}

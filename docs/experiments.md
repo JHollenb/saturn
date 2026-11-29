@@ -5,12 +5,13 @@ and parent refusal, or `python examples/dependency_reuse.py` for declared native
 reuse. The [usage guide](usage.md) explains when to choose these APIs.
 
 For a complete pretrained experiment, run the
-[FLUX.2 writer recipe](../experiments/flux2_writer/README.md). It builds the writer,
+[FLUX.2 writer recipe](https://github.com/JHollenb/saturn-lab/blob/main/experiments/flux2_writer/README.md). It builds the writer,
 compares native image futures, restores rejected updates, and checks fresh-process replay.
-It needs only the public package, model checkpoints, and CUDA; no fleet runner is required.
+The recipe lives in the saturn-lab research repository. It needs only the public package, model
+checkpoints, and CUDA; no fleet runner is required.
 
-For an interpretability-tool comparison, the
-[circuit-tracer recipe](../experiments/circuit_tracer/README.md) checks attribution-graph edges
+For an interpretability-tool comparison, the saturn-lab
+[circuit-tracer recipe](https://github.com/JHollenb/saturn-lab/blob/main/experiments/circuit_tracer/README.md) checks attribution-graph edges
 against native interventions on Gemma-2-2B over a preregistered 50-prompt panel.
 
 Start with one specimen, one parent, a bounded continuation horizon, and the actual consumer.

@@ -48,8 +48,8 @@ import sys
 import time
 from pathlib import Path
 
-MODEL = os.environ.get("MDB_MODEL", "/data/a/llm-models/Qwen3-1.7B-Base")
-SAE_DIR = os.environ.get("MDB_SAE", "/data/a/llm-models/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50")
+MODEL = os.environ.get("MDB_MODEL", "models/Qwen3-1.7B-Base")
+SAE_DIR = os.environ.get("MDB_SAE", "models/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50")
 HERE = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 OUT = Path(os.environ.get("MRUN_ARTIFACTS_DIR") or os.environ.get("MDB_OUT") or "out")
 OUT.mkdir(parents=True, exist_ok=True)

@@ -24,7 +24,7 @@ Measured on one CUDA GPU (RTX 4080) through our job scheduler.
 | smoke | item 0 (city:Barcelona). The script exited 0, but the job was marked failed because `run.sh` returned the exit status of a `pipefail` grep with nothing to print. Fixed: `run.sh` now exits with the script's return code. | 14 s | 3.9 GB | 8.5 GB |
 | **validation** | full run, 32 items | 211 s | 3.9 GB | 9.6 GB |
 
-Validation log: `validation-job-5141d9c930ba.log` in this directory.
+Validation log: the maintainers' validation log (kept in the saturn-lab research repository).
 
 Validation custody, from the sealed records: script sha256 `cf86f551...e5303` (`frozen_gradient_brackets.py` as
 validated; its comments were edited afterwards, the code is unchanged) and prereg sha256 `ee85a407...28e01` (`prereg.json`, the original

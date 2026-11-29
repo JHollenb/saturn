@@ -1,6 +1,6 @@
 # Models as software
 
-This guide describes the `saturn_pub` package. See [MDB](mdb.md) for the
+This guide describes the `saturn_pub` package. See [MDB](../packages/mdb/README.md) for the
 repository's separate durable debugger and model-memory runtime.
 
 The Saturn toolkit gives native execution a small, explicit transaction boundary:
@@ -100,13 +100,8 @@ and receipts. Neither component introduces a second executor.
 
 ## Memory hierarchy
 
-Experimental shared memory represents `history = actual ancestor + private tail`. It stores
-the ancestor once and consumes segments under one global softmax. Storage sharing does not
-reduce the number of attention rows. Context still obeys the checkpoint's position limit.
-
-PhaseLaw demonstrates exact integer phase composition and local-frame query transport without
-rewriting immutable keys. The shared Qwen example retains original post-RoPE positions and
-does not use PhaseLaw. Combining these two mechanisms needs a separate numerical ABI.
+The experimental shared-memory (`history = actual ancestor + private tail`) and phase-transport
+references moved to the saturn-lab research repository (`saturn_lab.experimental`).
 
 Independently compiling A and B then mounting their pages generally differs from prefill(A+B).
 B's hidden states depend on A. Correct rotation cannot reconstruct that causal interaction.
@@ -119,11 +114,11 @@ learned address registries, private model variants, CUDA virtual-address aliasin
 model lowering, remote stores, and production permission systems. Its extension seam is the
 Adapter protocol, not a promise that every private prototype already has a public implementation.
 
-MDB is independently installed from `packages/mdb`. It owns durable BenchSession
-history, managed execution-state pages, branch ownership and optional mrun worker
-integration. Its [documentation](mdb.md) and [qualification records](../packages/mdb-experiments/docs/QUALIFICATION.md)
-define that package's scope; those describe the lane-era tool. The current engine
-(`mdb engine`, `mdb serve`: ports, state cells, forecasts, prompt sets, web viewer; layers
-`core`, `engine`, `analysis`, `ops`, `repl`, `serve`, importing only downward and no lane
-module) is described in the [package README](../packages/mdb/README.md). Sharing a repository does not merge the executors or
+MDB is independently installed from `packages/mdb`. The engine (`mdb engine`, `mdb serve`:
+ports, state cells, forecasts, prompt sets, web viewer; layers `core`, `engine`, `analysis`,
+`ops`, `repl`, `serve`, importing only downward and no lane module) is described in the
+[package README](../packages/mdb/README.md). The lane-era plug-in (durable BenchSession history,
+managed execution-state pages, branch ownership, mrun worker integration) and its
+[qualification records](https://github.com/JHollenb/saturn-lab/blob/main/docs/QUALIFICATION.md)
+live in the saturn-lab research repository. Sharing a repository does not merge the executors or
 make their serialized cuts interchangeable.

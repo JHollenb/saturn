@@ -45,7 +45,8 @@ USAGE = ("usage: mdb {engine,serve,config,records,lanes,version} ...  |  mdb lan
 def _no_plugin(verb):
     what = "has no commands" if verb == "lanes" else f"cannot run {verb!r}, which is not an engine verb"
     print(f"mdb lanes {what}: the mdb-lanes plug-in is not installed (no 'mdb.lanes' entry points "
-          "found). Engine verbs: " + ", ".join(ENGINE_VERBS) + ".", file=sys.stderr)
+          "found; it lives in the saturn-lab research repository). Engine verbs: "
+          + ", ".join(ENGINE_VERBS) + ".", file=sys.stderr)
     return 2
 
 

@@ -1,19 +1,16 @@
-"""Arbitrate standard-instrument readings against the native consumer, and verify the bundle.
+"""Arbitrate standard-instrument readings against the native consumer.
 
 Run: python examples/instrument_trial.py
 
-Offline, tiny, no downloads. Two parts:
-
-1. verify_bundle() re-derives the six shipped Instrument Trial case verdicts from the
-   hash-pinned receipt bundle (stdlib, no torch).
-
-2. On the supplied two-writer redundant circuit (examples/repair_circuit.py), the same
-   distributed-store ablation is arbitrated under two different declared readings:
-     * a naive single-site patching reading ("no necessary component") INVERTS, because
-       the unchanged native consumer shows the carrier store is load-bearing across steps;
-     * a consumer-gated all-step reading ("the store is load-bearing") AGREES.
-   The arbiter is the consumer, not an internal metric; the verdict depends only on what
-   the instrument claimed about the same measured effect.
+Offline, tiny, no downloads. On the supplied two-writer redundant circuit
+(examples/repair_circuit.py), the same distributed-store ablation is arbitrated under two
+different declared readings:
+  * a naive single-site patching reading ("no necessary component") INVERTS, because
+    the unchanged native consumer shows the carrier store is load-bearing across steps;
+  * a consumer-gated all-step reading ("the store is load-bearing") AGREES.
+The arbiter is the consumer, not an internal metric; the verdict depends only on what
+the instrument claimed about the same measured effect. (The offline Instrument Trial
+bundle verifier moved to the saturn-lab research repository.)
 """
 
 from __future__ import annotations
@@ -24,7 +21,7 @@ from pathlib import Path
 from repair_circuit import RepairCircuit
 
 from saturn_pub import Act
-from saturn_pub.trial import DecisionRule, Reading, arbitrate, traps, verify_bundle
+from saturn_pub.trial import DecisionRule, Reading, arbitrate, traps
 
 
 def consumer_effect(branches):
@@ -57,13 +54,7 @@ def single_site_control(branch):
 def main(output: Path) -> None:
     output.mkdir(parents=True, exist_ok=True)
 
-    # Part 1: offline bundle verifier.
-    verified = verify_bundle()
-    print("Bundle verifier:", "all hashes + verdicts reproduce" if verified["ok"] else "FAILED")
-    for key, row in sorted(verified["verdicts"].items()):
-        print(f"  {key:26s} {row['derived']}")
-
-    # Part 2: consumer-gated arbitration on the supplied redundant-writer circuit.
+    # Consumer-gated arbitration on the supplied redundant-writer circuit.
     rule = DecisionRule(
         name="consumer-necessity",
         version="1",
@@ -120,10 +111,6 @@ def main(output: Path) -> None:
 
     report = {
         "schema": "saturn-pub-instrument-trial-demo-v1",
-        "bundle_verifier": {
-            "ok": verified["ok"],
-            "verdicts": {k: v["derived"] for k, v in verified["verdicts"].items()},
-        },
         "specimen": "supplied two-writer redundant circuit; CPU float32; no training",
         "decision_rule": rule.to_dict(),
         "rows": {name: row.to_dict() for name, row in rows.items()},

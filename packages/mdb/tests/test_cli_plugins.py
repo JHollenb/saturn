@@ -1,8 +1,8 @@
 """The engine CLI and package exports reach lane code only through entry points.
 
 ``mdb.core.plugins`` reads the ``mdb.lanes`` (verbs) and ``mdb.lanes.exports`` (attributes)
-groups. In this source tree they come from the stub ``mdb_lanes-0.1.0.dist-info`` written
-from ``mdb/lanes_compat.py``; after the split they come from ``packages/mdb-lanes``.
+groups. They come from the ``mdb-lanes`` plug-in, which lives in the saturn-lab research
+repository; the plug-in leg skips when it is not on the path.
 """
 from __future__ import annotations
 

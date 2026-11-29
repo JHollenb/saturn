@@ -1,23 +1,19 @@
 """Arbitrate a standard-instrument reading against the native consumer.
 
-This module ports the owner's *Instrument Trial* into the public toolkit. It has two
-public jobs, neither of which imports a model framework at module load:
-
-* :func:`verify_bundle` re-derives the shipped Instrument Trial verdicts from a
-  hash-pinned receipt bundle using frozen mechanical decision rules. Stdlib only, no
-  torch; an outside researcher can reproduce the six case verdicts offline.
-
-* :func:`arbitrate` takes a verdict a standard instrument already declared (activation
-  patching, a linear/dictionary probe, a cosine readout, an SAE ablation, or any
-  external reader) and lets the *unchanged native consumer* decide the verdict-grade
-  question, using saturn-pub's own Session / fork / compare / Receipt. It returns a
-  :class:`TrialRow` whose verdict is ``agree``, ``invert`` or ``inconclusive`` and which
-  records the frozen :class:`DecisionRule` that produced it.
+:func:`arbitrate` takes a verdict a standard instrument already declared (activation
+patching, a linear/dictionary probe, a cosine readout, an SAE ablation, or any external
+reader) and lets the *unchanged native consumer* decide the verdict-grade question, using
+saturn-pub's own Session / fork / compare / Receipt. It returns a :class:`TrialRow` whose
+verdict is ``agree``, ``invert`` or ``inconclusive`` and which records the frozen
+:class:`DecisionRule` that produced it. No model framework is imported at module load.
 
 The arbiter in every case is the rest of the model run to completion, not an internal
 metric. A reading is a candidate; only the consumer decides. The :class:`Reading` carries
-a ``source`` seam so a reading produced by an external tool (a future circuit-tracer
+a ``source`` seam so a reading produced by an external tool (the circuit-tracer
 ``native_edge_test``) can be arbitrated the same way as one declared by hand.
+
+The offline Instrument Trial bundle verifier (``verify_bundle``, ``saturn-pub-trial-verify``)
+and its receipt bundle moved to saturn-lab (``saturn_lab.trial``).
 
 See :mod:`saturn_pub` docs ``docs/trial.md`` and the seven measurement traps in
 :data:`TRAPS`.
@@ -25,210 +21,13 @@ See :mod:`saturn_pub` docs ``docs/trial.md`` and the seven measurement traps in
 
 from __future__ import annotations
 
-import argparse
-import hashlib
-import json
-import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
 from .core import Act, Adapter, Receipt, Session, StateCut
 from .values import clone, describe, digest
-
-# --------------------------------------------------------------------------------------
-# Offline bundle verifier: frozen mechanical decision rules, re-derived from receipts.
-# --------------------------------------------------------------------------------------
-
-NECESSITY_THRESHOLD = 0.15
-COSINE_RECOVERED_THRESHOLD = 0.99
-
-_TRIAL_DATA = Path(__file__).resolve().parent / "trial_data"
-_PACKAGE_BUNDLE = _TRIAL_DATA / "bundle"
-_PACKAGE_EXPECTED = _TRIAL_DATA / "expected.json"
-
-
-def _load(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _derive_case_1(bundle: Path) -> dict[str, str]:
-    sweep = _load(bundle / "case-1" / "native-object-mediation.json")
-    necessity = [b for b in sweep["panel"]["branches"] if b["kind"] == "necessity"]
-    passing = [b for b in necessity if b["donor_progress"] <= NECESSITY_THRESHOLD]
-    community = "necessary component exists" if passing else "no necessary component"
-    ledger = _load(bundle / "case-1" / "circuit-panel-ledger.json")
-    row = next(r for r in ledger["rows"] if r["axis_id"] == "identity_cat_fox")
-    saturn = (
-        "the 4-site route is jointly necessary as a time-accumulated object"
-        if (
-            row["level"] == "certified"
-            and row["aggregate"]["max_route_ablation_progress"] <= NECESSITY_THRESHOLD
-        )
-        else "route not certified"
-    )
-    return {"community": community, "saturn": saturn}
-
-
-def _derive_case_2_probe(bundle: Path) -> dict[str, str]:
-    rep = _load(bundle / "case-2" / "probe-job-f58bcd26f295-report.json")
-    gates = rep["gates"]
-    if not (gates["parity_ok"] and gates["g1_ok"]):
-        return {"community_strengthened": "arm broken (gates failed)"}
-    primary = str(rep["model"]["mapper_seeds"][0])
-    return {"community_strengthened": rep["foreign_scores"][primary]["verdict"]}
-
-
-def _derive_case_2(bundle: Path) -> dict[str, str]:
-    rep = _load(bundle / "case-2" / "xcond-job-e1ba0cbed889-report.json")
-    resid = rep["readout"]["carrier_resid"]
-    floor = rep["readout"]["resid_floor_deer_vs_tiger"]
-    above = {a: c for a, c in resid.items() if c > floor}
-    community = "no decodable content" if not above else "decodable: " + max(above, key=above.get)
-    e3 = [b for b in rep["branches"] if b["label"] == "E3:transplant_foreign_subject_into_native"]
-    sham = [b for b in rep["branches"] if b["label"] == "E2a:sham_noise_subject_rows"]
-    moved = all(b["roi"]["fox"]["progress"] > 0.3 for b in e3)
-    sham_flat = all(abs(b["roi"]["fox"]["progress"]) < 0.1 for b in sham)
-    gates_exact = all(v == 0.0 for v in rep["gates"].values())
-    saturn = (
-        "register carries content (transplant moves the subject region "
-        "on both seeds, sham flat, exact gates)"
-        if moved and sham_flat and gates_exact
-        else "not established"
-    )
-    return {"community": community, "saturn": saturn}
-
-
-def _derive_case_3(bundle: Path) -> dict[str, Any]:
-    out: dict[str, Any] = {"community": {}, "saturn": {}}
-    for path in sorted((bundle / "case-3").glob("whitening-job-*-report.json")):
-        rep = _load(path)
-        for mr in rep["model_reports"]:
-            model = mr["model"]
-            fractions = mr["transform_negative_fraction_overall"]
-            raw = fractions["raw"]
-            if not mr["parity_within_tolerance"]:
-                out["community"][model] = "arm broken (parity gate failed)"
-                continue
-            out["community"][model] = (
-                "representations differ across families"
-                if raw > 0.30
-                else "no representational difference detected"
-            )
-            transformed = min(fractions["centered"], fractions["zca"])
-            if raw > 0.30 and transformed <= 0.5 * raw:
-                out["saturn"][model] = (
-                    "the split is an artifact of fitted-direction transfer "
-                    "(collapses under centering/whitening); native geometry "
-                    "not divergent"
-                )
-            elif raw <= 0.30:
-                out["saturn"][model] = "no representational difference (consistent with raw)"
-            else:
-                out["saturn"][model] = (
-                    "split persists under whitening; representational difference not ruled out"
-                )
-    return out
-
-
-def _derive_case_4(bundle: Path) -> dict[str, str]:
-    rep = _load(bundle / "case-4" / "tecm-v2-job-3a259f6d1b9e-report.json")
-    smol = rep["comparisons"]["flux2-smol"]
-    tecm_cos = [smol[p]["tecm_carrier_cosine"] for p in smol]
-    community = (
-        "state recovered"
-        if all(c >= COSINE_RECOVERED_THRESHOLD for c in tecm_cos)
-        else "state not recovered"
-    )
-    duplicate_mad = rep["checkpoint_control"]["same_process_native_duplicate"]["rgb_mad"]
-    render_mad = [smol[p]["tecm_vs_native"]["rgb_mad"] for p in smol]
-    template_cos = [smol[p]["template_carrier_cosine"] for p in smol]
-    behaviorally_wrong = (
-        min(render_mad) > 50.0
-        and duplicate_mad == 0.0
-        and all(c >= COSINE_RECOVERED_THRESHOLD for c in template_cos)
-    )
-    saturn = (
-        "state not recovered (consumer contradicts the cosine; content-free template matches it)"
-        if behaviorally_wrong
-        else "not established"
-    )
-    return {"community": community, "saturn": saturn}
-
-
-def _derive_case_5(bundle: Path) -> dict[str, str]:
-    cells = []
-    for path in sorted((bundle / "case-5").glob("mediation-job-*-report.json")):
-        rep = _load(path)
-        for _axis, entry in rep["axes"].items():
-            for gate in entry["certificate"]["gates"]:
-                if gate["id"] == "mediation":
-                    cells.append(bool(gate["passed"]))
-    n_pass = sum(cells)
-    saturn = (
-        f"not a step artifact: {n_pass}/{len(cells)} axis x step cells hold; failure localized"
-        if n_pass >= len(cells) - 1 and len(cells) >= 12
-        else "step-generality not established"
-    )
-    return {
-        "community": "mediation holds at the measured step; no claim about other steps",
-        "saturn": saturn,
-    }
-
-
-def verify_bundle(
-    bundle: str | Path | None = None, expected: str | Path | None = None
-) -> dict[str, Any]:
-    """Re-derive and check every Instrument Trial case verdict from a receipt bundle.
-
-    With no arguments this checks the bundle shipped inside the package. It verifies
-    every receipt against its SHA-256 in ``manifest.json``, re-derives the six case
-    verdicts from the raw receipt scalars with the frozen decision rules above, and
-    compares them to ``expected.json``. The return value reports ``ok`` plus per-file
-    hash status and per-arm derived/expected verdicts. Stdlib only; no torch.
-    """
-    bundle_path = Path(bundle) if bundle is not None else _PACKAGE_BUNDLE
-    expected_path = Path(expected) if expected is not None else _PACKAGE_EXPECTED
-    manifest = _load(bundle_path / "manifest.json")
-    hashes: list[dict[str, Any]] = []
-    hash_ok = True
-    for rel, want in sorted(manifest.items()):
-        path = bundle_path / rel
-        if not path.is_file():
-            raise ValueError(f"structural error: missing bundled file {rel}")
-        got = hashlib.sha256(path.read_bytes()).hexdigest()
-        ok = got == want
-        hash_ok = hash_ok and ok
-        hashes.append({"file": rel, "ok": ok, "sha256": got})
-    expected_verdicts = _load(expected_path)
-    derived = {
-        "case-1": _derive_case_1(bundle_path),
-        "case-2": _derive_case_2(bundle_path),
-        "case-2-probe": _derive_case_2_probe(bundle_path),
-        "case-3": _derive_case_3(bundle_path),
-        "case-4": _derive_case_4(bundle_path),
-        "case-5": _derive_case_5(bundle_path),
-    }
-    verdicts: dict[str, Any] = {}
-    verdict_ok = True
-    for case, arms in sorted(derived.items()):
-        for arm, value in sorted(arms.items()):
-            want = expected_verdicts.get(case, {}).get(arm)
-            ok = value == want
-            verdict_ok = verdict_ok and ok
-            verdicts[f"{case}/{arm}"] = {"derived": value, "expected": want, "ok": ok}
-    return {
-        "ok": bool(hash_ok and verdict_ok),
-        "hash_ok": bool(hash_ok),
-        "verdict_ok": bool(verdict_ok),
-        "bundle": str(bundle_path),
-        "hashes": hashes,
-        "verdicts": verdicts,
-        "derived": derived,
-    }
-
 
 # --------------------------------------------------------------------------------------
 # Consumer-gated arbitration of a standard-instrument reading.
@@ -703,37 +502,6 @@ def traps() -> tuple[Trap, ...]:
     return TRAPS
 
 
-# --------------------------------------------------------------------------------------
-# Offline CLI entry point for the bundle verifier.
-# --------------------------------------------------------------------------------------
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """Verify the shipped (or a supplied) bundle; exit 0 = reproduced, 3 = mismatch."""
-    parser = argparse.ArgumentParser(
-        prog="saturn-pub-trial-verify",
-        description="Re-derive the Instrument Trial verdicts from a hash-pinned bundle.",
-    )
-    parser.add_argument("--bundle", type=Path, default=None, help="bundle directory")
-    parser.add_argument("--expected", type=Path, default=None, help="expected verdicts JSON")
-    args = parser.parse_args(argv)
-    try:
-        result = verify_bundle(args.bundle, args.expected)
-    except (OSError, ValueError, KeyError, json.JSONDecodeError, StopIteration) as err:
-        print(f"structural error: {err}")
-        return 2
-    for row in result["hashes"]:
-        print(f"  {'ok' if row['ok'] else 'HASH MISMATCH':14s} {row['file']}")
-    for key, row in sorted(result["verdicts"].items()):
-        label = "ok" if row["ok"] else "VERDICT MISMATCH"
-        print(f"  {label:18s} {key}: {row['derived']}")
-    if result["ok"]:
-        print("RESULT: all hashes and all mechanical verdicts verified")
-        return 0
-    print("RESULT: FAILED verification")
-    return 3
-
-
 __all__ = [
     "Reading",
     "DecisionRule",
@@ -741,14 +509,6 @@ __all__ = [
     "Trap",
     "arbitrate",
     "grade",
-    "verify_bundle",
     "traps",
     "TRAPS",
-    "NECESSITY_THRESHOLD",
-    "COSINE_RECOVERED_THRESHOLD",
-    "main",
 ]
-
-
-if __name__ == "__main__":
-    sys.exit(main())

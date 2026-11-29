@@ -42,7 +42,7 @@
 # edge explains that gap: it is later layers' linear response. G4 (rank agreement of the edge
 # and `arm0`) is Spearman 0.93.
 #
-# Everything runs as a Python library on a CUDA GPU (`run_on_gpuhost.sh` submits it to ours).
+# Everything runs as a Python library on a CUDA GPU.
 
 # %%
 import json
@@ -54,8 +54,8 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-MODEL = Path(os.environ.get("MDB_MODEL", "/data/a/llm-models/Qwen3-1.7B-Base"))
-TC_DIR = os.environ.get("MDB_TRANSCODERS", "/data/a/llm-models/qwen3-1.7b-transcoders-lowl0")
+MODEL = Path(os.environ.get("MDB_MODEL", "models/Qwen3-1.7B-Base"))
+TC_DIR = os.environ.get("MDB_TRANSCODERS", "models/qwen3-1.7b-transcoders-lowl0")
 LAYERS = list(range(20, 25))                 # the transcoder layers the original run used (Base-fit)
 PICK = os.environ.get("MDB_ITEMS", "")      # e.g. "0,1" for a smoke run (indices into items.json)
 OUT = Path(os.environ.get("MRUN_ARTIFACTS_DIR") or os.environ.get("MDB_OUT") or "out")

@@ -5,11 +5,12 @@ It then uses real recipient images to select a dose, retains rejected futures, r
 the accepted writer, and verifies serving from a durable cut in another interpreter.
 Requires CUDA and separately acquired base and distilled Klein 4B checkpoints.
 
-The [public experiment](../experiments/flux2_writer/README.md) runs all three stages
-and verifies the replay automatically, using pinned Hugging Face checkpoints:
+The [writer experiment](https://github.com/JHollenb/saturn-lab/blob/main/experiments/flux2_writer/README.md) in the saturn-lab
+research repository runs all three stages and verifies the replay automatically, using pinned
+Hugging Face checkpoints:
 
 ```bash
-python experiments/flux2_writer/run.py
+python experiments/flux2_writer/run.py   # from a saturn-lab checkout
 ```
 
 The individual stages below are useful when inspecting or changing the experiment.

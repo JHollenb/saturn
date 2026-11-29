@@ -4,6 +4,39 @@ All notable changes to `saturn-pub` (`src/saturn_pub`, repository root). The ver
 
 Sections 0.4.3 and earlier were reconstructed from `git log -- pyproject.toml src/saturn_pub/__init__.py` and the commits in each range; they are summaries, not a full audit. Tags for 0.2.0 to 0.4.3 were created afterwards on the commits that first set each version. Earlier history: see `git log`.
 
+## [Next breaking release] — research split to saturn-lab
+
+Version number to be set by the owner. Research code moved out of this repository into
+[saturn-lab](https://github.com/JHollenb/saturn-lab) (a research repository, not a supported library) after `682dd16`; everything
+below is still in this repository's history at that commit. Serialized identities (schema names,
+fingerprints, the `saturn_pub_citation` key) are unchanged in the moved code.
+
+### Changed (breaking): removed public imports and where they went
+
+| Removed from `saturn_pub` | Now |
+| --- | --- |
+| `saturn_pub.evidence` (`bisect`, `claims`, `xref`, `citations`, `_canonical`, `cli`; `ClaimsRegistry`, `first_divergence_pairs`, `make_cuts`, `make_citation`, `verify`, ...) | `saturn_lab.evidence` |
+| `saturn_pub.certificate` (`gate`, `workload`, `panel`, `register`; `InductionCircuitPolicy`, `certify_induction_route`, `ConsumerContract`, `InductionPanelSpec`, `register_certificate_claim`, `certificate_receipt`, ...) | `saturn_lab.certificate` |
+| `saturn_pub.experimental` (`memory.SharedQwenMemory`, `memory.SharedQwenAdapter`, `phase.PhaseLaw`, `phase.PhaseOriginAdapter`, `phase.relocated_scores`, `phase.rotate_pairs`, ...) | `saturn_lab.experimental` |
+| `saturn_pub.trial.verify_bundle`, `NECESSITY_THRESHOLD`, `COSINE_RECOVERED_THRESHOLD`, `saturn_pub.trial.main`, and the packaged `saturn_pub/trial_data/` bundle | `saturn_lab.trial` (with `trial_data/`) |
+| console script `saturn-pub-trial-verify` | `saturn-lab-trial-verify` |
+| CLI subcommand `saturn-pub evidence {bisect,claims,xref,cite}` | `saturn-lab-evidence {bisect,claims,xref,cite}` |
+
+`saturn_pub.trial` keeps the arbitration API (`Reading`, `DecisionRule`, `TrialRow`, `arbitrate`,
+`grade`, `Trap`, `traps`, `TRAPS`), which `saturn_pub.interop.circuit_tracer` uses.
+`examples/instrument_trial.py` no longer runs the bundle verifier and its report has no
+`bundle_verifier` key.
+
+### Removed (repository, not the wheel)
+
+- `experiments/` (family validation, diffusion family validation, LM block residency, the
+  circuit-tracer flagship, the FLUX.2 writer recipe and the rest): saturn-lab `experiments/`.
+- `examples/evidence_bisect.py`, `examples/induction_certificate.py`, `examples/shared_memory.py`,
+  `notebooks/03_runtime_memory.ipynb`, `docs/evidence.md`, `docs/certificate.md`,
+  `docs/related-experiments.md`, and the moved subpackages' tests: saturn-lab.
+- Job ids and owner-host paths were dropped from the README and docs; the measured numbers are
+  unchanged.
+
 ## [Unreleased]
 
 Nothing yet.

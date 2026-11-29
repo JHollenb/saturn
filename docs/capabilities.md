@@ -1,9 +1,9 @@
 # Capability and numerical boundaries
 
 These are the `saturn_pub` package's contracts. MDB has its own
-[usage and capability boundaries](../packages/mdb-experiments/docs/USAGE.md) and
-[qualification record](../packages/mdb-experiments/docs/QUALIFICATION.md); see the
-[MDB overview](mdb.md) to choose between the packages. The boundaries of the current port-level
+[usage and capability boundaries](https://github.com/JHollenb/saturn-lab/blob/main/docs/USAGE.md) and
+[qualification record](https://github.com/JHollenb/saturn-lab/blob/main/docs/QUALIFICATION.md); see the
+[MDB overview](../packages/mdb/README.md) to choose between the packages. The boundaries of the current port-level
 engine (supported families, `circuit test` disabled, known limits) are the "Known limits" section
 of the [package README](../packages/mdb/README.md).
 
@@ -24,8 +24,6 @@ of the [package README](../packages/mdb/README.md).
 | Training | Registered PyTorch mutable closure and isolated evaluation | Accepted snapshot in memory; rejected evidence retained |
 | LocalStore | Verified JSON/safetensors execution cuts and immutable receipts | Local filesystem; no object store or remote transaction |
 | DependencyGraph | Declared DAG dirty closure and exact local memoization | Caller owns dependency completeness and implementation versioning |
-| Shared memory | One real Qwen ancestor plus private tails, portable segmented attention | Experimental; full attention work, no production speedup claim |
-| PhaseLaw | Exact modular 32-bit transport and local-frame score reference | Quantized frequency law; floating decoded rotations |
 
 CPU mechanics and native parity are tested. Other devices may run but need their own numerical
 validation. The tests use tiny randomly initialized models; pretrained recipes are not a tested

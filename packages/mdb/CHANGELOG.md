@@ -72,6 +72,41 @@ monkeypatches a private global must patch the module that now holds the call sit
 `numerics.labels.num` now always delegates to `mdb.core.records.num`; the fallback copy kept
 for an old core is gone.
 
+## [Next breaking release] — research split to saturn-lab
+
+Version number to be set by the owner. Recorded after `682dd16`; nothing in the `[Unreleased]`
+section below changes.
+
+### Changed (breaking)
+
+- The `mdb-lanes` plug-in (`packages/mdb-lanes`, import `mdb_lanes`) and the internal
+  `packages/mdb-experiments` tree moved to the [saturn-lab](https://github.com/JHollenb/saturn-lab) research repository. The
+  engine is unchanged: `mdb lanes VERB` and the lane exports (`mdb.BenchSession`, `mdb.Project`,
+  `mdb.StateGraph`, `mdb.ModelRunner`, ...) still resolve through the `mdb.lanes` /
+  `mdb.lanes.exports` entry points once the plug-in is installed from saturn-lab
+  (`pip install 'mdb-lanes @ git+https://github.com/JHollenb/saturn-lab.git#subdirectory=packages/mdb-lanes'`). Without it they
+  fail as before, and the message now names saturn-lab.
+- `examples/01-07`: the maintainers' scheduler wrappers (`run.sh`, `run_on_gpuhost.sh`) and
+  validation logs (`validation-job-<id>.log`) moved to saturn-lab
+  (`results/mdb-examples-validation/`). The scripts' and notebooks' default model paths are now
+  `models/...` instead of the maintainers' mount point; set `MDB_MODEL` and friends as before.
+  A rerun computes the same numbers; its custody records carry a different script sha256.
+
+### Added
+
+- `mdb.engine.attention_port` (`AttentionPort`, `QwenBackend`, `FluxBackend`, `cut`, `sham`,
+  `paired`, `floor_arms`, `observe`, `full_probs`, `kv_group`, `kv_groups`, `class_flow`,
+  `invisible_below`) and `mdb.engine.attention_observer.AttentionObserver`: per-head observation
+  and cuts of attention reads for Qwen and FLUX.2 Klein, promoted unchanged from
+  `mdb_lanes.attention_port` / `mdb_lanes.attention_observer` (which saturn-lab now aliases to
+  these modules), with their tests.
+
+### Removed
+
+- `tests/test_records_v3.py::test_the_repository_v2_corpus_reads` (it read the moved
+  `mdb-experiments` corpus and always skipped without it): saturn-lab
+  `tests/test_records_v2_corpus.py`.
+
 ## [Unreleased]
 
 - `donors.whatif` accepts KV-cache cell addresses (`whatif_cells`, `cell_sites`): the cells

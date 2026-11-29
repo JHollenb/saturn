@@ -66,7 +66,7 @@ reproduces the original run's random picks.
 ### Validation run (measured, 24 items)
 
 One job on one CUDA GPU (RTX 4080) through our job scheduler. Validation log:
-`validation-job-e0963b937e59.log` in this directory. Succeeded in 474 s wall (471.8 s of script time). Peak VRAM was 3994 MB and peak RSS 10988 MB.
+the maintainers' validation log (kept in the saturn-lab research repository). Succeeded in 474 s wall (471.8 s of script time). Peak VRAM was 3994 MB and peak RSS 10988 MB.
 6/6 checks passed.
 
 | Key number (24 items) | now | original run, same items |
