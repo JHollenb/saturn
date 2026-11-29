@@ -804,7 +804,7 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
           causal: bool | str = False, min_effect: float = 0.0,
           components: list[Any] | None = None, subspaces: list[Any] | None = None,
           neuronpedia: dict[str, Any] | None = None, store: Any = None,
-          finite: Any = None,
+          finite: Any = None, interactions: list[str] | None = None,
           doses: Any = None) -> Table:
     """The symbol table at the cursor (see the module docstring); ``offset``/``limit`` page
     the bindings (declared symbols first, then token rows in order). ``pending``: declared
@@ -839,6 +839,9 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
       ``finite`` cell (``symbol_finite.split``): its cells edited to zero (or to the donor's),
       the key-cell credit (routing / payload / interaction per attention output) and the
       indirect parts; with a margin the per-layer detail adds the adjoint column.
+    * ``interactions``: binding names (2..12): Moebius terms of their joint edits
+      (``symbol_finite.interactions``, pairs), under the same edit as ``finite`` (zero by
+      default).
     * ``doses``: the ``symbol_runs.DosePolicy`` of the causal column (default: the decision
       envelope, ``symbol_runs.EnvelopeDoses``).
     * A binding with more than 64 rows or definitions keeps the compact form for display and
@@ -922,9 +925,9 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
         if hop.get("edge") is not None:
             view["hop"]["edge"] = hop["edge"]
     donor = None if finite in (None, "zero") else finite
-    if finite is not None:
+    if finite is not None or interactions:
         if reader is None or not reader.scalar:
-            raise Refusal("finite= needs a scalar consumer (a margin or a logit)")
+            raise Refusal("finite= and interactions= need a scalar consumer (a margin or logit)")
     if finite is not None:
         from .symbol_finite import adjoints, compact, split
 
@@ -1044,6 +1047,15 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
         from .subspace import table_row
 
         report["subspaces"] = [table_row(run, sb, consumer) for sb in subspaces][:PAGE]
+    if interactions:
+        from .symbol_finite import interactions as joint
+
+        by_name = {b.name: b for b in bindings}
+        missing = [name for name in interactions if name not in by_name]
+        if missing:
+            raise Refusal(f"interactions name no binding {missing[0]!r}")
+        report["interactions"] = joint(run, [by_name[name] for name in interactions], reader,
+                                       donor=donor)
     records = _records(run, report, session_id)
     report["records"] = [r["id"] for r in records]
     tensors = {"mass": grid.mass, "effect": grid.effect, "write": grid.write, "total_mass": grid.total,
@@ -1594,7 +1606,8 @@ def _records(run: Any, report: dict[str, Any], session_id: str | None) -> list[d
     body = {"schema": SCHEMA, **{k: report[k] for k in ("where", "consumer", "rows", "min_mass",
                                                          "bindings", "unbound", "page",
                                                          "accounting")}}
-    for key in ("labels", "derived_labels", "candidate_sets", "components", "subspaces"):
+    for key in ("labels", "derived_labels", "candidate_sets", "components", "subspaces",
+                "interactions"):
         if key in report:
             body[key] = report[key]
     if "consumer_total" in report:

@@ -182,6 +182,9 @@ intended: the record says what ran. A project file is trusted less than the user
   readout lines, ported from cmachine `tools/decision_envelope.py`); `dose_sweep`; and
   `liveness(doses=)` / `symbols.table(doses=)` add `causal.doses`. The envelope default runs no
   dose beyond the null and full arms unless a token is predicted to win strictly between them.
+- Pairwise binding interactions: `symbol_finite.interactions(run, bindings, reader, order=2)`
+  (2..12 bindings): native joint edits of every subset up to `order` and their Moebius terms
+  (P29 `mobius`, checked by `mobius_inverse`); `symbols.table(interactions=[...])`.
 
 ### Changed
 

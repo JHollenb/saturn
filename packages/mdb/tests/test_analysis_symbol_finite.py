@@ -4,6 +4,7 @@
 * the indirect parts close to the native consumer change;
 * the decision envelope reproduces cmachine's retained translation fixture (a winner
   quarter-spaced probes miss);
+* Moebius terms invert to the measured joint edits;
 """
 
 import json
@@ -154,6 +155,39 @@ def test_indirect_parts_close_to_the_native_consumer_change(debugger):
         assert rel < (1e-5 if _fp32(run) else 5e-2)  # captured g, u vs float64 recomputed
     with pytest.raises(Refusal, match="margin"):
         sf.adjoints(run, readout(run, Logit(3, 4)))
+
+
+# --------------------------------------------------------------------------- 4: interactions
+
+
+def test_moebius_terms_invert_to_the_measured_joint_edits(debugger):
+    run = _native(debugger)
+    reader = readout(run, M)
+    rows = {b.name: b for b in _bindings(run)}
+    found = sf.interactions(run, [rows["t0"], rows["t1"], rows["t2"]], reader)
+    assert found["runs"] == 7                                        # {} + 3 singles + 3 pairs
+    assert found["inverse_gap"]["value"] < 1e-12
+    assert found["floor"]["value"] == 0.0                            # the null edit is the run
+    f = {k: v["value"] for k, v in found["outcomes"].items()}
+    for pair in found["pairs"]:
+        a, b = pair["pair"]
+        hand = f[f"{a}+{b}"] - f[a] - f[b] + f["none"]
+        assert pair["interaction"]["value"] == pytest.approx(hand, abs=1e-12)
+        assert pair["acts"] in ("jointly", "separately")
+    with pytest.raises(Refusal, match="2..12"):
+        sf.interactions(run, [rows["t0"]] * 13, reader)
+    with pytest.raises(Refusal, match="2..12"):
+        sf.interactions(run, [rows["t0"]], reader)
+
+
+def test_table_adds_interactions(debugger):
+    run = _native(debugger)
+    table = symbols.table(run, consumer=M, interactions=["t1", "t2"])
+    verify_record(table.records[0])
+    assert table.report["interactions"]["bindings"] == ["t1", "t2"]
+    assert table.report["interactions"]["runs"] == 4
+    with pytest.raises(Refusal, match="no binding"):
+        symbols.table(run, consumer=M, interactions=["t1", "nope"])
 
 
 # --------------------------------------------------------------------------- 3: doses

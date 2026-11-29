@@ -111,6 +111,7 @@ SYMBOL_TABLE = declare_kind(
                    "bindings.*.causal.doses.winners",
                    "bindings.*.causal.doses.envelope.segments.*.winner",
                    "bindings.*.causal.doses.envelope.omitted",
+                   "interactions.order", "interactions.runs",
                    "labels.**", "candidate_sets.*.size", "candidate_sets.*.truth",
                    "candidate_sets.*.words_collide_within", "candidate_sets.*.multi_piece_words",
                    "candidate_sets.*.first_tokens_shared_across",

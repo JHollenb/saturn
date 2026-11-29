@@ -27,17 +27,23 @@ consumer's readout vector at the native final state (``reads.readout``: ``rho_0 
   input, past K/V fixed; the P14 pullback to the attention write): what a layer's change
   does through everything after it, first order (``derived-local``). These double count across
   layers (a change and its downstream response both appear) and do not sum to the native delta.
+* ``interactions`` (P29 ``mobius``): native consumer values under joint edits of subsets of at
+  most ``MAX_BINDINGS`` bindings (every subset up to ``order``); ``I(T) = sum_{U <= T}
+  (-1)^{|T|-|U|} F(U)`` exactly, checked by ``mobius_inverse`` against the measured ``F``. A pair
+  term ``I({A,B}) = F(AB) - F(A) - F(B) + F()`` is 0 when A and B act separately.
 """
 
 from __future__ import annotations
 
+import itertools
 from typing import Any
 
-from .finite import EXACT, LOCAL, MEASURED, SUPPLIED, f64, num
+from .finite import EXACT, LOCAL, MEASURED, SUPPLIED, f64, mobius, mobius_inverse, num
 from .finite import swiglu_finite_split, transport_finite_split
 from .forecast import Margin, Refusal
 from .reads import head_mix, layer_module
 
+MAX_BINDINGS = 12
 _PORTS = ("k", "v")
 
 
@@ -350,5 +356,62 @@ def compact(found: dict[str, Any], *, store: Any = None, run: Any = None) -> dic
             "full": put_json(found, store=store, run=run)}
 
 
-__all__ = ["adjoints", "binding_cells", "compact", "credit", "edit_bindings", "indirect",
-           "split"]
+def interactions(run: Any, bindings: list[Any], reader: Any, *, order: int = 2,
+                 dose: float = 1.0, donor: Any = None, min_effect: float = 0.0
+                 ) -> dict[str, Any]:
+    """Moebius interaction terms of joint edits (module docstring). ``F(S)``: the native
+    consumer on ``edit_bindings(run, S, ...)``, measured for every subset ``S`` of at most
+    ``order`` bindings (``order = len(bindings)``: the whole lattice, ``2^n`` runs). The terms
+    are exact integer combinations of measured values (labelled measured); ``inverse_gap`` is
+    ``max |F - mobius_inverse(I)|`` over the measured subsets (float64 summation only), and
+    ``floor`` is ``|F() - the run's own consumer|`` (the null edit's run-to-run noise). A pair
+    acts ``jointly`` when ``|I(AB)| > max(floor, min_effect)``."""
+    if not 2 <= len(bindings) <= MAX_BINDINGS:
+        raise Refusal(f"interactions take 2..{MAX_BINDINGS} bindings, not {len(bindings)}")
+    names = [b.name for b in bindings]
+    if len(set(names)) != len(names):
+        raise Refusal("interaction bindings need distinct names")
+    _scalar(reader)
+    order = min(int(order), len(bindings))
+    outcomes = {}
+    for size in range(order + 1):
+        for subset in itertools.combinations(range(len(bindings)), size):
+            edited = edit_bindings(run, [bindings[i] for i in subset], reader.row, dose=dose,
+                                   donor=donor)
+            try:
+                outcomes[frozenset(names[i] for i in subset)] = _value(edited, reader)
+            finally:
+                edited.close()
+    terms = mobius(outcomes)
+    back = mobius_inverse(terms)
+    gap = max(abs(back[s] - outcomes[s]) for s in back)
+    base = outcomes[frozenset()]
+    floor = abs(base - _value(run, reader))
+
+    def text(s):
+        return "+".join(sorted(s, key=names.index)) or "none"
+    pairs = []
+    for a, b in itertools.combinations(names, 2):
+        joint = frozenset((a, b))
+        if joint not in terms:
+            continue
+        both = outcomes[joint] - base
+        pairs.append({"pair": [a, b], "interaction": num(terms[joint], MEASURED, "P29"),
+                      "joint_delta": num(both, MEASURED),
+                      "separate_sum": num(both - terms[joint], MEASURED),
+                      "acts": "jointly" if abs(terms[joint]) > max(floor, min_effect)
+                      else "separately"})
+    return {"bindings": names, "order": order, "runs": len(outcomes),
+            "edit": {"dose": num(float(dose), SUPPLIED),
+                     "target": "zero" if donor is None else f"donor {_name(donor)}"},
+            "outcomes": {text(s): num(v, MEASURED) for s, v in outcomes.items()},
+            "terms": {text(s): num(v, MEASURED, "P29") for s, v in terms.items() if s},
+            "pairs": pairs, "floor": num(floor, MEASURED),
+            "min_effect": num(float(min_effect), SUPPLIED),
+            "inverse_gap": num(gap, MEASURED, "P29"),
+            "meaning": "I(T) = sum over U <= T of (-1)^(|T|-|U|) F(U); a pair acts jointly "
+                       "when |I(AB)| exceeds max(floor, min_effect)"}
+
+
+__all__ = ["MAX_BINDINGS", "adjoints", "binding_cells", "compact", "credit", "edit_bindings",
+           "indirect", "interactions", "split"]
