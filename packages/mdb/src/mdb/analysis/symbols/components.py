@@ -214,8 +214,6 @@ def component_binding(run: Any, name: str, cell: str, basis: Any, *,
     if capture is not None and run is not None and adapter is not run.adapter:
         raise Refusal("the supplied adapter is not the run's")
     if row == 0:
-        from ..features.sae import FIRST_ROW_CAVEAT
-
         raise Refusal(f"{cell}: {FIRST_ROW_CAVEAT}")
     if capture is not None:
         if (row, layer) not in capture.h:
@@ -423,5 +421,15 @@ def component_table(run: Any, binding: ComponentBinding, consumer: Any = None, *
     }
 
 
-__all__ = ["ResidualCapture", "Component", "ComponentBinding", "component_binding", "component_table",
-           "transcoder_binding", "write_of"]
+# Rows where a residual SAE is off its training distribution: Qwen-Scope's report (arXiv
+# 2605.11887, section 2.2) filters activations with extreme L2 norm from training, "especially
+# ... the first token of each input sequence" (the attention-sink row). mdb prompts carry no BOS,
+# so row 0 is the first text token.
+FIRST_ROW_CAVEAT = ("row 0 is the first token (the attention-sink row, massive norm); the SAE's "
+                    "training filtered extreme-norm activations, most of them first-token "
+                    "(Qwen-Scope report section 2.2), so features and error here are read off "
+                    "the training distribution")
+
+
+__all__ = ["ResidualCapture", "Component", "ComponentBinding", "component_binding",
+           "component_table", "transcoder_binding", "write_of", "FIRST_ROW_CAVEAT"]

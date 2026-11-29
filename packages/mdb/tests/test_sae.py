@@ -14,6 +14,7 @@ from test_ops_predict import unlabelled  # noqa: E402
 from mdb.analysis.features import sae  # noqa: E402
 from mdb.analysis.measure.readout import readout  # noqa: E402
 from mdb.analysis.predict.consumers import Margin  # noqa: E402
+from mdb.analysis.symbols import components  # noqa: E402
 from mdb.ops import Refused, dispatch  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
@@ -205,7 +206,7 @@ def test_saelens_names_and_first_row_caveat(debugger, sae_dir):
     ctx = debugger.ops(run)
     dispatch(ctx, "sae", {"action": "load", "name": "s", "path": str(sae_dir)})
     out = dispatch(ctx, "features", {"address": "L0.h_out"})
-    assert out["caveat"] == sae.FIRST_ROW_CAVEAT
+    assert out["caveat"] == components.FIRST_ROW_CAVEAT
     ctx = _ctx(debugger, sae_dir)
     assert "caveat" not in dispatch(ctx, "features", {"address": "L0.h_out"})
 

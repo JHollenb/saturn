@@ -386,7 +386,7 @@ def _features(ctx, address, top, sae, consumer, lens, circuit, match=None, shift
         "active": stats["active"], "identity_closure": stats["identity_closure"],
         "where": run.where}
     if found_target.row == 0:
-        from mdb.analysis.features.sae import FIRST_ROW_CAVEAT
+        from mdb.analysis.symbols.components import FIRST_ROW_CAVEAT
 
         out["caveat"] = FIRST_ROW_CAVEAT
     if match:

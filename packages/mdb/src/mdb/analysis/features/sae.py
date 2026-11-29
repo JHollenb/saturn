@@ -552,16 +552,6 @@ def saelens_from_local(release: str, sae_id: str, local_dir: str, *, device: str
         loaders.hf_hub_download = saved
 
 
-# Rows where a residual SAE is off its training distribution: Qwen-Scope's report (arXiv
-# 2605.11887, section 2.2) filters activations with extreme L2 norm from training, "especially
-# ... the first token of each input sequence" (the attention-sink row). mdb prompts carry no BOS,
-# so row 0 is the first text token.
-FIRST_ROW_CAVEAT = ("row 0 is the first token (the attention-sink row, massive norm); the SAE's "
-                    "training filtered extreme-norm activations, most of them first-token "
-                    "(Qwen-Scope report section 2.2), so features and error here are read off "
-                    "the training distribution")
-
-
 @dataclass
 class Decomposition:
     basis: FeatureBasis
@@ -1038,7 +1028,7 @@ def trace_feature(run: Any, basis: FeatureBasis, feature: int, row: int, *,
             "neurons": neurons}
 
 
-__all__ = ["Decomposition", "FIRST_ROW_CAVEAT", "FeatureBasis", "TranscoderBasis", "TranscoderSet",
-           "open_transcoders", "circuit", "saelens_ref", "match_unit", "trace_feature",
-           "unit_vector", "SaeError", "SaeSet", "edit_vector", "is_expression", "margin_split",
-           "open_set", "parse_terms", "SCHEMA", "SUPPLIED", "LOCAL"]
+__all__ = ["Decomposition", "FeatureBasis", "TranscoderBasis", "TranscoderSet", "open_transcoders",
+           "circuit", "saelens_ref", "match_unit", "trace_feature", "unit_vector", "SaeError",
+           "SaeSet", "edit_vector", "is_expression", "margin_split", "open_set", "parse_terms",
+           "SCHEMA", "SUPPLIED", "LOCAL"]

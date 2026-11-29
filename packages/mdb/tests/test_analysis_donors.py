@@ -18,6 +18,7 @@ from mdb.analysis.measure import donors, paths  # noqa: E402
 from mdb.analysis.measure.compare import Side, compare  # noqa: E402
 from mdb.analysis.measure.readout import readout  # noqa: E402
 from mdb.analysis.measure.reads import reads  # noqa: E402
+from mdb.analysis.numerics import pooling  # noqa: E402
 from mdb.analysis.predict.consumers import Margin  # noqa: E402
 from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
 from mdb.analysis.symbols.liveness import liveness  # noqa: E402
@@ -40,10 +41,10 @@ def _run(dbg, tokens, name=None):
 
 
 def test_labels_and_pooling_rules():
-    assert donors.label("no effect") == "no effect (1 donor)"
-    assert donors.label("no effect", 1, 0).startswith("no effect (1 donor, not informative")
-    assert donors.label("no effect", 16, 12) == "no effect (16 donors, 12 informative)"
-    assert donors.label("effect") == "effect"
+    assert pooling.label("no effect") == "no effect (1 donor)"
+    assert pooling.label("no effect", 1, 0).startswith("no effect (1 donor, not informative")
+    assert pooling.label("no effect", 16, 12) == "no effect (16 donors, 12 informative)"
+    assert pooling.label("effect") == "effect"
     rows = [{"verdict": "no effect", "informative": False},
             {"verdict": "effect", "informative": True},
             {"verdict": "no effect", "informative": True}]

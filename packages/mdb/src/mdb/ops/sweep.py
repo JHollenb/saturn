@@ -174,7 +174,7 @@ def sweep(ctx: Any, port: str, rows: str | None, layers: str | None, origin: str
         out = _sweep_one(ctx, port, rows, layers, origin, consumer, top, max_calls)
         out.pop("_table")
         return out
-    from mdb.analysis.measure.donors import pooled
+    from mdb.analysis.numerics.pooling import pooled
 
     each = [_sweep_one(ctx, port, rows, layers, o, consumer, top, max_calls) for o in origins]
     tables = [r.pop("_table") for r in each]
@@ -216,7 +216,7 @@ def sweep(ctx: Any, port: str, rows: str | None, layers: str | None, origin: str
 def _sweep_one(ctx: Any, port: str, rows: str | None, layers: str | None, origin: str,
                consumer: str, top: int, max_calls: int = MAX_LAYER_CALLS) -> dict[str, Any]:
     from mdb.analysis.measure.compare import _guard, consumer_stop, consumer_value, restore_exactly
-    from mdb.analysis.measure.donors import informative
+    from mdb.analysis.numerics.pooling import informative
     from mdb.analysis.predict.consumers import Logit, Margin, Refusal
 
     from .predict import build_edit, parse_consumer, session_digest

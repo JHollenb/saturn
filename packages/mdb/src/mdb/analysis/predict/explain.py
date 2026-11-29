@@ -19,6 +19,7 @@ from mdb.core.bounded import keep_indices, load_json, put_json
 
 from ..numerics import finite
 from ..numerics.labels import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64, f64_at, num
+from .forecast import _readout_refusal, _rope_refusal
 
 _RUN_STOPS = ("logits", "sample")
 # Edits at these ports change the residual stream at a layer boundary; explain_margin books them as
@@ -275,11 +276,6 @@ def _final_norm(adapter: Any) -> tuple[Any, float]:
     return norm.weight, float(norm.variance_epsilon)
 
 
-# Config attributes that change the logits after the head matmul. The margin identity models
-# ``logits = W x + b`` only; a softcap or scale the code does not model is refused, not ignored.
-_LOGIT_MODIFIERS = (("final_logit_softcapping", None), ("final_logit_softcap", None),
-                    ("logit_scale", 1.0), ("logits_scaling", 1.0))
-
 # Rounding bounds of ``within_rounding``. residual_rounding and head are TRUE bounds with ``k = 1``
 # (see ``_stream_rounding_bound`` and ``_head_bound``: round-to-nearest, stated premises).
 # final_norm is still the a-priori ``k = 2`` multiple of ``||W_a - W_b||_1 ulp(max|fn|)`` (the
@@ -401,31 +397,6 @@ def _program(adapter: Any) -> Any:
     from mdb.engine.ports import program_for
 
     return program_for(adapter)
-
-
-def _readout_refusal(config: Any) -> str | None:
-    for name, neutral in _LOGIT_MODIFIERS:
-        value = getattr(config, name, neutral)
-        if value is not None and value != neutral:
-            return f"config.{name} = {value!r} modifies the logits and is not modelled"
-    return None
-
-
-def _rope_refusal(config: Any) -> str | None:
-    """Non-default RoPE (type, scaling, partial rotary width) is not what ``rope_rotate`` models."""
-    params = getattr(config, "rope_parameters", None)
-    scaling = getattr(config, "rope_scaling", None)
-    sources = [x for x in (params, scaling) if isinstance(x, Mapping)]
-    for source in sources:
-        kind = source.get("rope_type", source.get("type"))
-        if kind not in (None, "default"):
-            return f"rope type {kind!r} is not modelled (default unscaled RoPE only)"
-    factors = [source.get("partial_rotary_factor") for source in sources]
-    factors.append(getattr(config, "partial_rotary_factor", None))
-    for factor in factors:
-        if factor not in (None, 1.0):
-            return f"partial_rotary_factor {factor!r} is not modelled (full rotary width only)"
-    return None
 
 
 def explain_margin(source: Any, a: int, b: int, *, first_order: bool = False,

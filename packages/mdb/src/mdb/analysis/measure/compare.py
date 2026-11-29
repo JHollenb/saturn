@@ -191,7 +191,7 @@ def _informative(found: dict[str, Any], base: dict[str, Any], addresses: tuple[s
                  ) -> int | None:
     """1 when a written port differs from the base's value there, 0 when none does, None when
     nothing could be compared (``donors.informative``)."""
-    from .donors import informative
+    from ..numerics.pooling import informative
 
     known = [informative(base["probed"].get(a), found.get("probed", {}).get(a))
              for a in addresses]

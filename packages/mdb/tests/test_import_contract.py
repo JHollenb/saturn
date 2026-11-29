@@ -177,11 +177,7 @@ SUBRANK = {**{name: i for i, name in enumerate(SUBLAYERS)}, "facade": len(SUBLAY
 
 # Function-local upward imports that exist today, as (importer, imported module). This list may
 # only shrink: a new upward import fails, and so does an entry whose import has gone.
-ALLOWED_LOCAL_UPWARD = {
-    ("mdb.analysis.numerics.verdict", "mdb.analysis.measure.donors"),
-    ("mdb.analysis.predict.propagate", "mdb.analysis.measure.donors"),
-    ("mdb.analysis.symbols.components", "mdb.analysis.features.sae"),
-}
+ALLOWED_LOCAL_UPWARD: set[tuple[str, str]] = set()
 
 
 def _sublayer(module):

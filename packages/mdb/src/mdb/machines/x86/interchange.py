@@ -95,7 +95,7 @@ def interchange(binary: Binary, bases: list, donors: list, text: str, *, device=
     """Multi-donor block interchange on many bases (module docstring). ``bases``/``donors`` are ``Trace``s
     (``trace.record``); ``res`` is the bases' recorded ``Result`` (``record="full"``), which adds per-lane
     path divergence against the base run. Returns one dict per base: the pooled verdict and ``per_donor``."""
-    from mdb.analysis.measure.donors import EFFECT, NO_EFFECT, UNRESOLVED, pooled  # noqa: PLC0415
+    from mdb.analysis.numerics.pooling import EFFECT, NO_EFFECT, UNRESOLVED, pooled  # noqa: PLC0415
 
     addr = xa.parse(text)
     dev = torch.device(device)

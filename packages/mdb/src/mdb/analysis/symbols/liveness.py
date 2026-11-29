@@ -50,8 +50,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from ..measure.donors import pooled
 from ..numerics.labels import MEASURED, SUPPLIED, num
+from ..numerics.pooling import pooled
 from ..predict.consumers import Logit, Margin, Refusal
 from .rows import crop_to
 
@@ -238,7 +238,7 @@ def _verdict(delta: float, floor: float, min_effect: float) -> str:
 
 
 def _stamp(verdict: str, n: int, k: int | None) -> dict[str, Any]:
-    from ..measure.donors import label, stamp
+    from ..numerics.pooling import label, stamp
 
     out = stamp({"verdict": _POOLED[verdict]}, n, k)
     return {"donors": out["donors"], "label": label(_POOLED[verdict], n, k)}

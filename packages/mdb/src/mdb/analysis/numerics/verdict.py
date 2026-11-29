@@ -112,7 +112,7 @@ def decide(native: Any, emulated: Any, size: float, dtype: Any, *, exact: Any = 
     """``_decide`` stamped with its donor count (``donors.stamp``: ``(n, informative)``; one
     donor whose informativeness was not compared by default), so no ``no effect`` leaves without
     saying how many donors it rests on."""
-    from ..measure.donors import stamp
+    from .pooling import stamp
 
     return stamp(_decide(native, emulated, size, dtype, exact=exact,
                          why_native_only=why_native_only, parting=parting), *donors)

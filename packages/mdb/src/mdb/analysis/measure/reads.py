@@ -221,8 +221,8 @@ def _donor_verdicts(run: Any, entries: list[dict[str, Any]], requests: list[Any]
     """Multi-donor mode (``donors.pooled``): each listed read's ``p[h, j, src]`` is set to each
     donor run's weight at the same address (the donor must have computed it), measured like the
     removal; ``causal.donors`` holds the pooled verdict and the per-donor rows."""
+    from ..numerics.pooling import pooled
     from ..predict.propagate import Edit, whatif_many
-    from .donors import pooled
 
     rows: list[list[dict[str, Any]]] = [[] for _ in entries]
     for donor in donors:

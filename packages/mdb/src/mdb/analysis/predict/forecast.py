@@ -33,7 +33,7 @@ from __future__ import annotations
 import math
 import time
 import weakref
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -46,7 +46,6 @@ from ..numerics import verdict as _verdict
 from ..numerics.accumulation import PREMISE_FAILS, accumulation, bound_state
 from ..numerics.labels import BOUND, EXACT, MEASURED, f64
 from .consumers import Margin, Refusal, run_session_id
-from .explain import _readout_refusal, _rope_refusal
 
 SCHEMA = "mdb-forecast-v1"
 U32 = 2.0 ** -24          # unit roundoff of float32, the accumulation precision
@@ -1750,6 +1749,37 @@ def stage_parting(run: Any, emulators: list[EmulatedRowModel], label: str,
 
 
 _session_id = run_session_id  # old private name, kept for one commit
+
+
+# Config attributes that change the logits after the head matmul. The margin identity models
+# ``logits = W x + b`` only; a softcap or scale the code does not model is refused, not ignored.
+_LOGIT_MODIFIERS = (("final_logit_softcapping", None), ("final_logit_softcap", None),
+                    ("logit_scale", 1.0), ("logits_scaling", 1.0))
+
+
+def _readout_refusal(config: Any) -> str | None:
+    for name, neutral in _LOGIT_MODIFIERS:
+        value = getattr(config, name, neutral)
+        if value is not None and value != neutral:
+            return f"config.{name} = {value!r} modifies the logits and is not modelled"
+    return None
+
+
+def _rope_refusal(config: Any) -> str | None:
+    """Non-default RoPE (type, scaling, partial rotary width) is not what ``rope_rotate`` models."""
+    params = getattr(config, "rope_parameters", None)
+    scaling = getattr(config, "rope_scaling", None)
+    sources = [x for x in (params, scaling) if isinstance(x, Mapping)]
+    for source in sources:
+        kind = source.get("rope_type", source.get("type"))
+        if kind not in (None, "default"):
+            return f"rope type {kind!r} is not modelled (default unscaled RoPE only)"
+    factors = [source.get("partial_rotary_factor") for source in sources]
+    factors.append(getattr(config, "partial_rotary_factor", None))
+    for factor in factors:
+        if factor not in (None, 1.0):
+            return f"partial_rotary_factor {factor!r} is not modelled (full rotary width only)"
+    return None
 
 
 __all__ = ["FORECAST", "IDENTITY", "NOT_INFORMATIVE", "NO_IDENTITY", "PER_STAGE", "RowModel",

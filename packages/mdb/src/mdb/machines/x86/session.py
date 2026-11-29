@@ -616,7 +616,7 @@ class _Frozen:
 
 
 def donor_label(verdict: str, n: int = 1, k: int | None = None) -> str:
-    from mdb.analysis.measure.donors import label  # noqa: PLC0415
+    from mdb.analysis.numerics.pooling import label  # noqa: PLC0415
 
     return label(verdict, n, k)
 

@@ -82,7 +82,7 @@ def activations(run: Any, basis: Any, row: int, layer: int) -> dict[int, float]:
     if not basis.covers(layer, port):
         raise Refusal(f"basis {basis.name} at {basis.site} does not hold L{layer}.{port}")
     if row == 0 and port == "h":
-        from .sae import FIRST_ROW_CAVEAT
+        from ..symbols.components import FIRST_ROW_CAVEAT
 
         raise Refusal(f"t0: {FIRST_ROW_CAVEAT}")
     enc = basis.encode(run.read(f"t{row}.L{layer}.{port}"))
