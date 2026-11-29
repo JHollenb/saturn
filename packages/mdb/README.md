@@ -102,6 +102,9 @@ shown is the real output. `...` marks a cut. Tags such as `{P05 P06}` name the m
 identities a port or a number relies on ([docs/PROOF-IDS.md](docs/PROOF-IDS.md)). Terms are
 defined in the [Glossary](#glossary).
 
+Next, the same REPL on a small real model on CPU (Qwen3-0.6B, about 15 s and 3 GB measured on a
+laptop): [docs/REAL-MODEL-CPU.md](docs/REAL-MODEL-CPU.md).
+
 ## Quick start
 
 `mdb engine MODEL` (or `python -m mdb engine`, or `python -m mdb.repl`) opens the REPL; it reads

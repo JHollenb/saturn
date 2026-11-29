@@ -5,6 +5,7 @@ examples approved by the maintainers are added here.
 
 Start with **00**: it runs on a laptop CPU in a few seconds with nothing downloaded. Examples 01-07
 are real experiments on Qwen3/Qwen2.5 checkpoints and need a CUDA GPU and local model files.
+A real model on CPU in between: [docs/REAL-MODEL-CPU.md](../docs/REAL-MODEL-CPU.md).
 
 | Example | What it teaches | Needs |
 |---|---|---|
