@@ -4,6 +4,11 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
 
 ## [Unreleased]
 
+- `donors.whatif` accepts KV-cache cell addresses (`whatif_cells`, `cell_sites`): the cells
+  are swapped for each donor's values through `sweep.cell_sweep`, with a per-donor verdict.
+- `analysis.why_frames`: frame logic for a held-effect backtrace (residual units, chain and
+  influence-set frames, data/address channel typing, remainders, renderer). No model engine
+  is included.
 - Neuronpedia links resolve offline from explicit overrides, layer-bound SAE metadata, or
   exact entries in the installed SAELens registry (`saelens` extra). Automatically resolved
   links retain their metadata origin; registry resolutions include the file sha256. No ids
