@@ -102,7 +102,7 @@ KEYS: dict[str, Key] = {key.name: key for key in (
     Key("repl.history", "path", None, ("MDB_REPL_HISTORY",), project="no",
         help="file keeping interactive command history"),
     Key("repl.defaults", "defaults", {}, recorded=True,
-        help="OP.ARG = value: display and budget defaults of REPL commands"),
+        help="OP.ARG = value: display defaults (and the sweep cap) of REPL commands"),
     Key("storage.shared_tensor_store", "path", None,
         ("MDB_STORAGE_SHARED_TENSOR_STORE", "MDB_SHARED_TENSOR_STORE"), project="inside",
         help="shared tensor pool (same filesystem as the projects using it)"),

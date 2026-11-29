@@ -317,9 +317,9 @@ _OP_WORDS = ("replace", "add", "scale", "mix")
 
 
 def _compare_args(text: str) -> dict[str, Any]:
-    """``compare A B [consumer=C]`` (or ``--consumer C``): a side is ``ADDR=VALUE [replace|add|scale|mix DOSE]``
-    (spaces around ``=`` allowed; ``ADDR += X`` and the other sugar too) or a checkpoint
-    name."""
+    """``compare A B [consumer=C]`` (or ``--consumer C``): a side is ``ADDR=VALUE
+    [replace|add|scale|mix DOSE]`` (spaces around ``=`` allowed; ``ADDR += X`` and the other
+    sugar too) or a checkpoint name."""
     consumer, rest = _consumer_option(text)
     args: dict[str, Any] = {}
     words = [word for word, _, _ in split(rest)]

@@ -20,7 +20,8 @@ from mdb.core import settings
 TEMPLATE = f'''# mdb configuration (docs/CONFIG.md). Precedence: command line > MDB_* environment >
 # MDB_CONFIG file > project mdb.toml > this user file > built-in defaults.
 # Relative paths are relative to this file's directory. A project mdb.toml may not set
-# repl.history, repl.trusted_projects or serve.allow_hosts, and its paths stay inside its tree. Settings that change a verdict
+# repl.history, repl.trusted_projects or serve.allow_hosts, and its project.dir, records.sink,
+# storage.shared_tensor_store and repl.init stay inside its tree. Settings that change a verdict
 # (floors, recheck, lookahead, prefill, retain_rows, branch mode/batch, prereg, seed) are
 # refused here: pass them per call, where custody sees them.
 schema = "{settings.SCHEMA}"
@@ -56,6 +57,9 @@ schema = "{settings.SCHEMA}"
 
 [storage]
 # shared_tensor_store = "/data/mdb-store"   # same filesystem as the projects using it
+# checkpoint_store = "s3://bucket/prefix"   # or a directory; credentials from the environment only
+# endpoint = "http://127.0.0.1:9000"        # s3:// endpoint (MinIO); default AWS_ENDPOINT_URL
+# checkpoint_cache = "~/.cache/mdb/checkpoints"  # project used when none is attached (default)
 
 [sae]
 # sources = {{ l12 = {{ path = "~/sae/qwen-l12", k = 50, layers = "0:28" }} }}
@@ -129,9 +133,11 @@ def main(argv: list[str] | None = None) -> int:
     init = verbs.add_parser("init", help="write a commented template")
     init.add_argument("--force", action="store_true", help="replace an existing file")
     verbs.add_parser("check", help="validate the files, the environment and repl.defaults")
-    for sub in (show, explain, init, verbs.choices["check"]):
+    for sub in (show, explain, verbs.choices["check"]):
         sub.add_argument("--project", metavar="DIR",
                          help="the project whose mdb.toml to read (default: walk up from here)")
+    init.add_argument("--project", metavar="DIR",
+                      help="write DIR/mdb.toml (default: the user file)")
     args = parser.parse_args(argv)
     if args.verb == "init":
         target = (Path(args.project).expanduser() / settings.FILE_NAME if args.project

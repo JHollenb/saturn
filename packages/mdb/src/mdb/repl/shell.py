@@ -94,9 +94,9 @@ class Shell:
             ctx.notice = self._notice   # an op's line before its result (sweep's plan)
 
     def set_defaults(self, defaults: dict[str, Any], source: str = "repl.defaults") -> None:
-        """``{"OP.ARG": value}``: display and budget defaults (``Arg.configurable``) used when a
-        command line does not give the argument. A non-configurable argument, an unknown op or
-        a bad value raises ``BadArgs`` naming ``source``."""
+        """``{"OP.ARG": value}``: display defaults and the sweep cap (``Arg.configurable``) used
+        when a command line does not give the argument. A non-configurable argument, an unknown
+        op or a bad value raises ``BadArgs`` naming ``source``."""
         from mdb.ops.registry import check_default
 
         for name, value in defaults.items():

@@ -6,6 +6,7 @@ mdb reads its defaults from TOML files and `MDB_*` environment variables, so the
 mdb config init                  # write a commented ~/.config/mdb/config.toml
 mdb config init --project runs/x # write runs/x/mdb.toml
 mdb config show                  # every setting, its value and where it came from
+mdb config show --json           # the same as JSON: {"settings": {KEY: {value, source}}, "files": [...]}
 mdb config explain model.dtype   # each source that sets it, highest first; the first wins
 mdb config check                 # validate the files, the environment and repl.defaults
 ```
@@ -101,9 +102,9 @@ The same tables can live in `pyproject.toml` as `[tool.mdb.model]`, `[tool.mdb.r
 | `repl.history` | path | none | `MDB_REPL_HISTORY` | File that keeps interactive command history. Not from a project file. If the file exists but is not a readline history file, history is turned off for the session and the file is left alone. |
 | `repl.defaults` | table `OP.ARG = value` | `{}` | none | Display defaults for REPL commands, used when a command line does not give the argument. Only these arguments may be set: `print.top`, `print.slice`, `x.count`, `info.limit`, `checkpoints.limit` and `sweep.max_calls` (a cap that refuses a larger sweep; it never changes a sweep's result). Budgets and `symbols limit` are not configurable: a budget moves where a run stops, and `symbols limit` sets the Unbound row of a sealed symbol table. `mdb config check` validates names and values. Recorded in custody when set in a file. |
 | `storage.shared_tensor_store` | path | none | `MDB_STORAGE_SHARED_TENSOR_STORE`; older `MDB_SHARED_TENSOR_STORE` | Shared tensor pool. It must be on the same filesystem as the projects that use it. mdb hands the resolved value to `saturn_pub.shared_store.set_shared_store`, so the environment is not changed. |
-| `storage.checkpoint_store` | text | none | `MDB_STORAGE_CHECKPOINT_STORE`; also `MDB_CHECKPOINT_STORE` | Where project checkpoints are also published and where a record id the project lacks is fetched from: `s3://bucket/prefix` (needs the `s3` extra), `file:///dir` or a directory (an absolute path; a relative one resolves against the working directory). Credentials never go here: an `s3://` store reads them from the environment (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`; boto3's chain), and a URI that names any is refused. See [BRANCHES-POOLS-HOLDS.md](BRANCHES-POOLS-HOLDS.md#checkpoint-stores-corecheckpoint_storepy). |
+| `storage.checkpoint_store` | text | none | `MDB_STORAGE_CHECKPOINT_STORE`; older `MDB_CHECKPOINT_STORE` | Where project checkpoints are also published and where a record id the project lacks is fetched from: `s3://bucket/prefix` (needs the `s3` extra), `file:///dir` or a directory (an absolute path; a relative one resolves against the working directory). Credentials never go here: an `s3://` store reads them from the environment (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`; boto3's chain), and a URI that names any is refused. See [BRANCHES-POOLS-HOLDS.md](BRANCHES-POOLS-HOLDS.md#checkpoint-stores-corecheckpoint_storepy). |
 | `storage.endpoint` | text | none (then `AWS_ENDPOINT_URL`) | `MDB_STORAGE_ENDPOINT` | Endpoint URL of an `s3://` checkpoint store (MinIO). Path-style addressing. |
-| `storage.checkpoint_cache` | path | `$XDG_CACHE_HOME/mdb/checkpoints` | `MDB_STORAGE_CHECKPOINT_CACHE` | Local project that holds store checkpoints when no project is attached (`run.dump("s3://...")`, `run_from(record id)` with no project). |
+| `storage.checkpoint_cache` | path | none (then `$XDG_CACHE_HOME/mdb/checkpoints`, or `~/.cache/mdb/checkpoints`, chosen when a store is used; `mdb config show` prints `null`) | `MDB_STORAGE_CHECKPOINT_CACHE` | Local project that holds store checkpoints when no project is attached (`run.dump("s3://...")`, `run_from(record id)` with no project). |
 | `sae.sources` | table | `{}` | none | Named SAE suites: `NAME = { path, layers, k, port, cache, verify, layer }`. Only `path` is required. In the REPL, `sae load NAME` with no path loads one, and arguments on the command line override the entry. |
 
 `mdb config explain KEY` also lists the environment variables of a key. Boolean variables accept `1`, `true`, `yes`, `on` and `0`, `false`, `no`, `off`. An older variable name works exactly like the current one. If both are set to different values, mdb stops with an error.
@@ -121,9 +122,12 @@ The user file, `MDB_CONFIG`, the environment and the command line are yours. A p
 | Kind of key | Project file | Keys |
 |---|---|---|
 | Settings and readable locations | yes | `model.*`, `project.session`, `records.append`, `records.payloads`, `custody.kernel_path`, `serve.host`, `serve.port`, `repl.defaults`, `sae.sources` |
-| Paths mdb writes or runs | only inside the project file's directory (after `~`, `..` and symbolic links are resolved) | `project.dir`, `records.sink`, `storage.shared_tensor_store`, `repl.init` |
+| Checkpoint store locations | yes, with no check of where they point | `storage.checkpoint_store`, `storage.endpoint`, `storage.checkpoint_cache` |
+| The project, the sink, the shared tensor store and the init file | only inside the project file's directory (after `~`, `..` and symbolic links are resolved) | `project.dir`, `records.sink`, `storage.shared_tensor_store`, `repl.init` |
 | Init file | parsed, but run only when the project directory is under a `repl.trusted_projects` entry of the user file (or the file is passed with `--init`); otherwise mdb prints a note and skips it | `repl.init` |
 | Files mdb overwrites, hosts it trusts, the trust list itself | no (an error naming `file:key`) | `repl.history`, `serve.allow_hosts`, `repl.trusted_projects` |
+
+The checkpoint store keys are not held to the project tree: a project file may name any store, endpoint or cache directory, and mdb writes checkpoints it fetches or publishes into `storage.checkpoint_cache` when no project is attached, wherever that points. The user file ranks below a project file, so to override one, use the environment or an `MDB_CONFIG` file; `mdb config show` names where each value came from.
 
 Discovery reads only files you own. Outside a repository and outside your home directory, discovery looks only in the working directory. A `pyproject.toml` that is not valid TOML is skipped unless it contains a `[tool.mdb` table. In that case it is an error.
 
