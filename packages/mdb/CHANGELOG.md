@@ -2,6 +2,76 @@
 
 All notable changes to `mdb-runtime` (packages/mdb). The version number is set by the owner.
 
+## [Next breaking release] — `mdb.analysis` layout
+
+`mdb.analysis` is split into six sublayers, each importing only from the ones before it:
+`numerics < predict < measure < circuits < symbols < features`
+(`tests/test_import_contract.py` checks this). This is a clean break: the old module paths are
+gone and nothing re-exports them. Functions, classes and records are unchanged. Record ids
+change only where a record carries the script's sha256 and the script changed (examples:
+import lines, plus one `symbols.declare` call in example 05).
+`import mdb.analysis` still does not import torch. It exports `IDENTITIES`, `IdentityResult`,
+`list_identities`, `f64`, `floors`, `margin_floor`, `Logit`, `Margin`, `Refusal`, `edit`,
+`readout`, `Binding`, `Candidates`, `component_binding`, `component_table`, `open_set` and the six
+sublayers.
+
+### Changed: module paths
+
+Each entry is old `mdb.analysis.X` → new module under `mdb.analysis`.
+
+- `finite` → `numerics.finite`; the labels, `f64`, `f64_at`, `num` and `premise` →
+  `numerics.labels`.
+- `accumulation`, `verdict`, `stability`, `units`, `summary`, `why_frames` →
+  `numerics.<same name>`.
+- `donors`: `pooled`, `label`, `stamp`, `informative`, `EFFECT`, `RULE` → `numerics.pooling`;
+  the rest → `measure.donors`.
+- `forecast`:
+  - `Margin`, `Logit`, `Refusal`, `run_session_id` → `predict.consumers`;
+  - `RowModel`, `EmulatedRowModel`, `producers`, the float32 premises, `NOT_INFORMATIVE`,
+    `NO_IDENTITY` → `predict.rowmodel`;
+  - `verify`, `stage_checks`, `containment`, `stage_parting`, `PER_STAGE` → `predict.verify`;
+  - the ledger (`seal`, `ledger`, `view`, `Forecast`, `load_chain`, ...) → `predict.forecast`.
+- `propagate`:
+  - `Edit`, `Plan`, `plan`, `cell_plan`, `affected`, `state_digest`, `OPS`, `CELL_OPS` →
+    `predict.plan`;
+  - `whatif`, `whatif_many`, `WhatIf`, `stage`, `guard`, `load_operands` → `predict.whatif`;
+  - the prediction chain → `predict.propagate`.
+- `explain`:
+  - `RowCapture`, `capture_row`, `captures_from_run` → `predict.capture`;
+  - the rounding bounds of the margin identity → `predict.rounding`;
+  - the rest (`explain_margin`, `explain_port`, `consumer_gradient`, ...) → `predict.explain`.
+- `supplied` → `predict.supplied`.
+- `reads`: `readout`, `Readout`, `head_mix`, `HeadMix`, `head_mask`, `edited_block`, `claim`,
+  `first_row` → `measure.readout`; the rest (`reads`, `Reads`, `Source`, `parse_source`, ...)
+  → `measure.reads`.
+- `compare`, `branches`, `sweep`, `pools`, `paths`, `changes`, `novelty`, `bridge` →
+  `measure.<same name>`.
+- `circuits` → `circuits.build`; `circuit_test` → `circuits.test`.
+- `symbols`:
+  - `Binding`, `declare`, `declared`, `Candidates` → `symbols.binding`;
+  - `CellTarget`, `cell_value`, `cell_readout`, `hop_edge`, `gate_switch_forecast` →
+    `symbols.hop`;
+  - the rest (`table`, `Table`, `content`, `readout_basis`, `token_meta`, ...) → `symbols.table`.
+- `candidates`, `liveness`, `components`, `subspace`, `circuit_map`, `rows`, `probe`, `sealed`,
+  `frame`, `symbol_finite`, `symbol_runs` → `symbols.<same name>`.
+- `sae`:
+  - `logit_lens` → `measure.readout`;
+  - `FIRST_ROW_CAVEAT` → `symbols.components`;
+  - `open_set`, `SaeSet`, `FeatureBasis`, `TranscoderBasis`, `TranscoderSet`,
+    `open_transcoders`, `saelens_ref`, `saelens_from_local`, `Decomposition`, `SaeError` →
+    `features.basis`;
+  - the rest (`margin_split`, `edit_vector`, `circuit`, `trace_feature`, ...) → `features.sae`.
+- `features` (`FeatureCondition`, `FeatureContext`, `activations`, ...) → `features.watch`.
+
+Private helpers moved with the code that calls them. The guards `_readout_refusal`,
+`_rope_refusal` and `_LOGIT_MODIFIERS` moved from `explain` to `predict.rowmodel`. A test that
+monkeypatches a private global must patch the module that now holds the call site: for example
+`predict.rowmodel._CHUNK` and `predict.rowmodel.accumulation`, `predict.whatif._measure` and
+`predict.whatif._complete_restore`, and `measure.readout.accumulation`.
+
+`numerics.labels.num` now always delegates to `mdb.core.records.num`; the fallback copy kept
+for an old core is gone.
+
 ## [Unreleased]
 
 - `donors.whatif` accepts KV-cache cell addresses (`whatif_cells`, `cell_sites`): the cells

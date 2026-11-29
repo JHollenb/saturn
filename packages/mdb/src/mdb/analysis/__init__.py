@@ -1,12 +1,14 @@
 """Mathematical analysis layer: proof-series identities over captured ports.
 
-``finite`` holds one function per identity (proof IDs: docs/PROOF-IDS.md) and
-the ``IDENTITIES`` catalogue; ``explain`` holds ``explain_margin`` and ``explain_port``;
-``forecast`` seals predictions of native values at a run's cursor and verifies them;
-``propagate`` predicts and then measures the change an edit makes in a downstream consumer;
-``reads`` lists who reads a source row (mass, exact contribution, native causal verdict);
-``symbols`` builds the symbol table; ``circuits`` builds and natively tests circuit records;
-``compare`` measures a consumer under several edits or checkpoints.
+Six sublayers, each importing only from the ones before it
+(``numerics < predict < measure < circuits < symbols < features``):
+``numerics`` holds the labelled numbers and one function per identity (``numerics.finite``,
+proof IDs: docs/PROOF-IDS.md, and the ``IDENTITIES`` catalogue); ``predict`` explains a margin
+(``predict.explain``), seals forecasts of native values and verifies them (``predict.forecast``,
+``predict.verify``) and predicts the change an edit makes (``predict.whatif``); ``measure``
+reads, compares and sweeps natively (``measure.reads`` lists who reads a source row);
+``circuits`` builds and natively tests circuit records; ``symbols`` builds the symbol table
+(``symbols.table``); ``features`` holds SAE and transcoder bases and feature watches.
 Every number leaving ``IdentityResult.summary()``, ``explain_margin`` or ``explain_port`` is a
 labelled number (authority ``measured | derived-exact | derived-local | bound | supplied``) and
 every result has a state (``resolved | unresolved | refused``) with a reason when not resolved. A
