@@ -60,10 +60,10 @@ from mdb.core.kinds import CIRCUIT_TEST, procedure
 from mdb.core.pointers import RecordError, check_bounded
 from mdb.core.records import num, seal_record
 
+from .measure.reads import layer_module
 from .numerics.finite import EXACT, MEASURED, f64
 from .predict.forecast import Logit, Margin, Refusal, run_session_id
 from .predict.propagate import Edit
-from .reads import layer_module
 
 SCHEMA = "mdb-circuit-test-v1"
 _PORT = re.compile(r"t(?P<row>\d+)\.L(?P<layer>\d+)\.(?P<port>\w+)")
@@ -283,7 +283,7 @@ def _read_row(run: Any, other: Any, row: int, ports: list[Port], label: str) -> 
 def from_run(run: Any, other: Any, name: str, ports: list[Port], consumer: Any) -> Reference:
     """Reference values from another run at its ``@last`` row; refused for this run itself,
     another model, or a reference that has not computed that row's logits."""
-    from .compare import consumer_value
+    from .measure.compare import consumer_value
     from .numerics.verdict import magnitude
 
     if other is run:
@@ -426,7 +426,7 @@ class _Calls:
 
 
 def _measured(run: Any, edits: list[Edit], consumer: Any) -> tuple[dict[str, Any], dict]:
-    from .compare import measure
+    from .measure.compare import measure
 
     started = time.perf_counter()
     with _Calls(run.adapter) as calls:

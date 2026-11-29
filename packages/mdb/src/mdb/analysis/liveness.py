@@ -23,7 +23,7 @@ observed mass has causal status ``unknown``; a measured arm attaches a typed res
 ``verdict``: ``effect`` (``|delta| > max(floor, min_effect)``), ``null`` (exactly no change)
 or ``below_floor``.
 
-Multi-donor mode (``donors=[run, ...]``, binary ground truth lesson 8, ``analysis.donors``):
+Multi-donor mode (``donors=[run, ...]``, binary ground truth lesson 8, ``analysis.measure.donors``):
 each donor arm writes the donor prompt's value cells (same layers, KV heads and rows, from a
 fresh batch-1 forward of the donor's tokens) instead of zeros; a donor is ``informative`` for a
 binding when any of its cells differs from the base's. The binding's result gains ``donors``
@@ -50,7 +50,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from .donors import pooled
+from .measure.donors import pooled
 from .numerics.finite import MEASURED, SUPPLIED, num
 from .predict.forecast import Logit, Margin, Refusal
 from .rows import crop_to
@@ -238,7 +238,7 @@ def _verdict(delta: float, floor: float, min_effect: float) -> str:
 
 
 def _stamp(verdict: str, n: int, k: int | None) -> dict[str, Any]:
-    from .donors import label, stamp
+    from .measure.donors import label, stamp
 
     out = stamp({"verdict": _POOLED[verdict]}, n, k)
     return {"donors": out["donors"], "label": label(_POOLED[verdict], n, k)}

@@ -311,7 +311,7 @@ def _whatif(ctx, target, value, op, consumer, dose=None, path=False):
         raise Refused(str(error)) from None
     report = dict(result.report)
     if path:    # downstream attention selections and the frozen-selection effect (paths.paired)
-        from mdb.analysis.paths import paired
+        from mdb.analysis.measure.paths import paired
 
         if edit.cell is not None or not hasattr(chosen, "row"):
             raise Refused("path=true takes a port edit and a margin or logit consumer")

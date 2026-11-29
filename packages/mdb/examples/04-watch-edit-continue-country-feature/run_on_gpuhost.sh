@@ -20,7 +20,7 @@ cp "$HERE/run.sh" "$HERE/watch_edit_continue.py" "$HERE/items.json" "$HERE/censu
 rsync -a --exclude __pycache__ --exclude static "$MDB/src" "$STAGE/packages/mdb/"
 rsync -a --exclude __pycache__ "$ROOT/src" "$STAGE/"
 git -C "$ROOT" rev-parse HEAD > "$STAGE/REVISION" 2>/dev/null || echo unknown > "$STAGE/REVISION"
-( cd "$STAGE" && shasum -a 256 watch_edit_continue.py packages/mdb/src/mdb/analysis/pools.py >> REVISION )
+( cd "$STAGE" && shasum -a 256 watch_edit_continue.py packages/mdb/src/mdb/analysis/measure/pools.py >> REVISION )
 
 cd "$STAGE"
 # --vram and --ram are in MB. The original runs peaked at 3.9 GB VRAM and 4.4 GB RSS.

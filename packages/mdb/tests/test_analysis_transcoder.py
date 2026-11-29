@@ -103,7 +103,7 @@ def test_feature_removal_through_branches(setup):
     value = cb.edited(remove=(top,)).reshape(1, 1, -1).to(dbg.adapter.dtype)
     other = dbg.run(P, name="tc-branch")
     br = dbg.branches(other, Margin(4, 3, 7), at=f"t4.L{LAYER}.h")
-    from mdb.analysis.branches import edit
+    from mdb.analysis.measure.branches import edit
 
     br.add("remove", [edit(f"t4.L{LAYER}.m", value, origin={"kind": "transcoder",
                                                             "removed": top})])

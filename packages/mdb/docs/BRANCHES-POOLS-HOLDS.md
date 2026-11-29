@@ -28,7 +28,7 @@ A hold stages, on every covered `(row, layer)` the run reaches, an ordinary `rep
 
 Measured on tiny models (CPU, 2026-11-14): a held arm equals a hand-built arm that re-sets `p` (and, for the second, `p` and the norm scales) at every later layer, bit for bit on qwen2 bf16 and qwen3 fp32. On qwen3 fp32 (4 layers, edit at L1.m, holds L2-3, final scale held) the held arm's finite difference over nnsight's frozen-pattern, frozen-norm gradient `grad . d` was 1.00001, 1.00018, 0.99998 at `|d| ~ 1e-5` (3 seeds), converging as `|d|` shrinks; the free arm gave 0.603, -1.851, 1.004. While writing that test we found that frozen scales must be per row: a last-row scale broadcast to every row moves the other rows' keys and shifted the gradient by 1-5%. Holds keep per-row scales.
 
-## Branches (`analysis/branches.py`)
+## Branches (`analysis/measure/branches.py`)
 
 ```python
 br = dbg.branches(run, Margin(last, a, b), at=f"t{last}.L20.h")     # checkpoint = branch point
@@ -53,7 +53,7 @@ The branch point is a checkpoint. Each arm restores it, turns its holds on, stag
 
 **Large records.** When the arms (with edits and probes) exceed one record's bound, `seal()` keeps a compact per-arm table (`name, kind, M, dM, argmax, stability, effect_floors, kernel_path`), sets `arms_compact: true`, and stores the full rows under `arms_payload`, a sha256 pointer (`bounded.put_json`). With no project store that pointer is `state: "absent"`: the rows are held in memory on the run (`bounded.load_json(pointer, run=run)`) and, while a record sink is open, written to the sink file (custody and record sinks below, `sink.load_json`).
 
-## Pools (`analysis/pools.py`)
+## Pools (`analysis/measure/pools.py`)
 
 ```python
 pool = dbg.pool(items, "cache.L20.v[kv6,row=@carrier]", labels=("country",),

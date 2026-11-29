@@ -147,7 +147,7 @@ class FeatureContext:
         """Best token of candidate set ``name`` read from the cell's current value (ranking:
         ``gamma_F * W_U[t] . W_g v``, rho-free)."""
         from .circuit_map import group_writers
-        from .reads import layer_module
+        from .measure.reads import layer_module
 
         if self.kv is None:
             raise ConditionError("content(SET) needs a context cell (kv)")

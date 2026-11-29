@@ -882,8 +882,8 @@ def circuit(run: Any, reader: Any, split: dict[str, Any], basis: FeatureBasis, *
     from mdb.core.records import num, seal_record
 
     from . import circuits as C
+    from .measure.reads import claim, size
     from .predict.forecast import Refusal, run_session_id
-    from .reads import claim, size
 
     if not 1 <= top <= 8:
         raise Refusal("top must be in 1..8")
@@ -959,7 +959,7 @@ def unit_vector(run: Any, row: int, text: str) -> tuple[Any, str]:
     ``W_down[:, N]`` (a weight column: per unit of ``f``), ``L<l>.A[hH]`` head ``H``'s write
     ``W_o,h A_h`` at ``row``, ``L<l>.A[hH,src=S]`` the part of it read from source row ``S``
     (``p[h,S] W_o,h v[kappa(h),S]``, P06/P07). Returns ``(vector, meaning)``."""
-    from .reads import head_mix, layer_module
+    from .measure.reads import head_mix, layer_module
 
     torch = _torch()
     match = re.fullmatch(r"L(?P<l>\d+)\.(?:f\[i=(?P<i>\d+)\]|A\[h(?P<h>\d+)(?:,src=(?P<s>\d+))?\])",
@@ -1020,7 +1020,7 @@ def trace_feature(run: Any, basis: FeatureBasis, feature: int, row: int, *,
     active pre-activation at the SAE's own site (the top-k threshold there): above it at the
     site means active. Off the site the probe is the same linear map on another layer's
     stream (no claim that the SAE is trained there)."""
-    from .reads import head_mix, layer_module
+    from .measure.reads import head_mix, layer_module
 
     torch = _torch()
     w = basis.W_enc[int(feature)].to(torch.float64)

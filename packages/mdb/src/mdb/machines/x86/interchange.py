@@ -21,9 +21,9 @@ by ``text`` (mdb's x86 address grammar: a tick part and a site of whole bytes, e
 tick in the base run, with the donor run's bytes of the same address at the same tick instance in the
 donor run, and run the base input to its end. One lane per informative (base, donor) pair, all in one
 batch. A donor whose bytes equal the base's is not run (an identity patch, not informative); a donor
-without the instance is ``unresolved``. Per base the donors are pooled by ``mdb.analysis.donors.pooled``
-on the answer: ``effect`` when at least one donor changes y (the last write's bytes or the exit code; a
-fault or the step cap count as a change).
+without the instance is ``unresolved``. Per base the donors are pooled by
+``mdb.analysis.measure.donors.pooled`` on the answer: ``effect`` when at least one donor changes y
+(the last write's bytes or the exit code; a fault or the step cap count as a change).
 """
 from __future__ import annotations
 
@@ -95,7 +95,7 @@ def interchange(binary: Binary, bases: list, donors: list, text: str, *, device=
     """Multi-donor block interchange on many bases (module docstring). ``bases``/``donors`` are ``Trace``s
     (``trace.record``); ``res`` is the bases' recorded ``Result`` (``record="full"``), which adds per-lane
     path divergence against the base run. Returns one dict per base: the pooled verdict and ``per_donor``."""
-    from mdb.analysis.donors import EFFECT, NO_EFFECT, UNRESOLVED, pooled  # noqa: PLC0415
+    from mdb.analysis.measure.donors import EFFECT, NO_EFFECT, UNRESOLVED, pooled  # noqa: PLC0415
 
     addr = xa.parse(text)
     dev = torch.device(device)

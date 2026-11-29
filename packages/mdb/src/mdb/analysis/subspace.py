@@ -197,7 +197,7 @@ def readout_directions(adapter: Any, layer: int, kv: int, tokens: list[int]) -> 
     (``W_g`` = the group's summed ``W_O`` blocks, ``circuit_map.group_writers``)."""
     torch = _torch()
     from .circuit_map import group_writers
-    from .reads import layer_module
+    from .measure.reads import layer_module
 
     final = getattr(adapter.backbone, adapter.spec.final_norm)
     gamma = f64(final.weight).reshape(-1)
@@ -271,7 +271,7 @@ def interchange(debugger: Any, sb: SubspaceBinding, ids: list[int], row: int, so
     ``source_value``: a ``d_h`` tensor, or a ``ValueRef`` (``donor.ref("t<r>.L<l>.v[kv<g>]")``):
     then both arms are selector edits ``t<row>.L<l>.v[kv<g>]`` whose origin carries the ref's
     pointer under ``source`` (the donor run, address, sha256, cut)."""
-    from .branches import Branches, edit
+    from .measure.branches import Branches, edit
 
     torch = _torch()
     adapter = debugger.adapter
@@ -361,7 +361,7 @@ def table_row(run: Any, sb: SubspaceBinding, consumer: Any = None) -> dict[str, 
         "mass_native": sb.mass(v)}
     if consumer is not None:
         from .components import write_of
-        from .reads import readout
+        from .measure.reads import readout
 
         reader = readout(run, consumer)
         if reader.scalar:

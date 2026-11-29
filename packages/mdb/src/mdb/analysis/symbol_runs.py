@@ -447,7 +447,7 @@ def lifetime_ledger(run: Any, bindings: list[Any] | None = None, *, rows: str | 
     ``bindings``: default the table's (declared symbols, then token rows)."""
     from mdb.core.records import nums
 
-    from .reads import Source, computed, reader_rows
+    from .measure.reads import Source, computed, reader_rows
     from .symbols import _token_rows, declared
 
     torch = _torch()
@@ -571,7 +571,7 @@ def cell_bytes(run: Any, binding: Any, row: int) -> bytes:
 def binding_write(run: Any, binding: Any, row: int) -> Any:
     """The binding's write into reader row ``row``, summed over its reads (float64, ``(d,)``):
     ``sum p[h, s] W_O,h v[kappa(h), s]`` over the value cells it holds (P06/P07)."""
-    from .reads import head_mix
+    from .measure.reads import head_mix
 
     torch = _torch()
     total, weights = None, {}
@@ -607,7 +607,7 @@ def interface_row(run: Any, binding: Any, *, row: int | None = None,
     identity, the execution profile, the consumer or sets, the result and argument kinds, the
     horizon (the cursor's stop, row-relative) and whether the run carries edits; ``scope`` adds
     caller entries (an intervention class, a task, the edit applied)."""
-    from .reads import readout
+    from .measure.reads import readout
     from .symbols import content, readout_basis
 
     torch = _torch()

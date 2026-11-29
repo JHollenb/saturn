@@ -166,7 +166,7 @@ def _heat(grid: list[list[float]], rows: list[int], layers: list[int],
 def sweep(ctx: Any, port: str, rows: str | None, layers: str | None, origin: str,
           consumer: str, top: int, max_calls: int = MAX_LAYER_CALLS) -> dict[str, Any]:
     """One origin: the sweep (module docstring). Several (``= A,B,C``, multi-donor mode,
-    ``analysis.donors``): one sweep per origin, then per cell the donors that changed the
+    ``analysis.measure.donors``): one sweep per origin, then per cell the donors that changed the
     consumer (``n_effect``) and those whose value differed from the base (``n_informative``),
     and how many single-origin nulls a cell's other origins overturn."""
     origins = [o.strip() for o in origin.split(",") if o.strip()]
@@ -174,7 +174,7 @@ def sweep(ctx: Any, port: str, rows: str | None, layers: str | None, origin: str
         out = _sweep_one(ctx, port, rows, layers, origin, consumer, top, max_calls)
         out.pop("_table")
         return out
-    from mdb.analysis.donors import pooled
+    from mdb.analysis.measure.donors import pooled
 
     each = [_sweep_one(ctx, port, rows, layers, o, consumer, top, max_calls) for o in origins]
     tables = [r.pop("_table") for r in each]
@@ -215,8 +215,8 @@ def sweep(ctx: Any, port: str, rows: str | None, layers: str | None, origin: str
 
 def _sweep_one(ctx: Any, port: str, rows: str | None, layers: str | None, origin: str,
                consumer: str, top: int, max_calls: int = MAX_LAYER_CALLS) -> dict[str, Any]:
-    from mdb.analysis.compare import _guard, consumer_stop, consumer_value, restore_exactly
-    from mdb.analysis.donors import informative
+    from mdb.analysis.measure.compare import _guard, consumer_stop, consumer_value, restore_exactly
+    from mdb.analysis.measure.donors import informative
     from mdb.analysis.predict.forecast import Logit, Margin, Refusal
 
     from .predict import build_edit, parse_consumer, session_digest

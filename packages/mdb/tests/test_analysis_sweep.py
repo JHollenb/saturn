@@ -1,6 +1,6 @@
-"""Batched cell sweeps (``mdb.analysis.sweep.cell_sweep``) against the stepped engine: every arm
-equals ``Run.set_cell`` + ``until logits`` on its own run, the null arm equals the stepped native
-logits, and the sweep refuses a moved cursor or an edited run."""
+"""Batched cell sweeps (``mdb.analysis.measure.sweep.cell_sweep``) against the stepped engine: every
+arm equals ``Run.set_cell`` + ``until logits`` on its own run, the null arm equals the stepped
+native logits, and the sweep refuses a moved cursor or an edited run."""
 
 import pytest
 
@@ -10,8 +10,8 @@ pytest.importorskip("transformers")
 from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
 from test_engine_ports import PROMPT, build_model  # noqa: E402
 
+from mdb.analysis.measure.sweep import Cell, cell_sweep  # noqa: E402
 from mdb.analysis.predict.forecast import Refusal  # noqa: E402
-from mdb.analysis.sweep import Cell, cell_sweep  # noqa: E402
 from mdb.engine import Run  # noqa: E402
 
 ROW = len(PROMPT) - 1

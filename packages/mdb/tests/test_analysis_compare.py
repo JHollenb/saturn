@@ -1,4 +1,4 @@
-"""``analysis.compare`` on tiny Qwen2/Qwen3 (BF16 and FP32).
+"""``analysis.measure.compare`` on tiny Qwen2/Qwen3 (BF16 and FP32).
 
 Base, A, B and A+B are each measured natively inside one session; every value equals a fresh
 run with the same edits committed, bit for bit, so the interaction ``(A+B) - A - B + base``
@@ -11,7 +11,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis.compare import Side, compare  # noqa: E402
+from mdb.analysis.measure.compare import Side, compare  # noqa: E402
 from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
 from mdb.analysis.predict.propagate import Edit, state_digest  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402

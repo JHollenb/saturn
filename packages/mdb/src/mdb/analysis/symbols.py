@@ -11,7 +11,7 @@ holds its value cell ``v``: the value is what the read carries into the head (P0
 cells set the weights; a binding of ``k`` cells only receives no read.
 
 At the reader rows (the cursor's row by default) each binding gets, from the exact value mix
-(P06/P07, ``analysis.reads``):
+(P06/P07, ``analysis.measure.reads``):
 
 * ``mass``: the attention weight its reads receive, summed over heads and layers (``count``
   reads, ``mean_mass`` per read); each weight is labelled as ``Run.read_info`` labels it
@@ -65,9 +65,7 @@ from typing import Any
 from mdb.core.kinds import SYMBOL_TABLE, procedure
 from mdb.core.records import RecordError, seal_record
 
-from .numerics.finite import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
-from .predict.forecast import Margin, Refusal, run_session_id
-from .reads import (
+from .measure.reads import (
     Source,
     claim,
     computed,
@@ -81,6 +79,8 @@ from .reads import (
     source_label,
     unit_roundoff,
 )
+from .numerics.finite import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
+from .predict.forecast import Margin, Refusal, run_session_id
 
 SCHEMA = "mdb-symbol-table-v1"
 PAGE = 16
@@ -342,7 +342,7 @@ def _cell_direction(run: Any, target: CellTarget) -> Any:
     final = getattr(adapter.backbone, adapter.spec.final_norm)
     w_u = adapter.model.lm_head.weight
     d = f64(final.weight).reshape(-1) * (f64(w_u[target.a]) - f64(w_u[target.b])).cpu()
-    from .reads import layer_module
+    from .measure.reads import layer_module
     o_weight = layer_module(adapter, target.layer).self_attn.o_proj.weight
     w_g = group_writers(o_weight, adapter.num_heads, adapter.num_kv_heads)[target.kv]
     return w_g.T @ d
@@ -363,7 +363,7 @@ def cell_readout(run: Any, target: CellTarget) -> Any:
     ``bias = d . W_g b_V^g`` (0 without a V bias, e.g. Qwen3; Qwen2 has one). The bias cancels
     in every difference, so ``hop_edge`` uses ``c`` alone (derived-exact). ``native`` is ``C``
     read from the cache cell."""
-    from .reads import Readout, layer_module
+    from .measure.reads import Readout, layer_module
 
     module = layer_module(run.adapter, target.layer)
     if getattr(module.self_attn, "v_norm", None) is not None:
@@ -421,7 +421,7 @@ def hop_edge(run: Any, edited: Any, reader: Any, *, cell_layer: int, top_neurons
     per-neuron split, ``exact``/``linear`` per layer and ``spectral`` are omitted.
     """
     torch = _torch()
-    from .reads import layer_module
+    from .measure.reads import layer_module
 
     if reader is None or not (reader.scalar or reader.kind == "cell"):
         raise Refusal("hop_edge needs a scalar consumer (a margin, a logit or a cell)")
@@ -629,7 +629,7 @@ def gate_switch_forecast(run: Any, edited: Any, reader: Any, *, cell_layer: int,
     ``F1``/``F2`` MLP terms, and the per-layer count of base-run gate sign switches
     (``sign(g1) != sign(g0)``) as measured on the edited run."""
     torch = _torch()
-    from .reads import layer_module
+    from .measure.reads import layer_module
 
     if reader is None or not reader.scalar:
         raise Refusal("gate_switch_forecast needs a scalar consumer (a margin or a logit)")
@@ -851,7 +851,7 @@ def table(run: Any, *, consumer: Any = None, rows: str | None = None, min_mass: 
       its full lists behind ``full`` (a sha256-checked JSON blob in ``store``, else held in
       memory on the run; ``core.bounded.load_json`` reads it).
     """
-    from .reads import reader_rows
+    from .measure.reads import reader_rows
 
     if not 0 <= min_mass <= 1:
         raise Refusal("min_mass must be in 0..1")

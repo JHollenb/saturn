@@ -1528,7 +1528,7 @@ def _finish(run: Any, prep: _Prepared, native: dict[str, Any], after: str) -> Wh
     edited_label = native["edited_info"]["authority"] or MEASURED
     base, edited = _scalar(p, native["base"]), _scalar(p, native["edited"])
     change = edited - base
-    from ..donors import informative
+    from ..measure.donors import informative
     known = informative(native.get("base_port"), native.get("realised"))
     donors = (1, None if known is None else int(known))
     size = magnitude(p.margin or p.logit, native["base"], native["edited"])

@@ -25,7 +25,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from .numerics.finite import MEASURED, SUPPLIED, num
+from ..numerics.finite import MEASURED, SUPPLIED, num
 
 EFFECT, NO_EFFECT, UNRESOLVED = "effect", "no effect", "unresolved"
 RULE = ("pooled over donors: effect when >= 1 donor has an effect; no effect when every donor "
@@ -152,8 +152,8 @@ def whatif_cells(run: Any, sites: Sequence[tuple[int, str, int, int]] | str, don
     ``|delta| > floor`` else ``no effect`` (native only, no emulated chain); ``informative`` when
     any patched cell differs bitwise from the base. Pooled with ``pooled``; ``n_flipped`` counts
     donors whose margin has the other sign than the null's."""
-    from .numerics.verdict import floors, margin_floor
-    from .predict.forecast import Margin
+    from ..numerics.verdict import floors, margin_floor
+    from ..predict.forecast import Margin
     from .sweep import Cell, cell_sweep
 
     if isinstance(sites, str):
@@ -208,8 +208,8 @@ def whatif(run: Any, address: str, donors: Sequence[Any], consumer: Any, *, op: 
     and donor stamp; the pooled verdict says how many donors were informative. ``path=True``
     also runs ``paths.paired`` per donor (total and frozen-selection effects). A ``cache.L..``
     cell address goes to ``whatif_cells`` (replace only; donors are runs or site dicts)."""
-    from .predict.propagate import Edit
-    from .predict.propagate import whatif as one
+    from ..predict.propagate import Edit
+    from ..predict.propagate import whatif as one
 
     if isinstance(address, str) and address.strip().startswith("cache."):
         if op != "replace" or mask is not None or selection is not None or path:

@@ -83,7 +83,7 @@ record id, the rule `donor (same:country)` and the donor id.
 
 ## mdb source change made for this example
 
-`analysis/pools.py`: `collect(..., prefill=callable)` collects each cell on the driver's own
+`analysis/measure/pools.py`: `collect(..., prefill=callable)` collects each cell on the driver's own
 prefill split, so that the span rows are stepped. With it, the pool's `kernel_path` is
 `mdb-stepped`, provided every item's cell row is at or after its split. Without it, a cache-cell
 pool reads the batched prefill, which is not the original run's kernel path. Test:

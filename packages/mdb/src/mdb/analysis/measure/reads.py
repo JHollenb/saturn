@@ -35,10 +35,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from .numerics.accumulation import FP32_PREMISE, Accumulation, accumulation
-from .numerics.finite import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
-from .numerics.verdict import EFFECT, NO_EFFECT
-from .predict.forecast import Logit, Margin, Refusal
+from ..numerics.accumulation import FP32_PREMISE, Accumulation, accumulation
+from ..numerics.finite import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
+from ..numerics.verdict import EFFECT, NO_EFFECT
+from ..predict.forecast import Logit, Margin, Refusal
 
 RESIDUAL_PORTS = ("h", "r", "h_out")
 VERDICTS = ("causal", "not causal at this dose", "unresolved")
@@ -491,7 +491,7 @@ def _consumer_for(run: Any, consumer: Any, row: int, layer: int) -> Readout:
 
 def _request(address: str, mask: Any, selection: str, target: Any) -> tuple[Any, Any]:
     """The what-if of one read: ``p`` at ``address`` set to 0 on ``mask``."""
-    from .predict.propagate import Edit
+    from ..predict.propagate import Edit
 
     return (Edit(address, 0.0, "replace", mask, selection,
                  "remove the source's weight in this head"), target)
@@ -538,8 +538,8 @@ def _donor_verdicts(run: Any, entries: list[dict[str, Any]], requests: list[Any]
     """Multi-donor mode (``donors.pooled``): each listed read's ``p[h, j, src]`` is set to each
     donor run's weight at the same address (the donor must have computed it), measured like the
     removal; ``causal.donors`` holds the pooled verdict and the per-donor rows."""
+    from ..predict.propagate import Edit, whatif_many
     from .donors import pooled
-    from .predict.propagate import Edit, whatif_many
 
     rows: list[list[dict[str, Any]]] = [[] for _ in entries]
     for donor in donors:
@@ -570,7 +570,7 @@ def verdict(run: Any, address: str, mask: Any, selection: str, target: Any,
             min_effect: float) -> dict[str, Any]:
     """The causal verdict of one read: ``p`` at ``address`` set to 0 on ``mask`` through
     ``propagate.whatif`` (prediction sealed, measured natively, session restored)."""
-    from .predict.propagate import whatif
+    from ..predict.propagate import whatif
 
     try:
         result = whatif(run, *_request(address, mask, selection, target))
@@ -679,7 +679,7 @@ def reads(run: Any, source: str | Source, *, rows: str | None = None, consumer: 
             requests.append(_request(f"t{j}.L{layer}.p", head_mask(run, j, layer, h, s),
                                      f"h{h},src={s}", entry["_target"]))
     if requests:    # one excursion for all the listed reads (the rewinds and the restore shared)
-        from .predict.propagate import whatif_many
+        from ..predict.propagate import whatif_many
 
         # the per-stage containment is not part of a read's verdict: not computed (M56c)
         for entry, result in zip(measured, whatif_many(run, requests, stages=False),

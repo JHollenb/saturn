@@ -12,8 +12,8 @@ pytest.importorskip("transformers")
 from test_ops_predict import unlabelled  # noqa: E402
 
 from mdb.analysis import sae  # noqa: E402
+from mdb.analysis.measure.reads import readout  # noqa: E402
 from mdb.analysis.predict.forecast import Margin  # noqa: E402
-from mdb.analysis.reads import readout  # noqa: E402
 from mdb.ops import Refused, dispatch  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 

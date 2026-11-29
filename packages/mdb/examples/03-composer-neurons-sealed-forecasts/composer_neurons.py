@@ -83,8 +83,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 import mdb
-from mdb.analysis import Margin
-from mdb.analysis.branches import edit
+from mdb.analysis import Margin, edit
 from mdb.analysis.numerics import verdict
 from mdb.analysis.predict import supplied
 from mdb.interop import names, nn

@@ -126,9 +126,9 @@ Differences from the original run, and why they do not move a number:
 - `analysis/circuit_map.py`: `group_heads(adapter, kv)`, the query heads of a KV group (the grouping
   `group_writers` sums over), for a per-model `Slot(rule_heads=...)`. `Slot` itself already took
   layers and kv per model; only the head list had no accessor.
-- `analysis/branches.py`: every arm row of a `Margin`/`Logit` consumer records `magnitude` (the
-  consumer's `|logit|` size on that arm, `verdict.magnitude`), so a floor over an item's arms comes
-  from the rows.
+- `analysis/measure/branches.py`: every arm row of a `Margin`/`Logit` consumer records `magnitude`
+  (the consumer's `|logit|` size on that arm, `verdict.magnitude`), so a floor over an item's arms
+  comes from the rows.
 - Tests: `test_analysis_circuit_map.py::test_group_heads_is_the_group_writers_grouping`,
   `test_analysis_branches.py::test_arm_magnitude_and_head_selector` (also checks the `A[h1] = 0`
   selector equals the hand-built head mask). Both files: 24 passed.

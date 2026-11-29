@@ -22,8 +22,8 @@ pytest.importorskip("transformers")
 from mdb.analysis import symbol_finite as sf  # noqa: E402
 from mdb.analysis import symbol_runs as sr  # noqa: E402
 from mdb.analysis import symbols  # noqa: E402
+from mdb.analysis.measure.reads import readout  # noqa: E402
 from mdb.analysis.predict.forecast import Logit, Margin, Refusal  # noqa: E402
-from mdb.analysis.reads import readout  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402
 from mdb.core.records import nums_values, verify_record  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
@@ -142,8 +142,8 @@ def test_indirect_parts_close_to_the_native_consumer_change(debugger):
             assert layer["swiglu_closure"]["value"] < 1e-12            # P15 in float64
             assert set(layer["through"]) == {"gate", "up", "interaction", "mlp", "attention"}
             assert layer["through"]["mlp"]["authority"] == "derived-local"
+    from mdb.analysis.measure.reads import layer_module
     from mdb.analysis.numerics.finite import f64, mlp_pullback
-    from mdb.analysis.reads import layer_module
 
     for layer in range(run.adapter.layers):          # the vector form of the P14 pullback
         mlp = layer_module(run.adapter, layer).mlp

@@ -257,8 +257,7 @@ def sae_subspace(run, item, crow, acts_r, acts_d):
 # it at 4 floors). The item loop is plain Python.
 
 # %%
-from mdb.analysis import Margin, margin_floor
-from mdb.analysis.branches import edit
+from mdb.analysis import Margin, edit, margin_floor
 
 REF_BY_ID = {r["id"]: r for r in REF["pairs"]}
 ROWS, KEEP = [], {}

@@ -1,5 +1,5 @@
-"""Donor counts on nulls (``analysis.donors``) and ``path-diverged`` with the paired effect
-(``analysis.paths``), binary ground truth lessons 7 and 8.
+"""Donor counts on nulls (``analysis.measure.donors``) and ``path-diverged`` with the paired effect
+(``analysis.measure.paths``), binary ground truth lessons 7 and 8.
 
 A self-patch (the donor carries the base's own value) is the identity intervention behind most
 single-donor nulls on the binaries: it must read ``no effect (1 donor, not informative ...)``,
@@ -14,12 +14,12 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 import mdb  # noqa: E402
-from mdb.analysis import donors, paths  # noqa: E402
-from mdb.analysis.compare import Side, compare  # noqa: E402
 from mdb.analysis.liveness import liveness  # noqa: E402
+from mdb.analysis.measure import donors, paths  # noqa: E402
+from mdb.analysis.measure.compare import Side, compare  # noqa: E402
+from mdb.analysis.measure.reads import readout, reads  # noqa: E402
 from mdb.analysis.predict.forecast import Margin  # noqa: E402
 from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
-from mdb.analysis.reads import readout, reads  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.ops import dispatch  # noqa: E402
 

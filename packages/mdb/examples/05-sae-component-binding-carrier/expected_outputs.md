@@ -121,6 +121,7 @@ so on this subset they are printed for information only (all three hold here).
   are stored behind a sha256 pointer (`components_full`, `core.bounded.put_json`).
   `table.report` keeps every row. Test:
   `tests/test_analysis_components.py::test_symbol_table_record_holds_a_wide_feature_binding_by_pointer`.
-- `analysis/branches.py` `batched`: each batched row adds `kernel_delta_null_consumer_tokens`,
-  the null arm's delta over the consumer's own tokens. The floor is unchanged. Test: an
-  assertion added to `tests/test_analysis_branches.py::test_batched_cell_arms_with_stepped_recheck`.
+- `analysis/measure/branches.py` `batched`: each batched row adds
+  `kernel_delta_null_consumer_tokens`, the null arm's delta over the consumer's own tokens. The
+  floor is unchanged. Test: an assertion added to
+  `tests/test_analysis_branches.py::test_batched_cell_arms_with_stepped_recheck`.

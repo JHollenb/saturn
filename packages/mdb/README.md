@@ -751,9 +751,9 @@ where emulation and native part.
 Three lessons from the binary ground-truth experiment (2026-11-16), where an exact answer key
 exists:
 
-- **Every null names its donors** (`mdb.analysis.donors`). On the binaries one resample donor
-  said "no effect" wrongly on 41-71% of live cells, almost always because the donor carried the
-  base's own value. Every verdict carries `donors = {n, informative}` (informative: the patched
+- **Every null names its donors** (`mdb.analysis.measure.donors`). On the binaries one resample
+  donor said "no effect" wrongly on 41-71% of live cells, almost always because the donor carried
+  the base's own value. Every verdict carries `donors = {n, informative}` (informative: the patched
   value differs bitwise from the base's) and a `label`: `no effect (1 donor)`, `no effect (1
   donor, not informative: the donor value equals the base)`, `no effect (16 donors, 12
   informative)`. Multi-donor mode: `donors.whatif(run, ADDR, values, consumer)` (values from
@@ -761,8 +761,8 @@ exists:
   (resample instead of zero), `reads(..., donors=[runs])` (the donor's `p` weight instead of
   0), and `sweep PORT = A,B,C` (one sweep per origin; per cell `n_effect` / `n_informative` and
   the single-origin nulls another origin overturns). Pooled: `effect` when >= 1 donor has one.
-- **`path-diverged`** (`mdb.analysis.paths`, `whatif ... path=true`): after an edit at row r,
-  layer l, the argmax over sources of every downstream `p` row (heads x rows >= r x layers the
+- **`path-diverged`** (`mdb.analysis.measure.paths`, `whatif ... path=true`): after an edit at row
+  r, layer l, the argmax over sources of every downstream `p` row (heads x rows >= r x layers the
   edit reaches) is compared with the base's; ties are not counted. The paired effect is reported
   beside it: total (free) and frozen-selection (`hold t*.L>=k.p` at the unedited reference).
 - **Selected but zero-valued units** (`mdb.analysis.numerics.units`, `explain M[a,b] units=K`): MLP
@@ -1160,8 +1160,8 @@ returns a `BinRun` stopped at tick 0; motion moves a cursor over the recorded tr
 `print`, `x`, `read`, `reads`, `set`, `fork`, `compare`, `hold`, `checkpoint`, `restart`,
 `forecast` / `verify` (exact equality), `whatif` (verdicts `effect`, `no effect`,
 `path-diverged`, `fault`, `nonterminating`), `cone`, `interchange` (one lane per informative
-base/donor pair, pooled by `mdb.analysis.donors`), `sweep` (a patch grid on lanes) and `symbols`
-(symbol-table recovery over the donors; `method_v2` is a post-hoc variant). Records:
+base/donor pair, pooled by `mdb.analysis.measure.donors`), `sweep` (a patch grid on lanes) and
+`symbols` (symbol-table recovery over the donors; `method_v2` is a post-hoc variant). Records:
 `machine-forecast`, `machine-verify`, `machine-whatif`, `machine-whatif-result`
 ([docs/RECORDS.md](docs/RECORDS.md#machine-records-mdbmachinesx86)), and symbol tables and circuit
 maps ([docs/SYMBOL-TABLE-SCHEMA.md](docs/SYMBOL-TABLE-SCHEMA.md#machine-bindings-mdbmachines-2026-11-16)).

@@ -6,7 +6,7 @@ torch-free; each op imports the analysis layer when it runs.
 
 - ``reads SOURCE``: the attention reads of a source row (``t2``, ``t2.L0.v``,
   ``cache.L1.v[row=2]``) at the cursor's row (``rows=`` for later rows), with mass, exact
-  contribution and a native causal verdict (``analysis.reads``).
+  contribution and a native causal verdict (``analysis.measure.reads``).
 - ``symbols``: the symbol table at the cursor (``analysis.symbols``); ``symbol NAME =
   ADDR[,ADDR...]`` declares a user symbol over cache rows; ``symbol NAME = whatif`` (or
   ``compare.a|b``, ``EACH:ITEM``) a named symbol from a transplant result (``ops.named``),
@@ -16,7 +16,7 @@ torch-free; each op imports the analysis layer when it runs.
   mean) and seals a ``circuit-test`` record; ``circuit show ID`` prints it as a walk
   (``analysis.circuits``, ``analysis.circuit_test``).
 - ``compare A B [consumer=C]``: base, A, B and A+B measured natively, effects and the
-  interaction (``analysis.compare``). A side is an edit ``ADDR=VALUE [op]`` or a checkpoint
+  interaction (``analysis.measure.compare``). A side is an edit ``ADDR=VALUE [op]`` or a checkpoint
   name (in memory, else durable).
 - ``seek ADDR``: move the session to an occurrence, forward (``until``), backward
   (``reverse-step``) or, with a project, by replaying a stored recipe (``ORIGIN:ADDR`` with a
@@ -80,7 +80,7 @@ def _unchanged(ctx, before: str, verb: str) -> None:
 
 
 def _reads(ctx, source, rows, consumer, top, causal, min_effect):
-    from mdb.analysis import reads as reads_mod
+    from mdb.analysis.measure import reads as reads_mod
 
     before = session_digest(ctx)
     try:
@@ -491,7 +491,7 @@ def _side(ctx, text: str):
     """An edit ``ADDR=VALUE [op]`` (``predict.parse_assignment``: also ``ADDR += X`` and the
     other sugar, ``mix DOSE``, a state cell target and an ``ORIGIN:ADDR`` value) or a checkpoint
     name (in memory first, then durable)."""
-    from mdb.analysis.compare import Side
+    from mdb.analysis.measure.compare import Side
 
     words = text.split()
     if _assigns(text):
@@ -532,7 +532,7 @@ def _assigns(text: str) -> bool:
 
 
 def _compare(ctx, a, b, consumer):
-    from mdb.analysis import compare
+    from mdb.analysis.measure import compare
 
     run = ctx.run
     if consumer is None:
@@ -576,7 +576,7 @@ def _seek_within(run, address: str) -> list[str]:
             run.until(address)
             moves.append(f"until {address}")
     except BaseException:
-        from mdb.analysis.compare import restore_exactly
+        from mdb.analysis.measure.compare import restore_exactly
 
         restore_exactly(run, start)
         raise

@@ -47,11 +47,7 @@ from mdb.core.kinds import CIRCUIT, procedure
 from mdb.core.pointers import RecordError, check_bounded
 from mdb.core.records import num, seal_record
 
-from .numerics.accumulation import accumulation
-from .numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
-from .predict.forecast import Margin, Refusal, run_session_id
-from .predict.propagate import Edit
-from .reads import (
+from .measure.reads import (
     claim,
     computed,
     head_mask,
@@ -61,6 +57,10 @@ from .reads import (
     size,
     unit_roundoff,
 )
+from .numerics.accumulation import accumulation
+from .numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
+from .predict.forecast import Margin, Refusal, run_session_id
+from .predict.propagate import Edit
 
 SCHEMA = "mdb-circuit-v1"
 KINDS = ("consumer", "embedding", "attn", "mlp", "head", "neuron", "source", "bias",

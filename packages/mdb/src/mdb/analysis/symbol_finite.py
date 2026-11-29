@@ -38,6 +38,7 @@ from __future__ import annotations
 import itertools
 from typing import Any
 
+from .measure.reads import head_mix, layer_module
 from .numerics.finite import (
     EXACT,
     LOCAL,
@@ -51,7 +52,6 @@ from .numerics.finite import (
     transport_finite_split,
 )
 from .predict.forecast import Margin, Refusal
-from .reads import head_mix, layer_module
 
 MAX_BINDINGS = 12
 _PORTS = ("k", "v")

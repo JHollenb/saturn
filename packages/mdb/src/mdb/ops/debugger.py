@@ -529,14 +529,15 @@ class Debugger:
     # --- debugger objects: branches, pools, custody --------------------------------------
 
     def branches(self, run: Run, consumer: Any, **options: Any) -> Any:
-        """Named native branches of ``run`` from one checkpoint (``analysis.branches``)."""
-        from mdb.analysis.branches import Branches
+        """Named native branches of ``run`` from one checkpoint (``analysis.measure.branches``)."""
+        from mdb.analysis.measure.branches import Branches
 
         return Branches(run, consumer, **options)
 
     def pool(self, items: Sequence[dict[str, Any]], address: str, **options: Any) -> Any:
-        """A value pool collected at ``address`` over ``items`` (``analysis.pools.collect``)."""
-        from mdb.analysis.pools import collect
+        """A value pool collected at ``address`` over ``items``
+        (``analysis.measure.pools.collect``)."""
+        from mdb.analysis.measure.pools import collect
 
         return collect(self, items, address, **options)
 

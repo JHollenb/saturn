@@ -115,8 +115,7 @@ log(f"model loaded: {NL} layers, d_model {dbg.adapter.hidden_size}")
 # mdb object, so it stays as three lines of plain Python.
 
 # %%
-from mdb.analysis import Margin, components, f64, sae
-from mdb.analysis.reads import readout
+from mdb.analysis import Margin, components, f64, readout, sae
 
 TSET = sae.open_transcoders("lowl0", TC_DIR, layers=LAYERS, cache=len(LAYERS))
 
@@ -272,8 +271,7 @@ def frozen_grad(ids, layer, a, b):
 # readout (`arm2_f64`). The brackets use `arm2_f64`, as the original run did.
 
 # %%
-from mdb.analysis import floors, margin_floor
-from mdb.analysis.branches import edit
+from mdb.analysis import edit, floors, margin_floor
 
 
 def hold_names(x, norms):

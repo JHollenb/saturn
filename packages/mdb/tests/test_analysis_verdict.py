@@ -8,7 +8,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis.compare import Side, compare  # noqa: E402
+from mdb.analysis.measure.compare import Side, compare  # noqa: E402
 from mdb.analysis.numerics import verdict as _verdict  # noqa: E402
 from mdb.analysis.numerics.verdict import (  # noqa: E402
     EFFECT,

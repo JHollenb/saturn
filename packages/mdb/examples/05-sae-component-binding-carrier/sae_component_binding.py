@@ -180,9 +180,8 @@ log("SAEs ready")
 # The loop over items is a plain `for`.
 
 # %%
-from mdb.analysis import Margin, margin_floor, symbols
+from mdb.analysis import Margin, edit, margin_floor, symbols
 from mdb.analysis import circuit_map as cm
-from mdb.analysis.branches import edit
 from mdb.analysis.components import component_binding, component_table
 from mdb.analysis.symbols import Binding, Candidates
 

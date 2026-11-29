@@ -26,7 +26,7 @@ pytest.importorskip("transformers")
 import saturn_pub  # noqa: E402
 
 import mdb  # noqa: E402
-from mdb.analysis.branches import edit  # noqa: E402
+from mdb.analysis.measure.branches import edit  # noqa: E402
 from mdb.analysis.predict.forecast import Margin  # noqa: E402
 from mdb.engine import checkpoint as states  # noqa: E402
 from mdb.engine import core_file  # noqa: E402

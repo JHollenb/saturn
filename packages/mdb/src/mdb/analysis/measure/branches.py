@@ -70,10 +70,10 @@ from typing import Any, Sequence
 from mdb.core.kinds import BRANCHES, procedure  # noqa: F401 (declares the kind)
 from mdb.core.records import seal_record
 
-from .numerics.finite import EXACT, MEASURED, SUPPLIED, f64, num
-from .numerics.stability import MDB_STEPPED, stability
-from .numerics.verdict import magnitude, margin_floor, spacing
-from .predict.forecast import Logit, Margin, Refusal, run_session_id
+from ..numerics.finite import EXACT, MEASURED, SUPPLIED, f64, num
+from ..numerics.stability import MDB_STEPPED, stability
+from ..numerics.verdict import magnitude, margin_floor, spacing
+from ..predict.forecast import Logit, Margin, Refusal, run_session_id
 
 SCHEMA = "mdb-branches-v1"
 NULL_KINDS = ("random", "self", "answer")
@@ -649,7 +649,7 @@ class Branches:
         ``dM``/``argmax``/``kernel_path`` and ``kernel_delta`` = batched - stepped; every row carries
         ``recheck = {done, why}``. ``seconds`` of a batched row is the whole sweep's wall time
         divided by the arms (the batch is one measurement); a stepped arm's is its own."""
-        from .numerics.stability import BATCHED
+        from ..numerics.stability import BATCHED
         from .sweep import cell_sweep
 
         torch = _torch()

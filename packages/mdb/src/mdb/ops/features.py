@@ -228,7 +228,7 @@ def _feature_rows(ctx, run, basis, split, dec, top, lens, by_effect):
 
 
 def _consumer(ctx, text):
-    from mdb.analysis.reads import readout
+    from mdb.analysis.measure.reads import readout
 
     from .predict import parse_consumer
 

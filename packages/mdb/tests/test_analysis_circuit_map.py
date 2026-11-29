@@ -17,9 +17,9 @@ pytest.importorskip("transformers")
 
 from mdb.analysis import circuit_map as cm  # noqa: E402
 from mdb.analysis import symbols  # noqa: E402
+from mdb.analysis.measure.reads import layer_module  # noqa: E402
 from mdb.analysis.numerics import summary  # noqa: E402
 from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
-from mdb.analysis.reads import layer_module  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
 PROMPT = [1, 5, 9, 3, 7, 2]
@@ -231,7 +231,7 @@ def test_hop_edge_top_neurons_zero_keeps_every_layer_on_the_neuron_path(debugger
     """``top_neurons=0`` lists no neurons but still splits every layer exactly (AUDIT-SCALE:
     the list of listed neurons once shadowed the ``neurons`` flag, so an empty list sent every
     layer after the first down the ``neurons=False`` path)."""
-    from mdb.analysis.reads import readout
+    from mdb.analysis.measure.reads import readout
 
     run = debugger.run(PROMPT, prefill=2)
     if run.adapter.layers < 2:

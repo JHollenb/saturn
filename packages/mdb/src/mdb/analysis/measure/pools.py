@@ -41,8 +41,8 @@ from mdb.core.bounded import load_json, put_json
 from mdb.core.kinds import POOL  # noqa: F401 (declares the kind)
 from mdb.core.records import seal_record
 
-from .numerics.finite import EXACT, MEASURED, f64, num
-from .predict.forecast import Refusal
+from ..numerics.finite import EXACT, MEASURED, f64, num
+from ..predict.forecast import Refusal
 
 SCHEMA = "mdb-pool-v1"
 _ROLE = re.compile(r"@(\w+)")
@@ -237,7 +237,7 @@ class Pool:
         raise Refusal(f"pool {self.name}: no donor for {key!r} under rule {rule!r}")
 
     def donors(self, item: Any, n: int, *, seed: int = 0, exclude: str = "tokens") -> list[Any]:
-        """``n`` other items' values for ``item`` (multi-donor mode, ``analysis.donors``): a
+        """``n`` other items' values for ``item`` (multi-donor mode, ``analysis.measure.donors``): a
         seeded draw without replacement over the items ``item`` may take from (itself and, by
         default, same-token duplicates excluded); fewer when the pool has fewer."""
         import random
