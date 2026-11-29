@@ -10,7 +10,7 @@ pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb import cli  # noqa: E402
-from mdb.analysis import forecast  # noqa: E402
+from mdb.analysis.predict import forecast  # noqa: E402
 from mdb.engine.models import TINY_FAMILIES  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 

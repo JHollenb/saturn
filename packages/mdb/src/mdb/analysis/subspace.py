@@ -32,8 +32,8 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
-from .forecast import Refusal
 from .numerics.finite import EXACT, MEASURED, f64, num
+from .predict.forecast import Refusal
 from .symbols import Binding
 
 BASIS_AUTHORITIES = ("fitted", "derived-exact", "derived-local", "supplied")

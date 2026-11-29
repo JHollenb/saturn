@@ -48,7 +48,7 @@ _SYMBOLS: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
 
 
 def _refusal():
-    from mdb.analysis.forecast import Refusal
+    from mdb.analysis.predict.forecast import Refusal
 
     return Refusal
 

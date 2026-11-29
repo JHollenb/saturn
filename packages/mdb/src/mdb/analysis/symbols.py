@@ -65,8 +65,8 @@ from typing import Any
 from mdb.core.kinds import SYMBOL_TABLE, procedure
 from mdb.core.records import RecordError, seal_record
 
-from .forecast import Margin, Refusal, run_session_id
 from .numerics.finite import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
+from .predict.forecast import Margin, Refusal, run_session_id
 from .reads import (
     Source,
     claim,

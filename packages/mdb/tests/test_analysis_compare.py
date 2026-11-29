@@ -12,8 +12,8 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb.analysis.compare import Side, compare  # noqa: E402
-from mdb.analysis.forecast import Margin, Refusal  # noqa: E402
-from mdb.analysis.propagate import Edit, state_digest  # noqa: E402
+from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.predict.propagate import Edit, state_digest  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 

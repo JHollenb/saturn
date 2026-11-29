@@ -15,10 +15,11 @@ refused or unresolved ``IdentityResult.summary()`` makes no claim: its top-level
 Importing this package does not import torch; functions import it when called.
 """
 
-from . import circuits, compare, explain, forecast, numerics, propagate, reads, symbols
+from . import circuits, compare, numerics, predict, reads, symbols
 from .numerics.finite import IDENTITIES, IdentityResult, f64, list_identities
 from .numerics.verdict import floors, margin_floor
+from .predict.forecast import Logit, Margin, Refusal
 
 __all__ = ["IDENTITIES", "IdentityResult", "list_identities", "f64", "floors", "margin_floor",
-           "numerics", "circuits", "compare", "explain", "forecast", "propagate", "reads",
+           "Logit", "Margin", "Refusal", "numerics", "predict", "circuits", "compare", "reads",
            "symbols"]

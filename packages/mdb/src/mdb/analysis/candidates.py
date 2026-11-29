@@ -43,8 +43,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .forecast import Refusal
 from .numerics.finite import EXACT, SUPPLIED, f64, num
+from .predict.forecast import Refusal
 
 SCHEMA = "mdb-candidate-set-v1"
 RULES = ("first", "single")

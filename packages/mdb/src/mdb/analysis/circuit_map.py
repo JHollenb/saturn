@@ -38,9 +38,9 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from .forecast import Refusal
 from .numerics import summary as summ
 from .numerics.finite import f64
+from .predict.forecast import Refusal
 from .symbols import Binding, Candidates, declare, declared
 
 ROLES = ("carrier", "descriptor", "reader", "composer", "consumer")

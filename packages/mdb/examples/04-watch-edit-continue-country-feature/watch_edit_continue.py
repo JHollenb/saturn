@@ -198,11 +198,11 @@ def donor_order(item):
 # only. So the watch is a level watch at `t<last>.L20.h`, as in the original run.
 
 # %%
+from mdb.analysis import Margin, Refusal
 from mdb.analysis import circuit_map as cm
 from mdb.analysis.branches import edit
 from mdb.analysis.components import component_binding
 from mdb.analysis.features import FeatureCondition, FeatureContext
-from mdb.analysis.forecast import Margin, Refusal
 from mdb.engine import breakpoints as bp
 
 CARRIER = cm.Slot("carrier", "carrier", "R_argmax", layers=(CL,), kv=(CG,), rule_layer=CL,

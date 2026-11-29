@@ -411,8 +411,8 @@ def test_an_interrupt_after_a_session_restore_keeps_committed_cells(adapter, mon
 
 def test_a_measurement_interrupted_in_its_restore_still_restores(adapter, monkeypatch):
     from mdb.analysis import compare
-    from mdb.analysis.forecast import Logit
-    from mdb.analysis.propagate import Edit, state_digest
+    from mdb.analysis.predict.forecast import Logit
+    from mdb.analysis.predict.propagate import Edit, state_digest
 
     run = Run(adapter, PROMPT)
     run.until(f"t{ROW}.L0.q")

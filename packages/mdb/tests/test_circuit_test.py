@@ -24,8 +24,8 @@ from test_ops_predict import unlabelled  # noqa: E402
 import mdb  # noqa: E402
 from mdb.analysis import circuit_test, circuits  # noqa: E402
 from mdb.analysis.circuits import Member, Node  # noqa: E402
-from mdb.analysis.forecast import Margin, Refusal  # noqa: E402
-from mdb.analysis.propagate import state_digest  # noqa: E402
+from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.predict.propagate import state_digest  # noqa: E402
 from mdb.core import index  # noqa: E402
 from mdb.core.bounded import json_bytes, load_json  # noqa: E402
 from mdb.core.pointers import MAX_RECORD_BYTES, check_bounded, tensor_pointer  # noqa: E402

@@ -21,8 +21,8 @@ from typing import Any
 from mdb.core.kinds import SUPPLIED_FORECAST, procedure
 from mdb.core.records import seal_record
 
+from ..numerics.finite import EXACT, LOCAL, MEASURED, SUPPLIED, num
 from .forecast import Refusal, run_session_id
-from .numerics.finite import EXACT, LOCAL, MEASURED, SUPPLIED, num
 
 SCHEMA = "mdb-supplied-forecast-v1"
 
@@ -65,8 +65,8 @@ def judge(record: dict[str, Any], native_delta: float, *, magnitude: float, dtyp
     (``stability.Calibration``, its JSON or a path), else ``stable_floors``, else
     ``stability.STABLE_FLOORS`` = 4; ``kernel_path`` names the realisation ``native_delta`` was
     measured on (``mdb-stepped``, ``batched``, or any declared string; ``undeclared`` if None)."""
-    from .numerics.stability import stability
-    from .numerics.verdict import spacing
+    from ..numerics.stability import stability
+    from ..numerics.verdict import spacing
 
     body = record["body"]
     supplied = float(body["supplied"]["value"])

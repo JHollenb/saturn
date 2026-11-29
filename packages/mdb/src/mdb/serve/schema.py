@@ -882,8 +882,8 @@ class LiveCircuit(Model):
 
 
 class LiveForecast(Model):
-    """One sealed forecast of the run (the ``forecast`` op), as ``analysis.forecast.view`` gives
-    it: target, status (``open`` until ``verify`` closes it), where it was sealed, its record
+    """One sealed forecast of the run (the ``forecast`` op), as ``analysis.predict.forecast.view``
+    gives it: target, status (``open`` until ``verify`` closes it), where it was sealed, its record
     id, the predicted summary and bound (labelled numbers, premises left out), the number of
     identities in its method chain, and the last ``verify`` verdict (None before one)."""
     id: int

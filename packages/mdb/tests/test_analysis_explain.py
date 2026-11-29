@@ -26,8 +26,8 @@ from test_analysis_finite import (  # noqa: E402
     unlabelled_numbers,
 )
 
-from mdb.analysis import explain  # noqa: E402
 from mdb.analysis.numerics import finite  # noqa: E402
+from mdb.analysis.predict import explain  # noqa: E402
 from mdb.engine.ports import PortEdit, program_for  # noqa: E402
 from mdb.engine.run import Run  # noqa: E402
 

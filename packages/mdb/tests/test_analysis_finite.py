@@ -18,8 +18,8 @@ pytest.importorskip("transformers")
 
 from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
 
-from mdb.analysis.explain import capture_row  # noqa: E402
 from mdb.analysis.numerics import finite  # noqa: E402
+from mdb.analysis.predict.explain import capture_row  # noqa: E402
 from mdb.engine.ports import PortEdit  # noqa: E402
 
 CASES = [(family, dtype) for family in ("qwen2", "qwen3", "llama", "mistral")

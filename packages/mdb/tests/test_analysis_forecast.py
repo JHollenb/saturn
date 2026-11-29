@@ -11,7 +11,7 @@ import pytest
 pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis import forecast  # noqa: E402
+from mdb.analysis.predict import forecast  # noqa: E402
 from mdb.core.pointers import AUTHORITIES, MAX_RECORD_BYTES  # noqa: E402
 from mdb.core.records import verify_record  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402

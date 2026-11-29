@@ -7,8 +7,8 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 import mdb  # noqa: E402
-from mdb.analysis.explain import explain_margin  # noqa: E402
 from mdb.analysis.numerics import units  # noqa: E402
+from mdb.analysis.predict.explain import explain_margin  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 
 PROMPT = [1, 5, 9, 3, 6, 2]

@@ -17,8 +17,8 @@ pytest.importorskip("transformers")
 
 from mdb.analysis import circuit_map as cm  # noqa: E402
 from mdb.analysis import symbols  # noqa: E402
-from mdb.analysis.forecast import Margin, Refusal  # noqa: E402
 from mdb.analysis.numerics import summary  # noqa: E402
+from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
 from mdb.analysis.reads import layer_module  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 

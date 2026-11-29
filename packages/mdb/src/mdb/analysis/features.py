@@ -37,8 +37,8 @@ from typing import Any
 
 from mdb.engine.breakpoints import Condition, ConditionError
 
-from .forecast import Refusal
 from .numerics.finite import f64
+from .predict.forecast import Refusal
 
 _ADDRESS = re.compile(r"^feature\[(\d+)\]@(?:t(\d+)\.L(\d+)\.h|cache\.L(\d+)\.v\[kv(\d+),row=(\d+)\])$")
 FUNCTIONS = ("best_feature", "content")

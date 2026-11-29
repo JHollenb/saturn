@@ -180,11 +180,10 @@ log("SAEs ready")
 # The loop over items is a plain `for`.
 
 # %%
+from mdb.analysis import Margin, margin_floor, symbols
 from mdb.analysis import circuit_map as cm
-from mdb.analysis import margin_floor, symbols
 from mdb.analysis.branches import edit
 from mdb.analysis.components import component_binding, component_table
-from mdb.analysis.forecast import Margin
 from mdb.analysis.symbols import Binding, Candidates
 
 CARRIER = cm.Slot("carrier", "carrier", "R_argmax", layers=(CL,), kv=(CG,), rule_layer=CL,

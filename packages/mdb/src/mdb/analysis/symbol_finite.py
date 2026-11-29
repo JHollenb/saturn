@@ -38,7 +38,6 @@ from __future__ import annotations
 import itertools
 from typing import Any
 
-from .forecast import Margin, Refusal
 from .numerics.finite import (
     EXACT,
     LOCAL,
@@ -51,6 +50,7 @@ from .numerics.finite import (
     swiglu_finite_split,
     transport_finite_split,
 )
+from .predict.forecast import Margin, Refusal
 from .reads import head_mix, layer_module
 
 MAX_BINDINGS = 12
@@ -227,7 +227,7 @@ def adjoints(run: Any, reader: Any) -> list[Any]:
     entering layer ``l`` (``l = L``: the final state). ``explain.consumer_gradient`` (model-dtype
     autograd, past K/V fixed, on a fresh session of the same tokens) for ``l < L``; the float64
     RMS-readout gradient ``c - rho_0^2/d (c . h) h`` for ``l = L``. Margins only."""
-    from .explain import consumer_gradient
+    from .predict.explain import consumer_gradient
 
     if not isinstance(reader.target, Margin):
         raise Refusal("the adjoint column needs a margin consumer M[a,b]")

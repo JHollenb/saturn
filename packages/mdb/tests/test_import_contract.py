@@ -137,7 +137,7 @@ def test_the_only_marked_upward_import_is_the_repl_convenience():
 def test_engine_modules_are_found():
     engine = _engine_modules()
     assert {"mdb", "mdb.cli", "mdb.core.project_read", "mdb.serve.app",
-            "mdb.analysis.explain"} <= set(engine)
+            "mdb.analysis.predict.explain"} <= set(engine)
     assert all(_layer(m) is not None for m in engine)
 
 

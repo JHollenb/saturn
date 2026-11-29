@@ -46,7 +46,7 @@ def test_stability_marks_within_k_floors_kernel_sensitive_and_names_the_path():
 
 def test_judge_keeps_its_verdict_and_adds_stability_and_kernel_path():
     torch = pytest.importorskip("torch")
-    from mdb.analysis import supplied
+    from mdb.analysis.predict import supplied
 
     record = {"id": "r", "body": {"supplied": {"value": -0.75}}}
     # magnitude 10 in bf16: spacing 0.0625, floor 0.125
@@ -63,7 +63,7 @@ def test_judge_keeps_its_verdict_and_adds_stability_and_kernel_path():
 def test_verify_marks_a_margin_forecast_with_its_stability_and_kernel_path():
     pytest.importorskip("torch")
     pytest.importorskip("transformers")
-    from mdb.analysis import forecast
+    from mdb.analysis.predict import forecast
     from mdb.ops.debugger import open_tiny
 
     run = open_tiny("qwen3", "bf16").run([1, 5, 9, 3])

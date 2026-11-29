@@ -47,10 +47,10 @@ from mdb.core.kinds import CIRCUIT, procedure
 from mdb.core.pointers import RecordError, check_bounded
 from mdb.core.records import num, seal_record
 
-from .forecast import Margin, Refusal, run_session_id
 from .numerics.accumulation import accumulation
 from .numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
-from .propagate import Edit
+from .predict.forecast import Margin, Refusal, run_session_id
+from .predict.propagate import Edit
 from .reads import (
     claim,
     computed,
@@ -415,7 +415,7 @@ def _stream(run: Any, reader: Any) -> tuple[Any, list[tuple[str, Any, dict]]]:
     its native operands, i.e. without any edit of that port); ``edits`` one ``(address,
     displacement, info)`` per residual port an edit wrote (``h`` of a later layer, ``r``,
     ``h_out``): the native value minus that add (or, for ``h``, minus ``h_out`` before it)."""
-    from .explain import _half_ulp
+    from .predict.explain import _half_ulp
 
     row = reader.row
     last = run.adapter.layers - 1
@@ -450,7 +450,7 @@ def top_gap(run: Any, reader: Any, gap: Any) -> list[Node]:
     """The consumer minus its depth-1 terms: an ``edit`` node per edited residual port and the
     bounded remainder (residual-add rounding; for a margin or logit also the final norm and
     the head, as ``explain_margin`` bounds them)."""
-    from .explain import _head_bound, _ulp
+    from .predict.explain import _head_bound, _ulp
 
     bound, edits = _stream(run, reader)
     nodes = []

@@ -29,9 +29,20 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from .forecast import Refusal
-from .rows import (LETTERS, Trace, _check_partition, _masks, consumer_backs, crop_to,
-                   decoder_parts, head_groups, letter_logits, letter_setup, rho_of)
+from .predict.forecast import Refusal
+from .rows import (
+    LETTERS,
+    Trace,
+    _check_partition,
+    _masks,
+    consumer_backs,
+    crop_to,
+    decoder_parts,
+    head_groups,
+    letter_logits,
+    letter_setup,
+    rho_of,
+)
 
 ARMS = ("native", "M2", "M3", "CM1")
 

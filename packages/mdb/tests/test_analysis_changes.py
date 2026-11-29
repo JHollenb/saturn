@@ -6,8 +6,8 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb.analysis.changes import explain_changes  # noqa: E402
-from mdb.analysis.forecast import Margin, Refusal  # noqa: E402
-from mdb.analysis.propagate import state_digest  # noqa: E402
+from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.predict.propagate import state_digest  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
 
@@ -76,7 +76,7 @@ def test_refuse_unaligned_inputs_and_direct_intermediate_edits():
 
 
 def test_forecast_writer_runs_before_native_and_failure_prevents_release(monkeypatch):
-    from mdb.analysis import propagate
+    from mdb.analysis.predict import propagate
     from mdb.core.records import verify_record
 
     dbg = open_tiny("qwen2", "fp32")
@@ -113,7 +113,7 @@ def test_forecast_writer_runs_before_native_and_failure_prevents_release(monkeyp
 def test_forecasts_refuse_a_run_with_active_holds():
     """Issue DC5 (measured): under a hold the whatif prediction was the free continuation's
     bit for bit while the native change differed; forecasts on a held run are refused."""
-    from mdb.analysis import forecast, propagate
+    from mdb.analysis.predict import forecast, propagate
 
     dbg = open_tiny("qwen2", "fp32")
     base = dbg.run([1, 5, 9, 3], name="base")

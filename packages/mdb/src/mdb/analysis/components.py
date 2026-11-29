@@ -43,8 +43,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from .forecast import Refusal
 from .numerics.finite import EXACT, MEASURED, f64, num
+from .predict.forecast import Refusal
 from .symbols import Binding, Candidates, content, readout_basis
 
 _CELL = re.compile(r"^cache\.L(\d+)\.v\[kv(\d+),row=(\d+)\]$")

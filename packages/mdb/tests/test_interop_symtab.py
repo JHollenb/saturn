@@ -41,7 +41,7 @@ def test_cell_and_read_names_index_the_same_values_in_tl_and_nnsight(family):
     pytest.importorskip("nnsight")
     import mdb
     from mdb.analysis import symbols
-    from mdb.analysis.forecast import Margin
+    from mdb.analysis.predict.forecast import Margin
     from mdb.engine.models import tiny_model
     from mdb.interop import names, nn, tl
 
@@ -94,7 +94,7 @@ def test_cell_and_read_names_index_the_same_values_in_tl_and_nnsight(family):
 def test_feature_bindings_carry_saelens_ids_that_saelens_agrees_with(tmp_path):
     pytest.importorskip("sae_lens")
     from mdb.analysis import sae, symbols
-    from mdb.analysis.forecast import Margin
+    from mdb.analysis.predict.forecast import Margin
     from mdb.ops.debugger import open_tiny
 
     debugger = open_tiny("qwen3", "fp32")
@@ -151,7 +151,7 @@ def test_pyvene_specs_collect_the_tensors_mdb_reads():
     model.layers[l].output / block_input, unit pos) collects mdb's value, with the Qwen3 shim."""
     pytest.importorskip("pyvene")
     from mdb.analysis import symbols
-    from mdb.analysis.forecast import Margin
+    from mdb.analysis.predict.forecast import Margin
     from mdb.interop import names, pyvene_names
 
     warnings.filterwarnings("ignore")

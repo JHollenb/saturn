@@ -27,7 +27,7 @@ import saturn_pub  # noqa: E402
 
 import mdb  # noqa: E402
 from mdb.analysis.branches import edit  # noqa: E402
-from mdb.analysis.forecast import Margin  # noqa: E402
+from mdb.analysis.predict.forecast import Margin  # noqa: E402
 from mdb.engine import checkpoint as states  # noqa: E402
 from mdb.engine import core_file  # noqa: E402
 from mdb.engine.models import cast_weights, tiny_model  # noqa: E402
@@ -686,8 +686,8 @@ def test_records_sealed_from_python_on_a_checkpoint_run_carry_custody(dbg, saved
     """Records sealed through the Python API (no op dispatch) about a run rooted at a
     checkpoint carry ``custody.from_checkpoint`` (the sealer names the run): Branches.seal,
     each, Pool, forecast, whatif, trace, sweep; a run of the prompt adds nothing."""
-    from mdb.analysis import forecast
-    from mdb.analysis.propagate import Edit, whatif
+    from mdb.analysis.predict import forecast
+    from mdb.analysis.predict.propagate import Edit, whatif
     from mdb.analysis.rows import row_table
     from mdb.core import custody
     from mdb.ops.sweep import sweep

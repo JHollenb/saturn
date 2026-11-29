@@ -17,7 +17,7 @@ pytest.importorskip("transformers")
 
 import mdb  # noqa: E402
 from mdb.analysis import symbols  # noqa: E402
-from mdb.analysis.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
 from mdb.analysis.reads import head_mask, readout  # noqa: E402
 from mdb.core import index  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402

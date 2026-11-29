@@ -71,7 +71,7 @@ def test_loaded_basis_metadata_survives_into_sealed_component_table(tmp_path):
     torch = pytest.importorskip("torch")
     from mdb import open_tiny
     from mdb.analysis import sae, symbols
-    from mdb.analysis.forecast import Margin
+    from mdb.analysis.predict.forecast import Margin
     from mdb.core.records import verify_record
 
     dbg = open_tiny("qwen3", "fp32", project=False)

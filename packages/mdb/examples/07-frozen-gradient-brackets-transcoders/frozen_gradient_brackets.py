@@ -115,8 +115,7 @@ log(f"model loaded: {NL} layers, d_model {dbg.adapter.hidden_size}")
 # mdb object, so it stays as three lines of plain Python.
 
 # %%
-from mdb.analysis import components, f64, sae
-from mdb.analysis.forecast import Margin
+from mdb.analysis import Margin, components, f64, sae
 from mdb.analysis.reads import readout
 
 TSET = sae.open_transcoders("lowl0", TC_DIR, layers=LAYERS, cache=len(LAYERS))
@@ -174,7 +173,7 @@ def nominate(nat, last, consumer, item):
 # %%
 import nnsight
 
-from mdb.analysis import supplied
+from mdb.analysis.predict import supplied
 from mdb.engine.holds import rms_scale
 from mdb.interop import names, nn
 

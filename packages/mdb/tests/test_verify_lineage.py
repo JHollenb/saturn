@@ -9,7 +9,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 import mdb  # noqa: E402
-from mdb.analysis import forecast, propagate  # noqa: E402
+from mdb.analysis.predict import forecast, propagate  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.engine.run import _RECEIPTS  # noqa: E402
 from mdb.ops import dispatch  # noqa: E402

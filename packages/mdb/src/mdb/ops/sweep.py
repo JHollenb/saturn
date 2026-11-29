@@ -217,7 +217,7 @@ def _sweep_one(ctx: Any, port: str, rows: str | None, layers: str | None, origin
                consumer: str, top: int, max_calls: int = MAX_LAYER_CALLS) -> dict[str, Any]:
     from mdb.analysis.compare import _guard, consumer_stop, consumer_value, restore_exactly
     from mdb.analysis.donors import informative
-    from mdb.analysis.forecast import Logit, Margin, Refusal
+    from mdb.analysis.predict.forecast import Logit, Margin, Refusal
 
     from .predict import build_edit, parse_consumer, session_digest
 
@@ -407,7 +407,7 @@ def _record(ctx: Any, run: Any, donor: Any, out: dict[str, Any], pointer: dict[s
     """The sweep as one ``sweep`` record: no array inline (the table is the blob ``pointer``;
     rows and layers as half-open spans), the procedure of both runs, no wall clock (a record id
     is the same for the same sweep, REPL or server)."""
-    from mdb.analysis.forecast import run_session_id
+    from mdb.analysis.predict.forecast import run_session_id
     from mdb.core.kinds import procedure
     from mdb.core.records import num, seal_record
 

@@ -16,7 +16,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 import mdb  # noqa: E402
-from mdb.analysis.forecast import NOT_INFORMATIVE  # noqa: E402
+from mdb.analysis.predict.forecast import NOT_INFORMATIVE  # noqa: E402
 from mdb.core import index  # noqa: E402
 from mdb.core.bounded import load_json  # noqa: E402
 from mdb.core.records import verify_record  # noqa: E402
@@ -132,7 +132,7 @@ def test_start_with_prefill_builds_the_session_once(tiny, monkeypatch):
 
 
 def test_forecast_whatif_and_symbol_records_carry_the_split(tmp_path):
-    from mdb.analysis import forecast
+    from mdb.analysis.predict import forecast
 
     debugger = mdb.open_tiny("qwen2", "bf16", project=tmp_path / "p")
     ctx = _ctx(debugger, prefill=2, at="t5.L0.h")

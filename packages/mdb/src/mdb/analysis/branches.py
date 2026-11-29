@@ -70,10 +70,10 @@ from typing import Any, Sequence
 from mdb.core.kinds import BRANCHES, procedure  # noqa: F401 (declares the kind)
 from mdb.core.records import seal_record
 
-from .forecast import Logit, Margin, Refusal, run_session_id
 from .numerics.finite import EXACT, MEASURED, SUPPLIED, f64, num
 from .numerics.stability import MDB_STEPPED, stability
 from .numerics.verdict import magnitude, margin_floor, spacing
+from .predict.forecast import Logit, Margin, Refusal, run_session_id
 
 SCHEMA = "mdb-branches-v1"
 NULL_KINDS = ("random", "self", "answer")

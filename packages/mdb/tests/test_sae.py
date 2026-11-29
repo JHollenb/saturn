@@ -9,13 +9,13 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
+from test_ops_predict import unlabelled  # noqa: E402
+
 from mdb.analysis import sae  # noqa: E402
-from mdb.analysis.forecast import Margin  # noqa: E402
+from mdb.analysis.predict.forecast import Margin  # noqa: E402
 from mdb.analysis.reads import readout  # noqa: E402
 from mdb.ops import Refused, dispatch  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
-
-from test_ops_predict import unlabelled  # noqa: E402
 
 PROMPT = [1, 5, 9, 3]
 K, F = 6, 64

@@ -10,7 +10,7 @@ pytest.importorskip("transformers")
 from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
 from test_engine_ports import PROMPT, build_model  # noqa: E402
 
-from mdb.analysis.forecast import Refusal  # noqa: E402
+from mdb.analysis.predict.forecast import Refusal  # noqa: E402
 from mdb.analysis.sweep import Cell, cell_sweep  # noqa: E402
 from mdb.engine import Run  # noqa: E402
 

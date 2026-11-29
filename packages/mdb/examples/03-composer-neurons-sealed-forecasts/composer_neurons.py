@@ -83,10 +83,10 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 import mdb
-from mdb.analysis import supplied
+from mdb.analysis import Margin
 from mdb.analysis.branches import edit
-from mdb.analysis.forecast import Margin
 from mdb.analysis.numerics import verdict
+from mdb.analysis.predict import supplied
 from mdb.interop import names, nn
 
 tok = AutoTokenizer.from_pretrained(str(MODEL), local_files_only=True)

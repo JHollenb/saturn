@@ -17,8 +17,8 @@ from typing import Any
 
 from mdb.core.bounded import keep_indices, load_json, put_json
 
-from .numerics import finite
-from .numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64, f64_at, num
+from ..numerics import finite
+from ..numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64, f64_at, num
 
 _RUN_STOPS = ("logits", "sample")
 # Edits at these ports change the residual stream at a layer boundary; explain_margin books them as
@@ -625,7 +625,7 @@ def explain_margin(source: Any, a: int, b: int, *, first_order: bool = False,
     diff = f64_at(weight, a) - f64_at(weight, b)
     stream_dtype = caps.ports[0]["h"].dtype
     bound_rr = float(rho) * _stream_rounding_bound(caps, originals, c)
-    from .numerics.accumulation import accumulation
+    from ..numerics.accumulation import accumulation
 
     head_bound, head_premises = _head_bound(caps, weight, head_bias, a, b,
                                             accumulation(caps.adapter, caps.logits.dtype))
@@ -722,7 +722,7 @@ def explain_margin(source: Any, a: int, b: int, *, first_order: bool = False,
     if first_order:
         out["first_order"] = _first_order(caps, a, b, result, components)
     if units:
-        from .numerics.units import swiglu_units
+        from ..numerics.units import swiglu_units
 
         out["mlp_units"] = swiglu_units(caps, rho, c, top=units)
     return out

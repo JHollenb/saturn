@@ -60,9 +60,9 @@ from mdb.core.kinds import CIRCUIT_TEST, procedure
 from mdb.core.pointers import RecordError, check_bounded
 from mdb.core.records import num, seal_record
 
-from .forecast import Logit, Margin, Refusal, run_session_id
 from .numerics.finite import EXACT, MEASURED, f64
-from .propagate import Edit
+from .predict.forecast import Logit, Margin, Refusal, run_session_id
+from .predict.propagate import Edit
 from .reads import layer_module
 
 SCHEMA = "mdb-circuit-test-v1"
@@ -454,7 +454,7 @@ def test(run: Any, circuit: Any, reference: Any, *, session_id: str | None = Non
     ``reference`` is another ``Run`` (``name`` names it) or, with ``prompts`` (item name, token
     ids) and ``reference=None``, the mean over a prompt set ``name``. Returns ``{result,
     record}``; the session (and the reference run's) is restored and checked unchanged."""
-    from .propagate import state_digest
+    from .predict.propagate import state_digest
 
     torch = _torch()
     consumer = circuit.consumer

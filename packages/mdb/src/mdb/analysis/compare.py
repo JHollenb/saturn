@@ -27,10 +27,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from .forecast import Logit, Margin, Refusal
 from .numerics.finite import MEASURED, f64
 from .numerics.verdict import decide, magnitude
-from .propagate import Edit, plan, stage, state_digest
+from .predict.forecast import Logit, Margin, Refusal
+from .predict.propagate import Edit, plan, stage, state_digest
 from .reads import claim
 
 

@@ -882,7 +882,7 @@ def circuit(run: Any, reader: Any, split: dict[str, Any], basis: FeatureBasis, *
     from mdb.core.records import num, seal_record
 
     from . import circuits as C
-    from .forecast import Refusal, run_session_id
+    from .predict.forecast import Refusal, run_session_id
     from .reads import claim, size
 
     if not 1 <= top <= 8:

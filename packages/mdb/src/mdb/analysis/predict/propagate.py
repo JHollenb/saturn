@@ -78,6 +78,9 @@ from mdb.core.kinds import WHATIF, procedure
 from mdb.core.pointers import seal_digest
 from mdb.core.records import num, seal_record
 
+from ..numerics.accumulation import bound_state
+from ..numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
+from ..numerics.verdict import FLOOR_SPACINGS, NOT_CONFIRMED, decide, magnitude, spacing
 from .forecast import (
     EMULATION_PREMISE,
     EMULATION_PREMISES,
@@ -93,9 +96,6 @@ from .forecast import (
     stage_checks,
     stage_parting,
 )
-from .numerics.accumulation import bound_state
-from .numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
-from .numerics.verdict import FLOOR_SPACINGS, NOT_CONFIRMED, decide, magnitude, spacing
 
 SCHEMA = "mdb-whatif-v1"
 OPS = ("replace", "add", "scale")
@@ -1377,7 +1377,7 @@ def _prepare(run: Any, edit: Edit, consumer: Any, before_native: Any = None,
     for the full operand list when it is over the record bound (see ``bound_operands``).
     ``shared``: the emulated base chains of one call (``_emulated_base``). ``stages``: report
     the per-stage containment (``_checker``)."""
-    from mdb.analysis.forecast import refuse_held
+    from mdb.analysis.predict.forecast import refuse_held
 
     refuse_held(run)
     p = plan(run, edit, consumer)
@@ -1528,7 +1528,7 @@ def _finish(run: Any, prep: _Prepared, native: dict[str, Any], after: str) -> Wh
     edited_label = native["edited_info"]["authority"] or MEASURED
     base, edited = _scalar(p, native["base"]), _scalar(p, native["edited"])
     change = edited - base
-    from .donors import informative
+    from ..donors import informative
     known = informative(native.get("base_port"), native.get("realised"))
     donors = (1, None if known is None else int(known))
     size = magnitude(p.margin or p.logit, native["base"], native["edited"])

@@ -6,8 +6,8 @@ Run: python hello_tiny.py   (expected output: expected_output.txt next to this f
 """
 
 import mdb
+from mdb.analysis import Margin
 from mdb.analysis.branches import edit
-from mdb.analysis.forecast import Margin
 from mdb.repl.shell import Shell
 
 dbg = mdb.open_tiny("qwen2")              # or mdb.attach(model, tokenizer) for a real model

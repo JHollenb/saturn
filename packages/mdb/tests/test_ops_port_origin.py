@@ -16,7 +16,7 @@ pytest.importorskip("transformers")
 from test_ops_predict import unlabelled  # noqa: E402
 
 import mdb  # noqa: E402
-from mdb.analysis.propagate import state_digest  # noqa: E402
+from mdb.analysis.predict.propagate import state_digest  # noqa: E402
 from mdb.core import recipe as recipes  # noqa: E402
 from mdb.engine import Run  # noqa: E402
 from mdb.engine.ports import tensor_digest  # noqa: E402

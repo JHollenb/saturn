@@ -16,9 +16,9 @@ pytest.importorskip("transformers")
 import mdb  # noqa: E402
 from mdb.analysis import donors, paths  # noqa: E402
 from mdb.analysis.compare import Side, compare  # noqa: E402
-from mdb.analysis.forecast import Margin  # noqa: E402
 from mdb.analysis.liveness import liveness  # noqa: E402
-from mdb.analysis.propagate import Edit, whatif  # noqa: E402
+from mdb.analysis.predict.forecast import Margin  # noqa: E402
+from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
 from mdb.analysis.reads import readout, reads  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.ops import dispatch  # noqa: E402
@@ -180,9 +180,10 @@ def test_whatif_cells_accepts_cache_cells_and_matches_set_cell():
     """Request mdb-donors-whatif-cache-cells: a cache-cell address goes through cell_sweep with
     one arm per donor; each donor's margin equals Run.set_cell on a stepped run, an identity
     donor is uninformative, and the pooled verdict counts donors."""
-    from mdb.engine import Run
     from saturn_pub.adapters.decoder import DecoderAdapter
     from test_engine_ports import PROMPT, build_model
+
+    from mdb.engine import Run
 
     adapter = DecoderAdapter(build_model("qwen2", "fp32"), granularity="operation")
     row = len(PROMPT) - 1

@@ -10,15 +10,16 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis import circuits, explain  # noqa: E402
-from mdb.analysis.forecast import Margin  # noqa: E402
+from mdb.analysis import circuits  # noqa: E402
 from mdb.analysis.numerics.accumulation import (  # noqa: E402
     PREMISE_FAILS,
     U32,
     Accumulation,
     accumulation,
 )
-from mdb.analysis.propagate import Edit, whatif  # noqa: E402
+from mdb.analysis.predict import explain  # noqa: E402
+from mdb.analysis.predict.forecast import Margin  # noqa: E402
+from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
 from mdb.analysis.reads import head_mix, reads  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
@@ -69,7 +70,7 @@ def debugger():
 
 
 def test_whatif_bound_takes_the_reduced_precision_premise_under_cuda(debugger, monkeypatch):
-    from mdb.analysis import forecast
+    from mdb.analysis.predict import forecast
 
     run = debugger.run(PROMPT)
     run.until("t3.L0.h")
@@ -94,9 +95,9 @@ def test_whatif_bound_takes_the_reduced_precision_premise_under_cuda(debugger, m
 def no_gamma(monkeypatch):
     """Every analysis module sees an accumulation with no ``gamma_n`` for any sum (``u = 1``):
     the tiny models are too narrow (n u < 1 at bf16) to reach the refusal on their own."""
-    from mdb.analysis import forecast
     from mdb.analysis import reads as reads_module
     from mdb.analysis.numerics import accumulation as module
+    from mdb.analysis.predict import forecast
 
     coarse = Accumulation(1.0, "test premise: partial sums at u = 1", reduced=True)
     for target in (module, forecast, reads_module, circuits):
@@ -209,7 +210,7 @@ def test_adapter_records_the_measurement_in_its_numeric_scope(monkeypatch):
 
 
 def test_whatif_bound_prints_the_measured_premise(debugger, monkeypatch):
-    from mdb.analysis import forecast
+    from mdb.analysis.predict import forecast
 
     run = debugger.run(PROMPT)
     run.until("t3.L0.h")

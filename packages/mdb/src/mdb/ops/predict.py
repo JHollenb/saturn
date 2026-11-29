@@ -3,17 +3,17 @@
 They replace the A5 slots of ``builtin`` (``register(..., replace=True)``). Import is
 torch-free; each op imports the analysis layer when it runs.
 
-- ``explain ADDR``: the exact accounting of a margin ``M[a,b]`` (``analysis.explain.
+- ``explain ADDR``: the exact accounting of a margin ``M[a,b]`` (``analysis.predict.explain.
   explain_margin``) or of one port (``explain_port``) of the row the cursor is at the
   ``logits``/``sample`` of.
 - ``forecast [ADDR|M[a,b]]``: seal a prediction of the next stop (or of a later stop of the
-  cursor's row, or a margin) from values at the cursor (``analysis.forecast.seal``).
+  cursor's row, or a margin) from values at the cursor (``analysis.predict.forecast.seal``).
 - ``verify [IDS]``: compare the open forecasts whose target the cursor has passed with the
-  native values (``analysis.forecast.verify``).
+  native values (``analysis.predict.forecast.verify``).
 - ``whatif ADDR=EXPR [replace|add|scale|mix DOSE] consumer=C``: predicted, then natively
   measured change of a consumer under one edit, the session left exactly where it was
-  (``analysis.propagate.whatif``). ADDR may be a state cell ``cache.L<i>.k|v[kv,row,d]``; EXPR
-  may be ``ORIGIN:ADDR`` (a value of another run) for a port and a cell alike.
+  (``analysis.predict.propagate.whatif``). ADDR may be a state cell ``cache.L<i>.k|v[kv,row,d]``;
+  EXPR may be ``ORIGIN:ADDR`` (a value of another run) for a port and a cell alike.
 
 Assignments (``parse_assignment``, no ``eval``): ``ADDR = EXPR``, ``ADDR += X`` (add X),
 ``ADDR -= X`` (add -X), ``ADDR *= X`` (scale X), ``ADDR /= X`` (scale by the float64 1/X, which
@@ -69,7 +69,7 @@ def _token_id(ctx, text: str) -> int:
 
 
 def _margin(ctx, text: str):
-    from mdb.analysis.forecast import Margin
+    from mdb.analysis.predict.forecast import Margin
 
     match = _MARGIN.fullmatch(text.strip())
     if match is None:
@@ -100,7 +100,7 @@ def _whole_stop(ctx, text: str, verb: str) -> str:
 
 
 def _explain(ctx, address, units=0):
-    from mdb.analysis import explain as explain_mod
+    from mdb.analysis.predict import explain as explain_mod
 
     run = ctx.run
     row = int(_ROW.match(run.where)["row"])
@@ -140,7 +140,7 @@ def _explain(ctx, address, units=0):
 
 
 def _forecast(ctx, target):
-    from mdb.analysis import forecast
+    from mdb.analysis.predict import forecast
 
     if target is None:
         chosen = None
@@ -157,7 +157,7 @@ def _forecast(ctx, target):
 
 
 def _verify(ctx, ids):
-    from mdb.analysis import forecast
+    from mdb.analysis.predict import forecast
 
     entries = forecast.ledger(ctx.run)
     unknown = [i for i in ids or () if i not in entries]
@@ -173,7 +173,7 @@ def _verify(ctx, ids):
 def session_digest(ctx) -> str:
     """What ``whatif`` must leave unchanged at the debugger level: the run's state digest,
     breakpoints and watches, displays, focus and named checkpoints."""
-    from mdb.analysis.propagate import state_digest
+    from mdb.analysis.predict.propagate import state_digest
 
     return seal_digest({
         "run": state_digest(ctx.run),
@@ -189,7 +189,7 @@ def build_edit(ctx, target: str, value: Any, op: str, dose: float | None = None)
     becomes a mask over it; a value is a scalar, the value at another computed address of this
     run, or ``ORIGIN:ADDR``, a value of another run). A state cell (``cache.L<i>.k|v[...]``):
     ``builtin.cell_request`` (ops ``replace|add|scale|mix``, values also ``ORIGIN:ADDR``)."""
-    from mdb.analysis.propagate import Edit
+    from mdb.analysis.predict.propagate import Edit
 
     found = resolve_target(ctx, target)
     if found.cell is not None:
@@ -208,7 +208,7 @@ def build_edit(ctx, target: str, value: Any, op: str, dose: float | None = None)
 
 def parse_consumer(ctx, text: str):
     """A whatif/compare consumer: a margin ``M[a,b]``, a logit ``logits[i]`` or a whole stop."""
-    from mdb.analysis.forecast import Logit
+    from mdb.analysis.predict.forecast import Logit
 
     margin = _margin(ctx, text)
     if margin is not None:
@@ -297,7 +297,7 @@ def split_assignment(target: str, value: Any) -> tuple[str, Any]:
 
 
 def _whatif(ctx, target, value, op, consumer, dose=None, path=False):
-    from mdb.analysis import forecast, propagate
+    from mdb.analysis.predict import forecast, propagate
 
     address, value = split_assignment(target, value)
     edit = build_edit(ctx, address, value, op, dose)

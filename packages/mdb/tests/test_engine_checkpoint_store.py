@@ -19,7 +19,7 @@ import saturn_pub  # noqa: E402
 
 import mdb  # noqa: E402
 from mdb.analysis.branches import edit  # noqa: E402
-from mdb.analysis.forecast import Margin  # noqa: E402
+from mdb.analysis.predict.forecast import Margin  # noqa: E402
 from mdb.core import checkpoint_store as stores  # noqa: E402
 from mdb.core import settings  # noqa: E402
 from mdb.engine import checkpoint as states  # noqa: E402

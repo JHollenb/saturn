@@ -13,7 +13,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb.analysis import subspace, symbols  # noqa: E402
-from mdb.analysis.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 
 PROMPT = [1, 5, 9, 3, 7]
