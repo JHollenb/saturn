@@ -32,7 +32,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from ..numerics.finite import MEASURED, num
+from ..numerics.labels import MEASURED, num
 
 RULE = ("path-diverged when the argmax over sources of any downstream p row (heads x rows >= the "
         "edit row x layers the edit reaches) differs between the base and the edited run; rows "

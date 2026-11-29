@@ -36,7 +36,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from .finite import EXACT, MEASURED, SUPPLIED
+from .labels import EXACT, MEASURED, SUPPLIED
 
 EFFECT = "effect"
 NO_EFFECT = "no effect"

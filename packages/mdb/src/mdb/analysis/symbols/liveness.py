@@ -51,7 +51,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from ..measure.donors import pooled
-from ..numerics.finite import MEASURED, SUPPLIED, num
+from ..numerics.labels import MEASURED, SUPPLIED, num
 from ..predict.forecast import Logit, Margin, Refusal
 from .rows import crop_to
 

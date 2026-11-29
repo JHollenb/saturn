@@ -39,18 +39,8 @@ import itertools
 from typing import Any
 
 from ..measure.reads import head_mix, layer_module
-from ..numerics.finite import (
-    EXACT,
-    LOCAL,
-    MEASURED,
-    SUPPLIED,
-    f64,
-    mobius,
-    mobius_inverse,
-    num,
-    swiglu_finite_split,
-    transport_finite_split,
-)
+from ..numerics.finite import mobius, mobius_inverse, swiglu_finite_split, transport_finite_split
+from ..numerics.labels import EXACT, LOCAL, MEASURED, SUPPLIED, f64, num
 from ..predict.forecast import Margin, Refusal
 
 MAX_BINDINGS = 12

@@ -79,7 +79,7 @@ from mdb.core.pointers import seal_digest
 from mdb.core.records import num, seal_record
 
 from ..numerics.accumulation import bound_state
-from ..numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
+from ..numerics.labels import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
 from ..numerics.verdict import FLOOR_SPACINGS, NOT_CONFIRMED, decide, magnitude, spacing
 from .forecast import (
     EMULATION_PREMISE,

@@ -39,7 +39,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from ..numerics import summary as summ
-from ..numerics.finite import f64
+from ..numerics.labels import f64
 from ..predict.forecast import Refusal
 from .table import Binding, Candidates, declare, declared
 

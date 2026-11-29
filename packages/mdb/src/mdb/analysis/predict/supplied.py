@@ -21,7 +21,7 @@ from typing import Any
 from mdb.core.kinds import SUPPLIED_FORECAST, procedure
 from mdb.core.records import seal_record
 
-from ..numerics.finite import EXACT, LOCAL, MEASURED, SUPPLIED, num
+from ..numerics.labels import EXACT, LOCAL, MEASURED, SUPPLIED, num
 from .forecast import Refusal, run_session_id
 
 SCHEMA = "mdb-supplied-forecast-v1"

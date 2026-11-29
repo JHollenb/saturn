@@ -91,7 +91,7 @@ def graph_edges(source: Any, *, min_abs: float = 0.0) -> list[dict[str, Any]]:
     """Every nonzero edge (``|weight| > min_abs``) as ``{src, dst, weight, edge}``: the
     endpoints as foreign names, the weight ``supplied`` by circuit-tracer, ``edge`` the
     ``circuit_map.Edge`` over the node ids."""
-    from mdb.analysis.numerics.finite import SUPPLIED, num
+    from mdb.analysis.numerics.labels import SUPPLIED, num
     from mdb.analysis.symbols.circuit_map import Edge
 
     graph = read_graph(source)
@@ -115,7 +115,7 @@ def _frozen(run: Any, rows: int) -> dict[str, Any]:
     norm scale; ``n`` and ``m`` for the error nodes. float64."""
     import torch
 
-    from mdb.analysis.numerics.finite import f64
+    from mdb.analysis.numerics.labels import f64
 
     model = run.adapter.model
     eps = float(model.config.rms_norm_eps)
@@ -155,7 +155,7 @@ def direct_effects(run: Any, graph: Any, transcoders: dict[str, list[Any]], *,
     edges into a logit sum to its demeaned native value. Qwen2/Qwen3/Llama layout."""
     import torch
 
-    from mdb.analysis.numerics.finite import f64
+    from mdb.analysis.numerics.labels import f64
 
     graph = read_graph(graph)
     named = nodes(graph)
@@ -235,7 +235,7 @@ def compare(supplied: Any, exact: Any, *, floor: float = 0.0) -> dict[str, Any]:
     agreement, and the ratio of their Frobenius norms (all ``measured``)."""
     import torch
 
-    from mdb.analysis.numerics.finite import MEASURED, num
+    from mdb.analysis.numerics.labels import MEASURED, num
 
     a, b = supplied.double().reshape(-1), exact.double().reshape(-1)
     keep = (a.abs() > floor) | (b.abs() > floor)

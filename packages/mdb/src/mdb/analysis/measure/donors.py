@@ -25,7 +25,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from ..numerics.finite import MEASURED, SUPPLIED, num
+from ..numerics.labels import MEASURED, SUPPLIED, num
 
 EFFECT, NO_EFFECT, UNRESOLVED = "effect", "no effect", "unresolved"
 RULE = ("pooled over donors: effect when >= 1 donor has an effect; no effect when every donor "

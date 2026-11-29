@@ -79,7 +79,7 @@ from ..measure.reads import (
     source_label,
     unit_roundoff,
 )
-from ..numerics.finite import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
+from ..numerics.labels import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
 from ..predict.forecast import Margin, Refusal, run_session_id
 
 SCHEMA = "mdb-symbol-table-v1"

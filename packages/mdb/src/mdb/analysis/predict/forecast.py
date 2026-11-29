@@ -44,7 +44,7 @@ from mdb.core.records import num, seal_record
 
 from ..numerics import verdict as _verdict
 from ..numerics.accumulation import PREMISE_FAILS, accumulation, bound_state
-from ..numerics.finite import BOUND, EXACT, MEASURED, f64
+from ..numerics.labels import BOUND, EXACT, MEASURED, f64
 from .explain import _readout_refusal, _rope_refusal
 
 SCHEMA = "mdb-forecast-v1"

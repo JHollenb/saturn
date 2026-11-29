@@ -43,7 +43,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..numerics.finite import EXACT, MEASURED, f64, num
+from ..numerics.labels import EXACT, MEASURED, f64, num
 from ..predict.forecast import Refusal
 from .table import Binding, Candidates, content, readout_basis
 

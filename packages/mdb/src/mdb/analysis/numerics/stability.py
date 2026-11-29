@@ -29,7 +29,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .finite import MEASURED, SUPPLIED, num
+from .labels import MEASURED, SUPPLIED, num
 
 STABLE_FLOORS = 4.0
 STABLE = "stable"

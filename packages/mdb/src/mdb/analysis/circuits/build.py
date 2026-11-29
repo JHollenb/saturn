@@ -58,7 +58,7 @@ from ..measure.reads import (
     unit_roundoff,
 )
 from ..numerics.accumulation import accumulation
-from ..numerics.finite import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
+from ..numerics.labels import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
 from ..predict.forecast import Margin, Refusal, run_session_id
 from ..predict.propagate import Edit
 

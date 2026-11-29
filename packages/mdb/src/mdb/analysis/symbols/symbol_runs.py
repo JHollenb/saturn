@@ -54,7 +54,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Any
 
-from ..numerics.finite import EXACT, LOCAL, MEASURED, SUPPLIED, f64, num
+from ..numerics.labels import EXACT, LOCAL, MEASURED, SUPPLIED, f64, num
 from ..predict.forecast import Margin, Refusal
 
 SEGMENTS = 16          # envelope segments listed in a report (the rest counted)

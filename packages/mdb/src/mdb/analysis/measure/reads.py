@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..numerics.accumulation import FP32_PREMISE, Accumulation, accumulation
-from ..numerics.finite import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
+from ..numerics.labels import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
 from ..numerics.verdict import EFFECT, NO_EFFECT
 from ..predict.forecast import Logit, Margin, Refusal
 

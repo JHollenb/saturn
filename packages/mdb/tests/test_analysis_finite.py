@@ -18,7 +18,10 @@ pytest.importorskip("transformers")
 
 from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
 
-from mdb.analysis.numerics import finite  # noqa: E402
+from mdb.analysis.numerics import (
+    finite,  # noqa: E402
+    labels,  # noqa: E402
+)
 from mdb.analysis.predict.explain import capture_row  # noqa: E402
 from mdb.engine.ports import PortEdit  # noqa: E402
 
@@ -1085,7 +1088,7 @@ def test_catalogue_p04_owns_the_rope_identities_and_p26_is_not_implemented():
 def test_num_fallback_validates_like_records_num(monkeypatch):
     from mdb.core import records
 
-    monkeypatch.setattr(finite, "_RECORD_NUM", [None])  # force the local fallback
+    monkeypatch.setattr(labels, "_RECORD_NUM", [None])  # force the local fallback
     cases = [(3, "supplied"), (2.5, "measured"), (True, "measured"), (float("nan"), "measured"),
              (float("inf"), "measured"), ("1", "measured"), (1.0, "guess")]
     for value, authority in cases:
@@ -1097,8 +1100,8 @@ def test_num_fallback_validates_like_records_num(monkeypatch):
         else:
             assert finite.num(value, authority, "P19") == want
             assert type(finite.num(value, authority)["value"]) is type(want["value"])
-    assert tuple(records.AUTHORITIES) == finite.AUTHORITIES or set(records.AUTHORITIES) == set(
-        finite.AUTHORITIES)
+    assert tuple(records.AUTHORITIES) == labels.AUTHORITIES or set(records.AUTHORITIES) == set(
+        labels.AUTHORITIES)
 
 
 def test_import_is_torch_free_and_catalogue_listable():

@@ -61,7 +61,7 @@ from mdb.core.pointers import RecordError, check_bounded
 from mdb.core.records import num, seal_record
 
 from ..measure.reads import layer_module
-from ..numerics.finite import EXACT, MEASURED, f64
+from ..numerics.labels import EXACT, MEASURED, f64
 from ..predict.forecast import Logit, Margin, Refusal, run_session_id
 from ..predict.propagate import Edit
 

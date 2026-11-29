@@ -8,6 +8,8 @@ The numbers themselves are pinned by the module tests and the REPL goldens.
 """
 
 import gc
+import importlib
+import pkgutil
 import sys
 import weakref
 
@@ -16,6 +18,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
+import mdb.analysis  # noqa: E402
 from mdb.analysis.circuits import build as circuits  # noqa: E402
 from mdb.analysis.measure import compare, reads  # noqa: E402
 from mdb.analysis.measure.reads import layer_module  # noqa: E402
@@ -30,7 +33,11 @@ from mdb.ops.debugger import attach, open_tiny  # noqa: E402
 PROMPT = [1, 5, 9, 3]
 V = 101  # no other dimension of the model is 101: a full-vocabulary tensor is recognisable
 MARGIN = Margin(3, 4, 9)
-MODULES = (finite, forecast, propagate, explain, reads, circuits, symbols, compare)
+# every analysis module that binds f64 (each holds its own binding, so each is patched)
+MODULES = tuple(
+    module for module in (importlib.import_module(info.name) for info in
+                          pkgutil.walk_packages(mdb.analysis.__path__, "mdb.analysis."))
+    if callable(getattr(module, "f64", None)))
 
 
 @pytest.fixture(scope="module")

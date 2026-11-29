@@ -16,7 +16,7 @@ safetensors = pytest.importorskip("safetensors.torch")
 
 from mdb.analysis.features import sae
 from mdb.analysis.features import watch as features  # noqa: E402
-from mdb.analysis.numerics.finite import f64  # noqa: E402
+from mdb.analysis.numerics.labels import f64  # noqa: E402
 from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
 from mdb.analysis.symbols import components  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402

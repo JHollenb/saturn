@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .finite import EXACT, MEASURED, SUPPLIED, f64, num
+from .labels import EXACT, MEASURED, SUPPLIED, f64, num
 
 GATE_FLOOR = 0.25    # relative: |sg_i| >= 0.25 max_j |sg_j| (supplied)
 ZERO_TOL = 0.01      # relative: |contribution_i| <= 0.01 max_j |contribution_j| (supplied)

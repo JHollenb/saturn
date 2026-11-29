@@ -45,7 +45,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..numerics.finite import EXACT, LOCAL, MEASURED, SUPPLIED, f64
+from ..numerics.labels import EXACT, LOCAL, MEASURED, SUPPLIED, f64
 
 SCHEMA = "mdb-sae-v1"
 SITE_PORTS = ("h_out", "h")
