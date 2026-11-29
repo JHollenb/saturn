@@ -131,7 +131,7 @@ The checkpoint store keys are not held to the project tree: a project file may n
 
 Discovery reads only files you own. Outside a repository and outside your home directory, discovery looks only in the working directory. A `pyproject.toml` that is not valid TOML is skipped unless it contains a `[tool.mdb` table. In that case it is an error.
 
-The settings are read once, when a command starts or when Python first needs one. A file edited afterwards does not change that process's settings or its records' config block.
+The settings are read once, when a command starts or when Python first needs one. A file edited afterwards does not change that process's settings or its records' config block, unless the process calls `mdb.core.custody.reread()`: the environment and the config files are then read again at the next seal, as a new process would, and declared custody is kept.
 
 ## What a config file may not set
 
@@ -174,8 +174,8 @@ When an init file runs (`repl.init`, `--init`), custody also gets `init: [{path,
 
 ## Command-line flags
 
-`mdb engine`: `--dtype`, `--device`, `--project`, `--session`, `--records PATH`, `--records-append` / `--no-records-append`, `--payloads` / `--no-payloads` (the negative forms override a config file), `--kernel-path NAME`, `--prereg FILE` (declares custody, with `--script` as the script), `--init FILE`, `--no-init`. With `--connect` these flags belong to the server and are refused. `MODEL` and `--model` take the same forms: a checkpoint directory, a cached or rooted model name, an alias, `tiny:FAMILY`, or an `http://` address.
+`mdb engine`: `--tiny FAMILY`, `--model`, `--connect URL`, `--tokens`, `--prompt`, `--script`, `--json`, `--seed` (tiny model seed; never from a config file), `--dtype`, `--device`, `--project`, `--session`, `--records PATH`, `--records-append` / `--no-records-append`, `--payloads` / `--no-payloads` (the negative forms override a config file), `--kernel-path NAME`, `--prereg FILE` (declares custody, with `--script` as the script), `--init FILE`, `--no-init`. With `--connect` these flags belong to the server and are refused. `MODEL` and `--model` take the same forms: a checkpoint directory, a cached or rooted model name, an alias, `tiny:FAMILY`, or an `http://` address.
 
-`mdb serve`: `--project` (optional when `[project] dir` is set), `--session`, `--host`, `--port`, `--allow-host`, `--dtype`, `--device`. `--model` takes the same forms as `mdb engine` except an address.
+`mdb serve`: `--project` (optional when `[project] dir` is set), `--session`, `--host`, `--port`, `--allow-remote`, `--allow-host`, `--tiny FAMILY`, `--model`, `--dtype`, `--device`, `--seed` (tiny model seed). `--model` takes the same forms as `mdb engine` except an address.
 
 `python -m mdb.engine.selfcheck`: `--generate N` and `--out PATH` are the new names of `--tokens N` and `--json PATH`. The old names still work and print a notice.

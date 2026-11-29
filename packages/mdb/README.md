@@ -105,7 +105,11 @@ defined in the [Glossary](#glossary).
 ## Quick start
 
 `mdb engine MODEL` (or `python -m mdb engine`, or `python -m mdb.repl`) opens the REPL; it reads
-commands from the terminal or from `--script FILE`, and `--tokens "..."` issues the `start`.
+commands from the terminal or from `--script FILE`, and `--tokens "..."` issues the `start`
+(`--prompt TEXT` or a `PROMPT` after `MODEL` starts on text, with the checkpoint's tokenizer).
+`--tiny FAMILY` and `--model PATH|NAME` are the flag forms of `MODEL`, `--connect URL` drives a
+running `mdb serve`, `--dtype bf16|fp32` and `--device` pick the numeric scope, `--seed` seeds a
+tiny model and `--json` prints raw op results as JSON lines (`mdb engine --help` lists the rest).
 `backtrace` shows the producer chain of the focused port:
 
 ```
@@ -548,6 +552,15 @@ authority if they differ. The REPL, `--json` mode, the server's `POST /api/v1/s/
 | `where` | `where` | read | Show the cursor, its operator and the context tokens |
 | `x` | `x [ADDR] [COUNT] [OFFSET]` | read | Examine raw values: a bounded slice of the selected, flattened value |
 
+The REPL's own commands, outside the registry: `help [VERB]` (list commands or describe one),
+`source [-k] FILE` (run commands from a file; stops at the first error unless `-k`; nests at
+most 16 deep), `record [append] FILE|stop` (write the executed commands to FILE; an existing file
+is refused unless `append`; mode 0600; not from a sourced script) and `quit`. Aliases: `s` step,
+`n` next, `c` continue, `b` break, `p` print, `bt` backtrace, `u` until, `d` delete, `i` info,
+`l` list, `r` run, `q`/`exit` quit, `h` help, `rs`/`rn`/`rc` reverse-step/-next/-continue. A
+unique prefix resolves (`fin` is `finish`), and an empty line repeats the last motion command
+(interactive only).
+
 ## Authority labels
 
 Every number shown or stored carries exactly one label, and a state.
@@ -750,6 +763,18 @@ exists:
 - **Selected but zero-valued units** (`mdb.analysis.units`, `explain M[a,b] units=K`): MLP units
   whose gate `sg` is active but whose contribution through `u` is ~0, which contribution ranking
   never lists (`machines.x86.mlp.attribute` names them on the binary's dispatch).
+
+Two library modules from the same work have no REPL verb. `mdb.analysis.bridge` runs a batched
+functional forward over a small Llama-family Hugging Face model (`Fwd(model, allow=None)`, with
+`edit`/`hold`/`capture` at sites `t{r}.h{lev}` and `t{r}.L{l}.v{h}`) and the instruments built on
+it: `transplant` (a donor's value at one site), `paired` (total against frozen-selection effect;
+`channel` names the ratio), `class_swap`, `bridge_verdict` (not read / side by side / abstract /
+joint answers for a row several answer rows read), `pairs` (base/donor pairs) and `attach_mask`.
+`mdb.analysis.novelty` asks whether a cell's value is new or a re-encoding of the input:
+`bridge_share` (the part of a cell's cross-item variation a bridge label explains, family held
+fixed), `novelty` (`novel`, `input re-encoding`, `no bridge code` or `undecidable` against a
+reference representation of the input), `permutation_null`, `answer_separable` and `walk_back`
+along a reads graph.
 
 ### Two floors
 
@@ -1098,6 +1123,37 @@ in the reconstruction), `recon`, `bias`, and `@RUN` for another run's value at t
 A worked example on Qwen3-1.7B-Base with Qwen-Scope SAEs: [docs/SAE-WORKED-EXAMPLE.md](docs/SAE-WORKED-EXAMPLE.md)
 and [examples/01-sae-census-qwen3-1.7b](examples/01-sae-census-qwen3-1.7b/).
 
+## Binaries: `mdb.machines.x86`
+
+`mdb.machines` holds machines that are not Hugging Face decoders. `mdb.machines.x86` debugs an
+x86-64 binary executed by torchx86 in batched lanes. torchx86 and `isa_bench` are optional
+dependencies imported normally (install isa-bench, put `<isa-bench>/models/torchx86/src` on
+`PYTHONPATH`, `pip install capstone`); without them `torchx86()` raises an ImportError saying so.
+
+```python
+# not run here: needs torchx86 and an isa-bench program directory
+from mdb.machines import x86
+run = x86.attach("PROGRAM_DIR", donors=[b"...", b"..."])   # mem.bin, trace.npz (prog.elf optional)
+run.step(10); run.print("rax"); run.reverse_step()       # a bare site is at the cursor
+run.whatif("rax", 0x2a)           # sealed prediction, then native lanes: verdict, total and frozen effect
+cone = run.cone()                  # the answer's backward dependence cone (ticks, typed reads)
+run.interchange("init.mem[0x40300c:1]", donors)   # a block from each donor run, pooled effect on y
+```
+
+`attach(program, input=None, *, device="cpu", donors=None, cap=None)` runs the binary once and
+returns a `BinRun` stopped at tick 0; motion moves a cursor over the recorded trace, and `set` or
+`hold` re-executes natively from the start with the edits applied. Its verbs: `step`, `next`,
+`finish`, `reverse_step`, `seek`, `cont`, `reverse_cont`, `break_at`, `watch`, `delete`,
+`print`, `x`, `read`, `reads`, `set`, `fork`, `compare`, `hold`, `checkpoint`, `restart`,
+`forecast` / `verify` (exact equality), `whatif` (verdicts `effect`, `no effect`,
+`path-diverged`, `fault`, `nonterminating`), `cone`, `interchange` (one lane per informative
+base/donor pair, pooled by `mdb.analysis.donors`), `sweep` (a patch grid on lanes) and `symbols`
+(symbol-table recovery over the donors; `method_v2` is a post-hoc variant). Records:
+`machine-forecast`, `machine-verify`, `machine-whatif`, `machine-whatif-result`
+([docs/RECORDS.md](docs/RECORDS.md#machine-records-mdbmachinesx86)), and symbol tables and circuit
+maps ([docs/SYMBOL-TABLE-SCHEMA.md](docs/SYMBOL-TABLE-SCHEMA.md#machine-bindings-mdbmachines-2026-11-16)).
+`mdb.machines.x86.mlp` reads torchx86's ALU dispatch as a gated MLP (`i<t>.mlp.up|gate|f|down`).
+
 ## Live and remote sessions: `mdb serve`
 
 `mdb serve --project DIR` serves a recorded project read-only on loopback, with no model and no
@@ -1110,7 +1166,8 @@ projects and engine-native ones (circuit and symbol-table records, and the cuts 
 in the timeline; the fixture is built by `tests/test_serve_recorded.py`).
 
 With `--tiny FAMILY` or `--model PATH|NAME` (the same forms as `mdb engine MODEL`) the server also holds one live debugger, attached with
-that project. The page gets a Live view with four tabs and an architecture strip:
+that project (`--dtype bf16|fp32`, `--device` and, for a tiny model, `--seed` as in `mdb engine`;
+`--host` defaults to 127.0.0.1 and `--port` to 8765). The page gets a Live view with four tabs and an architecture strip:
 
 - Pipeline: the current layer's ports, motion controls, breakpoints, edits, checkpoints, console.
 - Symbols: one row per binding (definition sites, lifetime strip, readers with mass and exact
