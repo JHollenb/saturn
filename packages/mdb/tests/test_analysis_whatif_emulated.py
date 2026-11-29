@@ -17,7 +17,8 @@ pytest.importorskip("transformers")
 from test_analysis_forecast import TIE_PROMPT, _tie_model  # noqa: E402
 
 from mdb.analysis.numerics.verdict import EFFECT, NO_EFFECT, NOT_CONFIRMED  # noqa: E402
-from mdb.analysis.predict.forecast import EmulatedRowModel, Margin  # noqa: E402
+from mdb.analysis.predict.consumers import Margin  # noqa: E402
+from mdb.analysis.predict.forecast import EmulatedRowModel  # noqa: E402
 from mdb.analysis.predict.propagate import Edit, whatif, whatif_many  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.ops.debugger import attach  # noqa: E402

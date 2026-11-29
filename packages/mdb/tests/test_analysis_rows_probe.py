@@ -6,7 +6,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from mdb.analysis.predict.forecast import Margin  # noqa: E402
+from mdb.analysis.predict.consumers import Margin  # noqa: E402
 from mdb.analysis.symbols import probe, rows  # noqa: E402
 from mdb.analysis.symbols import table as symbols
 from mdb.engine.breakpoints import ConditionError, TraceCondition, replay  # noqa: E402

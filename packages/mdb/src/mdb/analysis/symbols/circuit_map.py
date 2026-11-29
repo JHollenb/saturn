@@ -40,7 +40,7 @@ from typing import Any
 
 from ..numerics import summary as summ
 from ..numerics.labels import f64
-from ..predict.forecast import Refusal
+from ..predict.consumers import Refusal
 from .table import Binding, Candidates, declare, declared
 
 ROLES = ("carrier", "descriptor", "reader", "composer", "consumer")

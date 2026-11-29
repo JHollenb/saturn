@@ -14,7 +14,7 @@ pytest.importorskip("transformers")
 
 from mdb.analysis.measure.reads import head_mix  # noqa: E402
 from mdb.analysis.numerics import summary  # noqa: E402
-from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
 from mdb.analysis.symbols import candidates as cs  # noqa: E402
 from mdb.analysis.symbols import circuit_map as cm  # noqa: E402
 from mdb.analysis.symbols import frame as fr  # noqa: E402

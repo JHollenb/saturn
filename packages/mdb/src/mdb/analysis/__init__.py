@@ -22,7 +22,7 @@ from .measure.reads import readout
 from .numerics.finite import IDENTITIES, IdentityResult, list_identities
 from .numerics.labels import f64
 from .numerics.verdict import floors, margin_floor
-from .predict.forecast import Logit, Margin, Refusal
+from .predict.consumers import Logit, Margin, Refusal
 from .symbols.components import component_binding, component_table
 from .symbols.table import Binding, Candidates
 

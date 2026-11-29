@@ -34,7 +34,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Sequence
 
-from ..predict.forecast import Refusal
+from ..predict.consumers import Refusal
 
 _ROW = re.compile(r"t(?P<row>\d+)\.L0\.")
 

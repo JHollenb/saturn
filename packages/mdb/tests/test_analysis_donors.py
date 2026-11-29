@@ -17,7 +17,7 @@ import mdb  # noqa: E402
 from mdb.analysis.measure import donors, paths  # noqa: E402
 from mdb.analysis.measure.compare import Side, compare  # noqa: E402
 from mdb.analysis.measure.reads import readout, reads  # noqa: E402
-from mdb.analysis.predict.forecast import Margin  # noqa: E402
+from mdb.analysis.predict.consumers import Margin  # noqa: E402
 from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
 from mdb.analysis.symbols.liveness import liveness  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402

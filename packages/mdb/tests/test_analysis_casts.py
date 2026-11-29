@@ -24,7 +24,8 @@ from mdb.analysis.measure import compare, reads  # noqa: E402
 from mdb.analysis.measure.reads import layer_module  # noqa: E402
 from mdb.analysis.numerics import finite  # noqa: E402
 from mdb.analysis.predict import explain, forecast, propagate  # noqa: E402
-from mdb.analysis.predict.forecast import Margin, RowModel  # noqa: E402
+from mdb.analysis.predict.consumers import Margin  # noqa: E402
+from mdb.analysis.predict.forecast import RowModel  # noqa: E402
 from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
 from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402

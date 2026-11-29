@@ -11,7 +11,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb.analysis.circuits import build as circuits  # noqa: E402
-from mdb.analysis.predict.forecast import Logit, Margin, Refusal  # noqa: E402
+from mdb.analysis.predict.consumers import Logit, Margin, Refusal  # noqa: E402
 from mdb.analysis.predict.propagate import state_digest  # noqa: E402
 from mdb.core.pointers import check_bounded  # noqa: E402
 from mdb.core.records import verify_record  # noqa: E402

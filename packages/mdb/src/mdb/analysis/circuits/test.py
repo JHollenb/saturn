@@ -62,7 +62,7 @@ from mdb.core.records import num, seal_record
 
 from ..measure.reads import layer_module
 from ..numerics.labels import EXACT, MEASURED, f64
-from ..predict.forecast import Logit, Margin, Refusal, run_session_id
+from ..predict.consumers import Logit, Margin, Refusal, run_session_id
 from ..predict.propagate import Edit
 
 SCHEMA = "mdb-circuit-test-v1"

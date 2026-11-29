@@ -52,7 +52,7 @@ from typing import Any
 
 from ..measure.donors import pooled
 from ..numerics.labels import MEASURED, SUPPLIED, num
-from ..predict.forecast import Logit, Margin, Refusal
+from ..predict.consumers import Logit, Margin, Refusal
 from .rows import crop_to
 
 UNKNOWN = {"status": "unknown",

@@ -883,7 +883,7 @@ def circuit(run: Any, reader: Any, split: dict[str, Any], basis: FeatureBasis, *
 
     from ..circuits import build as C
     from ..measure.reads import claim, size
-    from ..predict.forecast import Refusal, run_session_id
+    from ..predict.consumers import Refusal, run_session_id
 
     if not 1 <= top <= 8:
         raise Refusal("top must be in 1..8")

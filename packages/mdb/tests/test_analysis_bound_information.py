@@ -17,10 +17,10 @@ pytest.importorskip("transformers")
 
 from mdb.analysis.numerics.accumulation import PREMISE_FAILS  # noqa: E402
 from mdb.analysis.numerics.verdict import NOT_CONFIRMED  # noqa: E402
+from mdb.analysis.predict.consumers import Margin  # noqa: E402
 from mdb.analysis.predict.forecast import (  # noqa: E402
     NOT_INFORMATIVE,
     EmulatedRowModel,
-    Margin,
     RowModel,
     _known,
     stage_checks,

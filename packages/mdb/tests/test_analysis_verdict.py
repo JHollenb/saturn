@@ -17,7 +17,7 @@ from mdb.analysis.numerics.verdict import (  # noqa: E402
     decide,
     spacing,
 )
-from mdb.analysis.predict.forecast import Logit, Margin  # noqa: E402
+from mdb.analysis.predict.consumers import Logit, Margin  # noqa: E402
 from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 

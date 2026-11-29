@@ -22,7 +22,7 @@ from mdb.core.kinds import SUPPLIED_FORECAST, procedure
 from mdb.core.records import seal_record
 
 from ..numerics.labels import EXACT, LOCAL, MEASURED, SUPPLIED, num
-from .forecast import Refusal, run_session_id
+from .consumers import Refusal, run_session_id
 
 SCHEMA = "mdb-supplied-forecast-v1"
 

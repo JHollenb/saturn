@@ -69,7 +69,7 @@ def _token_id(ctx, text: str) -> int:
 
 
 def _margin(ctx, text: str):
-    from mdb.analysis.predict.forecast import Margin
+    from mdb.analysis.predict.consumers import Margin
 
     match = _MARGIN.fullmatch(text.strip())
     if match is None:
@@ -208,7 +208,7 @@ def build_edit(ctx, target: str, value: Any, op: str, dose: float | None = None)
 
 def parse_consumer(ctx, text: str):
     """A whatif/compare consumer: a margin ``M[a,b]``, a logit ``logits[i]`` or a whole stop."""
-    from mdb.analysis.predict.forecast import Logit
+    from mdb.analysis.predict.consumers import Logit
 
     margin = _margin(ctx, text)
     if margin is not None:

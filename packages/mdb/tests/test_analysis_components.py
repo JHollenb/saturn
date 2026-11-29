@@ -17,7 +17,7 @@ from mdb.analysis.features import sae
 from mdb.analysis.features import watch as features  # noqa: E402
 from mdb.analysis.measure.reads import head_mix, readout  # noqa: E402
 from mdb.analysis.predict import supplied  # noqa: E402
-from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
 from mdb.analysis.symbols import components  # noqa: E402
 from mdb.analysis.symbols import table as symbols
 from mdb.core.records import verify_record  # noqa: E402

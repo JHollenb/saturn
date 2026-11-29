@@ -23,7 +23,7 @@ pytest.importorskip("httpx")
 from fastapi.testclient import TestClient  # noqa: E402
 
 from mdb.analysis.circuits import build as circuits  # noqa: E402
-from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
 from mdb.core.bounded import json_bytes  # noqa: E402
 from mdb.core.circuit_pages import PAGE_BYTES  # noqa: E402
 from mdb.core.pointers import MAX_RECORD_BYTES  # noqa: E402

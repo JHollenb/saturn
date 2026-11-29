@@ -13,7 +13,7 @@ from test_ops_predict import unlabelled  # noqa: E402
 
 from mdb.analysis.features import sae  # noqa: E402
 from mdb.analysis.measure.reads import readout  # noqa: E402
-from mdb.analysis.predict.forecast import Margin  # noqa: E402
+from mdb.analysis.predict.consumers import Margin  # noqa: E402
 from mdb.ops import Refused, dispatch  # noqa: E402
 from mdb.ops.debugger import open_tiny  # noqa: E402
 

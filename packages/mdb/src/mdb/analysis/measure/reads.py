@@ -38,7 +38,7 @@ from typing import Any
 from ..numerics.accumulation import FP32_PREMISE, Accumulation, accumulation
 from ..numerics.labels import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
 from ..numerics.verdict import EFFECT, NO_EFFECT
-from ..predict.forecast import Logit, Margin, Refusal
+from ..predict.consumers import Logit, Margin, Refusal
 
 RESIDUAL_PORTS = ("h", "r", "h_out")
 VERDICTS = ("causal", "not causal at this dose", "unresolved")

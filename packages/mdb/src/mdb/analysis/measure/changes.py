@@ -14,7 +14,7 @@ from mdb.core.pointers import check_bounded
 
 from ..numerics import finite
 from ..numerics.labels import EXACT, MEASURED, f64, num
-from ..predict.forecast import Margin, Refusal
+from ..predict.consumers import Margin, Refusal
 from ..predict.propagate import state_digest
 from .reads import layer_module
 

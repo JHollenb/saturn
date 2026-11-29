@@ -45,6 +45,7 @@ from mdb.core.records import num, seal_record
 from ..numerics import verdict as _verdict
 from ..numerics.accumulation import PREMISE_FAILS, accumulation, bound_state
 from ..numerics.labels import BOUND, EXACT, MEASURED, f64
+from .consumers import Margin, Refusal, run_session_id
 from .explain import _readout_refusal, _rope_refusal
 
 SCHEMA = "mdb-forecast-v1"
@@ -74,10 +75,6 @@ GLOBAL_OPERATORS = {
 }
 
 
-class Refusal(ValueError):
-    """A forecast or prediction whose premise fails; ``reason`` says which."""
-
-
 def _torch():
     import torch
 
@@ -93,31 +90,6 @@ _CHUNK = 1 << 25
 def _gamma(n: int, u: float) -> float:
     """``gamma_n = n u / (1 - n u)`` (Higham): relative error of an n-term float sum."""
     return n * u / (1.0 - n * u)
-
-
-@dataclass(frozen=True)
-class Margin:
-    """The declared margin ``M[a,b] = logits[a] - logits[b]`` of token row ``row``."""
-
-    row: int
-    a: int
-    b: int
-
-    @property
-    def text(self) -> str:
-        return f"t{self.row}.M[{self.a},{self.b}]"
-
-
-@dataclass(frozen=True)
-class Logit:
-    """One logit ``logits[i]`` of token row ``row``."""
-
-    row: int
-    i: int
-
-    @property
-    def text(self) -> str:
-        return f"t{self.row}.logits[i={self.i}]"
 
 
 # --------------------------------------------------------------------------- row model
@@ -1186,13 +1158,6 @@ def _rounding_origin(model: RowModel, emulator: EmulatedRowModel, row: int,
                                      "stop of the chain"}
 
 
-def run_session_id(run: Any) -> str:
-    """The record session id of an in-process run: its model identity and prompt digest."""
-    checkpoint = run.checkpoint()
-    return "mdb-run:" + seal_digest({"model": checkpoint["model_identity"],
-                                     "prompt": checkpoint["prompt_sha256"]})[:32]
-
-
 def _edit_key(edit: dict[str, Any]) -> tuple[int, int, str, str]:
     return int(edit["row"]), int(edit["layer"]), str(edit["port"]), str(edit["op"])
 
@@ -1786,6 +1751,6 @@ def stage_parting(run: Any, emulators: list[EmulatedRowModel], label: str,
 
 _session_id = run_session_id  # old private name, kept for one commit
 
-__all__ = ["FORECAST", "IDENTITY", "Logit", "Margin", "NOT_INFORMATIVE", "NO_IDENTITY",
-           "PER_STAGE", "Refusal", "RowModel", "bound_view_of", "containment", "ledger",
-           "run_session_id", "seal", "stage_checks", "verify", "view"]
+
+__all__ = ["FORECAST", "IDENTITY", "NOT_INFORMATIVE", "NO_IDENTITY", "PER_STAGE", "RowModel",
+           "bound_view_of", "containment", "ledger", "seal", "stage_checks", "verify", "view"]

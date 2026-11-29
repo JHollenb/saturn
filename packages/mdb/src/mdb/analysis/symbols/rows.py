@@ -34,7 +34,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..predict.forecast import Margin, Refusal
+from ..predict.consumers import Margin, Refusal
 
 LETTERS = "ABCDEFGH"
 

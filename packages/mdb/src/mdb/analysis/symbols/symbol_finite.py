@@ -41,7 +41,7 @@ from typing import Any
 from ..measure.reads import head_mix, layer_module
 from ..numerics.finite import mobius, mobius_inverse, swiglu_finite_split, transport_finite_split
 from ..numerics.labels import EXACT, LOCAL, MEASURED, SUPPLIED, f64, num
-from ..predict.forecast import Margin, Refusal
+from ..predict.consumers import Margin, Refusal
 
 MAX_BINDINGS = 12
 _PORTS = ("k", "v")

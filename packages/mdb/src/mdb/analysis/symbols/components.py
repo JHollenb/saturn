@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..numerics.labels import EXACT, MEASURED, f64, num
-from ..predict.forecast import Refusal
+from ..predict.consumers import Refusal
 from .table import Binding, Candidates, content, readout_basis
 
 _CELL = re.compile(r"^cache\.L(\d+)\.v\[kv(\d+),row=(\d+)\]$")

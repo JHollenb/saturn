@@ -59,7 +59,7 @@ from ..measure.reads import (
 )
 from ..numerics.accumulation import accumulation
 from ..numerics.labels import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
-from ..predict.forecast import Margin, Refusal, run_session_id
+from ..predict.consumers import Margin, Refusal, run_session_id
 from ..predict.propagate import Edit
 
 SCHEMA = "mdb-circuit-v1"

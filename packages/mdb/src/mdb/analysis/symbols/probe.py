@@ -29,7 +29,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from ..predict.forecast import Refusal
+from ..predict.consumers import Refusal
 from .rows import (
     LETTERS,
     Trace,

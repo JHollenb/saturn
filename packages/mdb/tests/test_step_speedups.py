@@ -12,7 +12,7 @@ pytest.importorskip("transformers")
 from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
 from test_engine_ports import PROMPT, build_model  # noqa: E402
 
-from mdb.analysis.predict.forecast import Margin  # noqa: E402
+from mdb.analysis.predict.consumers import Margin  # noqa: E402
 from mdb.analysis.symbols import table as symbols  # noqa: E402
 from mdb.analysis.symbols.table import readout  # noqa: E402
 from mdb.engine import Run  # noqa: E402

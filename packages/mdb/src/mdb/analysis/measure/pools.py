@@ -42,7 +42,7 @@ from mdb.core.kinds import POOL  # noqa: F401 (declares the kind)
 from mdb.core.records import seal_record
 
 from ..numerics.labels import EXACT, MEASURED, f64, num
-from ..predict.forecast import Refusal
+from ..predict.consumers import Refusal
 
 SCHEMA = "mdb-pool-v1"
 _ROLE = re.compile(r"@(\w+)")

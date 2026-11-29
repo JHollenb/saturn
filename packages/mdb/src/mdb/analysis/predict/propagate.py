@@ -81,18 +81,15 @@ from mdb.core.records import num, seal_record
 from ..numerics.accumulation import bound_state
 from ..numerics.labels import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64
 from ..numerics.verdict import FLOOR_SPACINGS, NOT_CONFIRMED, decide, magnitude, spacing
+from .consumers import Logit, Margin, Refusal, run_session_id
 from .forecast import (
     EMULATION_PREMISE,
     EMULATION_PREMISES,
     EmulatedRowModel,
-    Logit,
-    Margin,
-    Refusal,
     RowModel,
     _split,
     containment,
     producers,
-    run_session_id,
     stage_checks,
     stage_parting,
 )

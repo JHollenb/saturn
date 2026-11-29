@@ -25,7 +25,7 @@ import mdb  # noqa: E402
 from mdb.analysis.circuits import build as circuits
 from mdb.analysis.circuits import test as circuit_test  # noqa: E402
 from mdb.analysis.circuits.build import Member, Node  # noqa: E402
-from mdb.analysis.predict.forecast import Margin, Refusal  # noqa: E402
+from mdb.analysis.predict.consumers import Margin, Refusal  # noqa: E402
 from mdb.analysis.predict.propagate import state_digest  # noqa: E402
 from mdb.core import index  # noqa: E402
 from mdb.core.bounded import json_bytes, load_json  # noqa: E402

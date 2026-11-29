@@ -153,7 +153,7 @@ def whatif_cells(run: Any, sites: Sequence[tuple[int, str, int, int]] | str, don
     any patched cell differs bitwise from the base. Pooled with ``pooled``; ``n_flipped`` counts
     donors whose margin has the other sign than the null's."""
     from ..numerics.verdict import floors, margin_floor
-    from ..predict.forecast import Margin
+    from ..predict.consumers import Margin
     from .sweep import Cell, cell_sweep
 
     if isinstance(sites, str):

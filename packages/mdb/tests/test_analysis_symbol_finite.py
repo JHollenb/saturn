@@ -20,7 +20,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb.analysis.measure.reads import readout  # noqa: E402
-from mdb.analysis.predict.forecast import Logit, Margin, Refusal  # noqa: E402
+from mdb.analysis.predict.consumers import Logit, Margin, Refusal  # noqa: E402
 from mdb.analysis.symbols import symbol_finite as sf  # noqa: E402
 from mdb.analysis.symbols import symbol_runs as sr  # noqa: E402
 from mdb.analysis.symbols import table as symbols  # noqa: E402

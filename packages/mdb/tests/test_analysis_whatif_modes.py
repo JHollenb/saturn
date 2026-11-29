@@ -19,7 +19,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from mdb.analysis.numerics.verdict import spacing  # noqa: E402
-from mdb.analysis.predict.forecast import Margin  # noqa: E402
+from mdb.analysis.predict.consumers import Margin  # noqa: E402
 from mdb.analysis.predict.propagate import Edit, whatif  # noqa: E402
 from mdb.engine.models import tiny_model  # noqa: E402
 from mdb.ops.debugger import attach  # noqa: E402

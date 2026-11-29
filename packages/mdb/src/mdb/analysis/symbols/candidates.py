@@ -44,7 +44,7 @@ from pathlib import Path
 from typing import Any
 
 from ..numerics.labels import EXACT, SUPPLIED, f64, num
-from ..predict.forecast import Refusal
+from ..predict.consumers import Refusal
 
 SCHEMA = "mdb-candidate-set-v1"
 RULES = ("first", "single")

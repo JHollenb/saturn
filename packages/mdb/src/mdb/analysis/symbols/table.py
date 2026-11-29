@@ -80,7 +80,7 @@ from ..measure.reads import (
     unit_roundoff,
 )
 from ..numerics.labels import BOUND, EXACT, MEASURED, SUPPLIED, f64, num
-from ..predict.forecast import Margin, Refusal, run_session_id
+from ..predict.consumers import Margin, Refusal, run_session_id
 
 SCHEMA = "mdb-symbol-table-v1"
 PAGE = 16
