@@ -10,7 +10,7 @@ torch-free; each op imports the analysis layer when it runs.
   cursor's row, or a margin) from values at the cursor (``analysis.predict.forecast.seal``).
 - ``verify [IDS]``: compare the open forecasts whose target the cursor has passed with the
   native values (``analysis.predict.forecast.verify``).
-- ``whatif ADDR=EXPR [replace|add|scale|mix DOSE] consumer=C``: predicted, then natively
+- ``whatif ADDR = VALUE [replace|add|scale|mix DOSE] --consumer C``: predicted, then natively
   measured change of a consumer under one edit, the session left exactly where it was
   (``analysis.predict.propagate.whatif``). ADDR may be a state cell ``cache.L<i>.k|v[kv,row,d]``;
   EXPR may be ``ORIGIN:ADDR`` (a value of another run) for a port and a cell alike.
@@ -286,13 +286,14 @@ def split_assignment(target: str, value: Any) -> tuple[str, Any]:
         if char == "=" and depth == 0:
             left, right = target[:index].strip(), target[index + 1:].strip()
             if value is not None or not left or not right:
-                raise BadArgs("write whatif ADDR=EXPR [replace|add|scale] consumer=C")
+                raise BadArgs("write whatif ADDR = VALUE [replace|add|scale] --consumer C")
             try:
                 return left, float(right)
             except ValueError:
                 return left, right
     if value is None:
-        raise BadArgs("whatif needs a value: whatif ADDR=EXPR [replace|add|scale] consumer=C")
+        raise BadArgs("whatif needs a value: whatif ADDR = VALUE [replace|add|scale] "
+                  "--consumer C")
     return target, value
 
 
@@ -357,8 +358,8 @@ register(Op("whatif", "Predicted, then natively measured change of a consumer un
                  help="also run the edit free and with downstream p held at the base "
                       "(paths.paired): path-diverged, total and frozen-selection effects")),
             "navigate", True, _whatif,
-            usage="whatif ADDR=EXPR [replace|add|scale|mix DOSE] "
-                  "consumer=M[a,b]|logits[i]|ADDR [path=true]"),
+            usage="whatif ADDR = VALUE [replace|add|scale|mix DOSE] "
+                  "--consumer M[a,b]|logits[i]|ADDR [path=true]"),
          replace=True)
 
 # old private names, kept for one commit

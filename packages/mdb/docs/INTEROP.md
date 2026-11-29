@@ -51,8 +51,8 @@ _, rome_cache = tl.bridge(model, tok).run_with_cache(rome_ids)
 tl.import_cache(dbg, "tlrome", rome_cache, rome_tokens)      # origin "tlrome"
 run = dbg.run(paris_tokens)
 # cell and port values from the import, in the REPL language or dispatch:
-#   whatif cache.L22.v[kv1,row=11] = tlrome:cache.L22.v[kv1,row=11] consumer=M[9625,15344]
-#   whatif L22.A[h6] = tlrome:t17.L22.A consumer=M[9625,15344]
+#   whatif cache.L22.v[kv1,row=11] = tlrome:cache.L22.v[kv1,row=11] --consumer M[9625,15344]
+#   whatif L22.A[h6] = tlrome:t17.L22.A --consumer M[9625,15344]
 with mdb.trace(model, ports=[...]) as t: model(ids)
 cache = tl.trace_cache(t, head_dim=128)                        # {TL hook name: tensor}
 ```

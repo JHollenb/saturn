@@ -233,7 +233,7 @@ def _set_args(text: str) -> dict[str, Any]:
 
 
 _WHATIF_USAGE = ("write whatif ADDR = VALUE [replace|add|scale|mix DOSE] --consumer "
-                 "M[a,b]|logits[i]|ADDR")
+                 "M[a,b]|logits[i]|ADDR [path=true]")
 
 
 def _whatif_args(text: str) -> dict[str, Any]:

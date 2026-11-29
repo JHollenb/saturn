@@ -209,3 +209,22 @@ def test_dispatch_refuses_an_oversize_result_instead_of_returning_it(monkeypatch
     monkeypatch.setitem(registry._REGISTRY, "where", big)
     with pytest.raises(Refused, match="record bound|bound"):
         dispatch(type("C", (), {"run": object()})(), "where", {})
+
+
+def test_whatif_help_usage_error_and_readme_name_one_consumer_form():
+    """`--consumer C` is the documented form (help, the usage error, README); `consumer=C`
+    still parses."""
+    from pathlib import Path
+
+    from mdb.ops.lines import _WHATIF_USAGE, parse
+
+    usage = registry()["whatif"].usage
+    assert "--consumer M[a,b]" in usage and "consumer=" not in usage
+    assert usage in _WHATIF_USAGE
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+    assert f"`{usage}`".replace("|", "\\|") in readme
+    with pytest.raises(BadArgs) as raised:
+        parse("whatif", "L1.m = 0")
+    assert usage in str(raised.value)
+    for line in ("L1.m = 0 scale --consumer M[4,9]", "L1.m = 0 scale consumer=M[4,9]"):
+        assert parse("whatif", line)["consumer"] == "M[4,9]"

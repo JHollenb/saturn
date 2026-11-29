@@ -82,7 +82,7 @@ It prints, per layer, the direct share of the skip path, the features, bias and 
 Replace the port by its reconstruction (add minus the error) and measure natively:
 
 ```
-(mdb) whatif L14.h_out = error*-1 add consumer=M[12095,21718]
+(mdb) whatif L14.h_out = error*-1 add --consumer M[12095,21718]
 ```
 
 ```python
@@ -130,8 +130,8 @@ A feature expression is a value anywhere an edit value is accepted. Terms (no sp
 | `TERM@RUN` | the term evaluated on the named run's value at the same site |
 
 ```
-(mdb) whatif L22.h_out = feature[1077,coef]*-1 add consumer=M[12095,21718]
-(mdb) whatif L20.h_out = feature[25654,coef]*4 add consumer=M[12095,21718]
+(mdb) whatif L22.h_out = feature[1077,coef]*-1 add --consumer M[12095,21718]
+(mdb) whatif L20.h_out = feature[25654,coef]*4 add --consumer M[12095,21718]
 (mdb) set L20.h_out = recon replace
 ```
 

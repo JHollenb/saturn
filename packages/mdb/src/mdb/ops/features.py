@@ -4,8 +4,8 @@ profile of what the SAE drops). Feature edits ride the ordinary edit path: ``set
 and ``compare`` take a feature expression as the value (``builtin.value_source``):
 
     set L14.h_out += feature[123]*2          # add 2 d_123
-    whatif L20.h_out += feature[77,coef]*-1 consumer=M[a,b]   # remove a_77 d_77 (ablate f77)
-    whatif L20.h_out += error*-1 consumer=M[a,b]               # splice the SAE reconstruction
+    whatif L20.h_out += feature[77,coef]*-1 --consumer M[a,b]   # remove a_77 d_77 (ablate f77)
+    whatif L20.h_out += error*-1 --consumer M[a,b]               # splice the SAE reconstruction
     set L20.h_out = recon                    # replace the port by the reconstruction
 
 Import is torch-free; the analysis layer is imported when an op runs.
