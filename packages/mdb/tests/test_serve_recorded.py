@@ -120,9 +120,9 @@ def test_durable_checkpoints_are_declared_in_a_fresh_recorded_reader(tmp_path):
 import sys
 from mdb.serve.recorded import Recorded
 rows = Recorded(sys.argv[1]).model('checkpoint-demo').records()
-assert len(rows) == 1, rows
-assert rows[0]['kind'] == 'checkpoint', rows
-assert not rows[0].get('unreadable'), rows
+# Debugger.checkpoint writes the recipe record and the stored state's record
+assert sorted(row['kind'] for row in rows) == ['checkpoint', 'checkpoint-state'], rows
+assert not any(row.get('unreadable') for row in rows), rows
 """
     done = subprocess.run([sys.executable, "-c", code, str(root)],
                           capture_output=True, text=True, timeout=30)

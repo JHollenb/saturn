@@ -1782,7 +1782,7 @@ def _hostile_cases(arm, cmp_):
         "nonfinite_inside": _with(arm, mystery=[1.0, 2.0]),
         "deep_nesting_400": _with(arm, deep=_deep()),
         "long_string_2MB": _with(arm, note="x" * 2_000_000),
-        "huge_list_200k": _with(arm, big=list(range(200_000))),
+        "huge_list_100k": _with(arm, big=list(range(100_000))),  # under the 1 MiB row cap
         "many_keys_5k": _with(arm, wide={f"k{i}": 1.5 for i in range(5000)}),
         "history_cut_dict": _with(arm, input_cut={"a": 1}, result_cut=5),
         "mask_dict": _with(arm, mask={"a": 1}),
@@ -1935,11 +1935,11 @@ def test_stored_ints_are_labelled_unless_structural_and_the_big_list_is_bounded(
     for value in (body["logit_margin"], body["effect_int"], body["nested"]["delta"]):
         assert value["ev"] == "supplied" and value["note"]
     assert body["logit_margin"]["v"] == 7.0 and body["effect_int"]["v"] == -3.0
-    big = _detail_body(hostile, "huge_list_200k")
+    big = _detail_body(hostile, "huge_list_100k")
     assert big["bytes"] <= CAP
     items = big["data"]["body"]["big"]
     assert len(items) <= 16 and all(i["ev"] == "supplied" for i in items)
-    assert any(o["field"].startswith("body.big") and o["count"] >= 199_000
+    assert any(o["field"].startswith("body.big") and o["count"] >= 99_000
                for o in big["omitted"]), big["omitted"]
     flags = _detail_body(hostile, "bool_flag")["data"]["body"]
     assert flags["flag"] is True and flags["margin"] is False  # a bool is not a number
