@@ -81,7 +81,10 @@ decoding, and refuses an out-of-rule config by naming the rule. Real-weight rows
 measured fp32, `tf32` off; each reproduced the native 16-token greedy decode exactly and replayed a
 mid-layer cut exactly in a fresh interpreter. Full numbers are in
 [`experiments/family_validation/results.json`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/family_validation/results.json)
-in the saturn-lab research repository.
+in the saturn-lab research repository; the gemma2 row is the adapter validation of the
+circuit-tracer run
+([`experiments/circuit_tracer/summary.json`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/circuit_tracer/summary.json),
+`adapter_validation`).
 
 | Family | Adapter | Real-weight checkpoints (max abs logit Δ vs native) | Parity | Limits |
 | --- | --- | --- | --- | --- |
@@ -95,10 +98,11 @@ in the saturn-lab research repository.
 | mistral | Decoder | tiny fixture only | tiny-fixture parity | only Mistral-7B cached (exceeds the 4080 VRAM guardrail); accepted only while context <= `sliding_window` |
 | mixtral | Decoder | tiny fixture only | bounded MoE parity | no cached checkpoint available |
 | gemma (Gemma-1) | Decoder | tiny fixture only | tiny-fixture parity | no cached checkpoint available |
-| gemma2 (Gemma-2) | Decoder | gemma-2-2b (3.8e-5) | 16/16 greedy exact, replay exact | soft-capped attention/logits; alternating local/global sliding-window (context ≤ `sliding_window`); GeGLU; pre+post norms; tied, scaled embeddings |
+| gemma2 (Gemma-2) | Decoder | gemma-2-2b — CPU, circuit-tracer run (1.6e-5) | 16/16 greedy exact, replay exact | soft-capped attention/logits; alternating local/global sliding-window (context ≤ `sliding_window`); GeGLU; pre+post norms; tied, scaled embeddings |
 
 Real-weight runs used cached checkpoints on an RTX 4080 (16 GB) host via one batched job plus a
-supplementary pythia job; gpt2 was measured on macOS arm64 CPU because it was not cached on that host.
+supplementary pythia job; gpt2 was measured on macOS arm64 CPU because it was not cached on that host,
+and gemma-2-2b fp32 on CPU in the circuit-tracer run.
 phi, gemma, mixtral, and mistral have no usable cached checkpoint (mistral only as a 7B that exceeds
 the VRAM budget), so they are exercised by the tiny-fixture suite only. See
 [family validation](https://github.com/JHollenb/saturn-lab/blob/main/experiments/family_validation/README.md).
@@ -123,11 +127,12 @@ numbers and the plain-Python runner are in
 | Model | Adapter | Fits resident? | Streamed == native | Fresh-process replay | Peak VRAM (resident / streamed) |
 | --- | --- | --- | --- | --- | --- |
 | Qwen2.5-0.5B (fp32) | Decoder (qwen2) | yes | bitwise equal to resident (0.0 logit Δ), 16/16 greedy exact | exact | 1.90 GB / 0.53 GB (3.5x) |
-| Qwen3-8B (bf16) | Decoder (qwen3) | no (15.26 GB weights vs 15.54 GB usable) | 16/16 greedy exact vs accelerate CPU-offload reference | exact | — / 1.21 GB |
+| Qwen3-8B (bf16) | Decoder (qwen3) | not run resident (weights 15.26 GB of 15.54 GB usable) | 16/16 greedy exact vs accelerate CPU-offload reference | exact | — / 1.21 GB |
 
-The 8 B weights (15.26 GB) leave no room for the CUDA context, activations, and key/value cache on
-the 15.54 GB usable card, so resident inference is infeasible; streamed, its decode peaks at
-**1.21 GB**. For a model that does not fit resident the reference is HF Transformers `generate` with
+The 8 B weights alone (15.26 GB) take 98% of the 15.54 GB usable card (the result file's
+`fits_resident: true` compares weight bytes to card memory only); a resident run was not attempted,
+so there is no resident row to compare against. Streamed, its decode peaks at **1.21 GB**. For a
+model compared without a resident run the reference is HF Transformers `generate` with
 accelerate `device_map` CPU-offload (eager, same checkpoint and dtype, greedy) and the check is
 exact equality of the generated token ids. Streaming trades speed for footprint: the per-layer
 Python stepping over an external cache is already slower than a fused forward, and the host->device

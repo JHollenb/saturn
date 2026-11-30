@@ -179,9 +179,9 @@ replay under streaming, the streamed-cut-vs-resident-adapter incompatibility, an
   a bit-equal `native_logits` comparator (max absolute logit delta 0.0). A mid-layer `StateCut`
   captured under streaming replays exactly in a fresh interpreter. Peak VRAM 1.90 GB resident vs
   0.53 GB streamed (3.5x); greedy rate 2.60 tok/s resident vs 1.91 tok/s streamed.
-- **Qwen3-8B, bf16.** The 15.26 GB of weights leave no room for the CUDA
-  context, activations, and key/value cache on the 15.54 GB usable card, so resident inference is
-  infeasible. Streamed, the 16-token greedy decode runs at a **1.21 GB** peak and reproduces, token
+- **Qwen3-8B, bf16.** The 15.26 GB of weights take 98% of the 15.54 GB usable card (the result
+  file's `fits_resident: true` compares weight bytes to card memory only); a resident run was not
+  attempted. Streamed, the 16-token greedy decode runs at a **1.21 GB** peak and reproduces, token
   for token, a reference run of the same checkpoint and dtype through HF Transformers `generate`
   with accelerate `device_map` CPU-offload (10 GiB GPU cap), eager attention, greedy. A mid-layer
   cut replays exactly in a fresh process. Greedy rate 0.54 tok/s; one lease, 95 s wall.

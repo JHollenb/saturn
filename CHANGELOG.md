@@ -39,7 +39,13 @@ fingerprints, the `saturn_pub_citation` key) are unchanged in the moved code.
 
 ## [Unreleased]
 
-Nothing yet.
+- Fixed: `saturn-pub` debugger `info steps` failed unpacking `_cut_state` (it returns three
+  values since `0126b10f`).
+- Docs: the README's gemma2 real-weight row cited 3.8e-5, which no result file holds; it now
+  cites the circuit-tracer run's adapter validation (1.6e-5, fp32 CPU). The Qwen3-8B residency
+  row said the model does not fit resident; no resident run was attempted (the result file's
+  `fits_resident` compares weight bytes to card memory only), and the README and
+  docs/validation.md now say that.
 
 ## [0.4.4] — 2026-11-28
 
