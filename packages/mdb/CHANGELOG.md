@@ -4,6 +4,26 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-11-30
+
+Features and fixes on top of 0.3.0. Two changes under "Changed (breaking)": one op-result key
+is renamed, and records that carry the SiLU rounding bound get new ids.
+
+### Changed (breaking)
+
+- The `checkpoint` op's `durable.blobs` is renamed `durable.edit_blobs` (it counted the
+  recipe's edit tensors, not the state's blobs) and `durable.record` (the stored state's record
+  id) is added. This breaks a caller that reads `durable["blobs"]` from the op result: `mdb
+  engine --json` output and the `mdb serve` route `POST /api/v1/s/{sid}/op`. Migration: read
+  `durable["edit_blobs"]`. The Python `Debugger.checkpoint()` return value is unchanged (it
+  still has `blobs`).
+- Record ids: a record that carries the SiLU rounding bound (what-if forecast records among
+  them) gets a new id for the same inputs, because every SiLU stage bound now adds absolute terms
+  (about 5e-37 in total, plus half the model dtype's subnormal spacing for bf16/fp16; Fixed,
+  below). Native and measured values are unchanged; a per-stage verdict changes only where
+  native SiLU underflows to zero, which the old bound reported as outside. Records written by
+  0.3.0 are not rewritten.
+
 ### Added
 
 - `compare A B ... path=true` and `sweep ... path=true`: `paths.paired` per edit side (A, B,
@@ -24,15 +44,17 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
   only a verb the plug-in declares blames the missing plug-in. The same for `mdb.<name>`.
 - `mdb --help` shows `mdb serve --project DIR` (required unless a config file sets
   `[project] dir`), as the command enforces.
-- `mdb config init` lists `records.plugins`; a project file that sets it is refused because it
-  would run plug-in code the project names (the message named files and hosts).
+- `mdb config init` lists `records.plugins`; a project file that sets a user-only key is
+  refused with that key's reason (for `records.plugins`: it would run plug-in code the project
+  names; the message used to say every such key named files or hosts).
 - `whatif`: `--consumer C` is the documented form in `help`, the usage error and the docs
   (`consumer=C` still parses).
 - `help record` says it is interactive only (refused inside `--script`, init files, `source`).
 - `help why` (and a typed `why`) point at `explain`, `backtrace`, `reads` and `circuit`.
-- docs: INSTALL.md says a pip install from Git has no web viewer and how to build one; a first
+- docs: INSTALL.md says a pip install from Git has no web viewer and how to build one (the
+  `mdb serve` startup notice and `/api/v1` view-availability reason point there); a first
   real-model CPU session (docs/REAL-MODEL-CPU.md); the README points 0.2 analysis import paths
-  at the 0.3.0 module map.
+  at the 0.3.0 module map and names the Python calls by their full paths.
 
 ### Fixed
 
@@ -45,15 +67,16 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
 - REPL with a project attached: `checkpoints` / `info checkpoints` list the project's durable
   checkpoints (name, cursor, record id) in a later process, not only this process's in-memory
   ones; `checkpoint NAME` prints the record id of the stored state; `start from=NAME` resolves
-  a checkpoint name of the project. The `checkpoint` op's `durable.blobs` is renamed
-  `durable.edit_blobs` (it counted the recipe's edit tensors, not the state's blobs) and
-  `durable.record` is added.
+  a checkpoint name of the project. In Python, `engine.checkpoint.load(NAME, project=...)`
+  takes a checkpoint name and `Debugger.checkpoints()` rows carry `state` (the record id
+  `run_from` takes). The op-result key rename is under Changed (breaking), above.
 - The SiLU rounding bound had no absolute term: where float32 `exp(-g)` overflows (g below
   -88.72) native SiLU is -0 while the exact value is up to 2.6e-37, so a per-stage check
   reported that stage outside its bound by a ratio of 256 (seen as `275/276 ... outside:
   t4.L27.sg by 3.71e-42` on Qwen3-0.6B bf16). The bound now adds the overflow, float32
   underflow and cast underflow terms. The softmax "beyond float64" note no longer prints an
-  unreadable `1e2.67e+142`.
+  unreadable `1e2.67e+142`. Record ids that carry the bound change (Changed (breaking),
+  above).
 - `print logits top=K` ranks by value (the largest logits, shown as `top:`); other ports still
   rank by magnitude (`top |v|:`). The result carries `rank` (`value` or `magnitude`).
 - A model name or directory whose checkpoint has a config.json but no weight files (a cache

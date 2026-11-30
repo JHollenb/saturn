@@ -8,7 +8,7 @@ a Git tag, and you install it with pip from that tag.
 
 | Ref | What it is | Use it for |
 |---|---|---|
-| tag `mdb-vX.Y.Z` (latest: `mdb-v0.3.0`) | a released version; never moves | experiments, anything you cite or rerun |
+| tag `mdb-vX.Y.Z` (latest: `mdb-v0.3.1`) | a released version; never moves | experiments, anything you cite or rerun |
 | branch `release/mdb-X.Y` (now `release/mdb-0.3`) | that minor series: its newest patch release, plus any docs or help fixes not released yet; moves when a fix lands | staying on a series and taking its fixes |
 | branch `main` | development; version `X.Y.Z.devN` | changes not released yet (config files, new flags); may break |
 
@@ -23,10 +23,10 @@ and each version's changes are in [CHANGELOG.md](../CHANGELOG.md).
 ref. `mdb-runtime` is in the `packages/mdb` subdirectory:
 
 ```sh
-REF=mdb-v0.3.0
+REF=mdb-v0.3.1
 pip install "saturn-pub @ git+https://github.com/JHollenb/saturn-pub@$REF" \
   "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn-pub@$REF#subdirectory=packages/mdb"
-mdb version          # 0.3.0
+mdb version          # 0.3.1
 ```
 
 `REF=release/mdb-0.3` installs the head of the 0.3 series the same way. Installing
@@ -37,7 +37,7 @@ From a clone, check out the ref and install both directories:
 
 ```sh
 git clone https://github.com/JHollenb/saturn-pub && cd saturn-pub
-git checkout mdb-v0.3.0          # or main for development
+git checkout mdb-v0.3.1          # or main for development
 pip install . "./packages/mdb[autoregressive]"
 ```
 
@@ -48,7 +48,7 @@ always inside that range.
 ## How releases are made
 
 - **main is development.** Every change lands on `main` first. Its version is the next release
-  with a `.dev0` suffix (`0.3.1.dev0` after 0.3.0), in `packages/mdb/pyproject.toml`
+  with a `.dev0` suffix (`0.3.2.dev0` after 0.3.1), in `packages/mdb/pyproject.toml`
   and `mdb.__version__`. `CHANGELOG.md` collects changes under `[Unreleased]`.
 - **One release branch per minor version**, `release/mdb-X.Y`, started from a release commit on
   `main` (`release/mdb-0.2` starts at 0.2.2; 0.2.3 is the first release made on it). Users who

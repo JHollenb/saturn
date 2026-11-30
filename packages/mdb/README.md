@@ -23,13 +23,13 @@ cd saturn-pub
 pip install . "./packages/mdb[autoregressive]"
 ```
 
-A clone is on `main`, the development branch; `git checkout mdb-v0.3.0` (the latest release tag)
+A clone is on `main`, the development branch; `git checkout mdb-v0.3.1` (the latest release tag)
 before installing gives the released version. To install a release without cloning, name both
 packages from the tag:
 
 ```
-pip install "saturn-pub @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.0" \
-  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.0#subdirectory=packages/mdb"
+pip install "saturn-pub @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.1" \
+  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.1#subdirectory=packages/mdb"
 ```
 
 Release tags and branches: [docs/RELEASING.md](docs/RELEASING.md).

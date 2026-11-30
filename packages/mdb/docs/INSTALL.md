@@ -2,7 +2,7 @@
 
 ## Install
 
-mdb (`mdb-runtime`, import name `mdb`) depends on `saturn-pub` (`>=0.4.4,<0.5` for 0.3.0 and
+mdb (`mdb-runtime`, import name `mdb`) depends on `saturn-pub` (`>=0.4.4,<0.5` for 0.3.1 and
 `main`), which is not on PyPI.
 Both live in the [saturn-pub repository](https://github.com/JHollenb/saturn-pub); install them
 together from a checkout:
@@ -15,13 +15,13 @@ pip install . "./packages/mdb[autoregressive]"
 pip install -e . -e "./packages/mdb[autoregressive]"
 ```
 
-A clone is on `main`, the development branch. For a released version, `git checkout mdb-v0.3.0`
+A clone is on `main`, the development branch. For a released version, `git checkout mdb-v0.3.1`
 (the latest release tag) before installing, or install it from Git without cloning; name both
 packages, because pip cannot find `saturn-pub` on PyPI:
 
 ```sh
-pip install "saturn-pub @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.0" \
-  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.0#subdirectory=packages/mdb"
+pip install "saturn-pub @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.1" \
+  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.1#subdirectory=packages/mdb"
 ```
 
 `@release/mdb-0.3` instead of the tag follows the 0.3 series' fixes (the branch may be ahead of its
@@ -51,7 +51,7 @@ The examples need further libraries (SAELens, pyvene, matplotlib); the table in
 ## Check the install
 
 ```sh
-mdb version                                   # 0.3.0 from the tag; X.Y.Z.devN on main
+mdb version                                   # 0.3.1 from the tag; X.Y.Z.devN on main
 mdb engine tiny:qwen2 --tokens "1 5 9 3"      # a REPL on a random tiny model, CPU, no download
 python examples/00-hello-tiny/hello_tiny.py   # from packages/mdb: the debugger loop in ~60 lines
 ```
