@@ -8,7 +8,7 @@ saying so.
 """
 from importlib import import_module
 
-__version__ = "0.3.1"
+__version__ = "0.3.2.dev0"
 __all__ = ["attach", "open_tiny", "Debugger", "trace", "resolve"]
 
 _EXPORTS = {
