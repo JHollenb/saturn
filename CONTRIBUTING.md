@@ -152,7 +152,7 @@ A machine (`packages/mdb/src/mdb/machines/`) is a program that is not a Hugging 
 
 ## Bugs, model port requests and feature requests
 
-**Everyone: GitHub Issues** on [JHollenb/saturn-pub](https://github.com/JHollenb/saturn-pub/issues). Pick a template: *Bug report* (versions, the smallest reproduction, preferably on a tiny model), *Model port request* (the `model_type`, a checkpoint, what differs from a registered family), or *Feature request* (what you want to do and why). Search first; a thumbs-up on an existing issue counts as a vote. Security problems are not filed publicly (see Security).
+**Everyone: GitHub Issues** on [JHollenb/saturn](https://github.com/JHollenb/saturn/issues). Pick a template: *Bug report* (versions, the smallest reproduction, preferably on a tiny model), *Model port request* (the `model_type`, a checkpoint, what differs from a registered family), or *Feature request* (what you want to do and why). Search first; a thumbs-up on an existing issue counts as a vote. Security problems are not filed publicly (see Security).
 
 **Maintainers: the internal ledgers** in saturn-lab (repository root), which carry measured evidence and run ids that do not belong in a public issue:
 

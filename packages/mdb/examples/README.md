@@ -27,7 +27,7 @@ local model and a matching residual SAE for a computed table. Missing mappings r
 ## 00: run it
 
 ```
-pip install . "./packages/mdb[autoregressive]"     # from the saturn-pub checkout, see ../README.md
+pip install . "./packages/mdb[autoregressive]"     # from the saturn checkout, see ../README.md
 python packages/mdb/examples/00-hello-tiny/hello_tiny.py
 ```
 

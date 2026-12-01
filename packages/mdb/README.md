@@ -15,11 +15,11 @@ whose `Session` runs the model.
 ## Install
 
 `saturn-pub` is not on PyPI, so install both packages from the
-[saturn-pub repository](https://github.com/JHollenb/saturn-pub):
+[saturn repository](https://github.com/JHollenb/saturn):
 
 ```
-git clone https://github.com/JHollenb/saturn-pub
-cd saturn-pub
+git clone https://github.com/JHollenb/saturn
+cd saturn
 pip install . "./packages/mdb[autoregressive]"
 ```
 
@@ -28,8 +28,8 @@ before installing gives the released version. To install a release without cloni
 packages from the tag:
 
 ```
-pip install "saturn-pub @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.1" \
-  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.1#subdirectory=packages/mdb"
+pip install "saturn-pub @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1" \
+  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1#subdirectory=packages/mdb"
 ```
 
 Release tags and branches: [docs/RELEASING.md](docs/RELEASING.md).
@@ -1305,7 +1305,7 @@ so a pass in the plain venv says nothing about the server. The tests of `saturn_
 
 ## Contributing
 
-The repository rules are in [CONTRIBUTING.md](https://github.com/JHollenb/saturn-pub/blob/main/CONTRIBUTING.md): what ships, versioning and releases, testing and bit-identity, the invariants a change must keep, adding a model family or a machine, and how to file a bug, a model port request or a feature request (GitHub Issues).
+The repository rules are in [CONTRIBUTING.md](https://github.com/JHollenb/saturn/blob/main/CONTRIBUTING.md): what ships, versioning and releases, testing and bit-identity, the invariants a change must keep, adding a model family or a machine, and how to file a bug, a model port request or a feature request (GitHub Issues).
 
 ## Measured on a real model
 

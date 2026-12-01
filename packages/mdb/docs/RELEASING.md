@@ -1,7 +1,7 @@
 # Releases and installing one
 
 mdb (`mdb-runtime`) and the `saturn-pub` package it runs on are released from the
-[saturn-pub repository](https://github.com/JHollenb/saturn-pub). Neither is on PyPI: a release is
+[saturn repository](https://github.com/JHollenb/saturn). Neither is on PyPI: a release is
 a Git tag, and you install it with pip from that tag.
 
 ## Which ref to install
@@ -14,7 +14,7 @@ a Git tag, and you install it with pip from that tag.
 
 The tags are the releases. A release branch's head may be past its newest tag (`release/mdb-0.2`
 is two docs/help commits past `mdb-v0.2.3`), and `mdb version` there still prints the tag's version.
-The tags are listed in the repository (`git ls-remote --tags https://github.com/JHollenb/saturn-pub 'mdb-v*'`)
+The tags are listed in the repository (`git ls-remote --tags https://github.com/JHollenb/saturn 'mdb-v*'`)
 and each version's changes are in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Installing a release
@@ -24,8 +24,8 @@ ref. `mdb-runtime` is in the `packages/mdb` subdirectory:
 
 ```sh
 REF=mdb-v0.3.1
-pip install "saturn-pub @ git+https://github.com/JHollenb/saturn-pub@$REF" \
-  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn-pub@$REF#subdirectory=packages/mdb"
+pip install "saturn-pub @ git+https://github.com/JHollenb/saturn@$REF" \
+  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn@$REF#subdirectory=packages/mdb"
 mdb version          # 0.3.1
 ```
 
@@ -36,7 +36,7 @@ extras are the same as from a checkout ([INSTALL.md](INSTALL.md#extras)).
 From a clone, check out the ref and install both directories:
 
 ```sh
-git clone https://github.com/JHollenb/saturn-pub && cd saturn-pub
+git clone https://github.com/JHollenb/saturn && cd saturn
 git checkout mdb-v0.3.1          # or main for development
 pip install . "./packages/mdb[autoregressive]"
 ```

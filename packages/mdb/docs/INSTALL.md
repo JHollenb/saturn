@@ -4,12 +4,12 @@
 
 mdb (`mdb-runtime`, import name `mdb`) depends on `saturn-pub` (`>=0.4.4,<0.5` for 0.3.1 and
 `main`), which is not on PyPI.
-Both live in the [saturn-pub repository](https://github.com/JHollenb/saturn-pub); install them
+Both live in the [saturn repository](https://github.com/JHollenb/saturn); install them
 together from a checkout:
 
 ```sh
-git clone https://github.com/JHollenb/saturn-pub
-cd saturn-pub
+git clone https://github.com/JHollenb/saturn
+cd saturn
 pip install . "./packages/mdb[autoregressive]"
 # or, to edit the code:
 pip install -e . -e "./packages/mdb[autoregressive]"
@@ -20,8 +20,8 @@ A clone is on `main`, the development branch. For a released version, `git check
 packages, because pip cannot find `saturn-pub` on PyPI:
 
 ```sh
-pip install "saturn-pub @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.1" \
-  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn-pub@mdb-v0.3.1#subdirectory=packages/mdb"
+pip install "saturn-pub @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1" \
+  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1#subdirectory=packages/mdb"
 ```
 
 `@release/mdb-0.3` instead of the tag follows the 0.3 series' fixes (the branch may be ahead of its
@@ -81,7 +81,7 @@ build absent` when it starts and answers `GET /` with 404 `web_build_absent`. Th
 and install from that checkout:
 
 ```sh
-cd saturn-pub/packages/mdb/web
+cd saturn/packages/mdb/web
 npm ci && npm run build          # writes packages/mdb/src/mdb/serve/static
 cd ../../..
 pip install . "./packages/mdb[autoregressive,serve]"
