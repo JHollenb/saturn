@@ -73,5 +73,5 @@ The renderer guarantees native continuation, not correct counting. The component
 instrument measures colored regions, not semantic apple identity. This is one development
 context: generalization and collateral behavior require separate experiments.
 
-The examples and fitting API import `saturn_pub`, PyTorch, NumPy, diffusers, and other
+The examples and fitting API import `saturn`, PyTorch, NumPy, diffusers, and other
 public dependencies. A fleet scheduler can wrap the commands, but is not required by them.

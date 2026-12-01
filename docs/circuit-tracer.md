@@ -4,9 +4,9 @@
 Decode Research) builds **attribution graphs**: it replaces each MLP with a sparse
 transcoder, attributes a target logit to transcoder *feature* nodes (and transcoder *error*
 nodes), and reports which nodes influence the answer. A graph edge is a candidate, not a
-verdict. `saturn_pub.interop.circuit_tracer` takes such a graph and asks the **unchanged
+verdict. `saturn.interop.circuit_tracer` takes such a graph and asks the **unchanged
 native consumer** — the real model, run to completion — two honest questions about each edge,
-using the `saturn_pub.trial` seam: (1) is removing this feature *individually* load-bearing on
+using the `saturn.trial` seam: (1) is removing this feature *individually* load-bearing on
 the real model (its **native-necessity** label)? and (2) does the native drop *agree* with the
 drop circuit-tracer's own intervention predicts on the replacement model, or does the graph
 predict a large effect the real model does not show (an **inversion**)? The second question is
@@ -19,8 +19,8 @@ turning one of its edges into a branchable, replayable intervention on the real 
 letting the downstream consumer arbitrate it.
 
 ```python
-from saturn_pub.adapters import load
-from saturn_pub.interop.circuit_tracer import native_edge_test
+from saturn.adapters import load
+from saturn.interop.circuit_tracer import native_edge_test
 
 adapter = load("google/gemma-2-2b")  # native Gemma-2 decoder adapter, real weights
 table = native_edge_test(
@@ -75,7 +75,7 @@ synthetic graph and re-derive the sealed table with the stdlib-only `verify_edge
 5. **Graph-vs-native agreement (the fair test).** When each edge carries
    `graph_predicted_delta` — the drop circuit-tracer's *own* `feature_intervention` predicts on
    the replacement model for the same ablation — each row gets a `graph_vs_native` tag from
-   [`classify_graph_vs_native`](../src/saturn_pub/interop/circuit_tracer.py): `agree_small`
+   [`classify_graph_vs_native`](../src/saturn/interop/circuit_tracer.py): `agree_small`
    (both drops ≤ 0.10 nats — redundancy, not a graph failure), `agree_large` (both ≥ 0.50),
    `invert` (graph predicts ≥ 0.50 but the native model shows ≤ 0.10 — a genuine disagreement),
    or `mixed`. The worker computes `graph_predicted_delta` while the replacement model is still
@@ -181,9 +181,9 @@ in `experiments/circuit_tracer/README.md` and `summary.json` in the saturn-lab r
 ## Reproduce
 
 circuit-tracer's dependencies (transformers ≤ 4.57.3, nnsight) conflict with the
-`saturn-pub[ar]` pin (transformers 5.14.1), so it runs in its own environment. The Gemma-2
+`model-runtime[ar]` pin (transformers 5.14.1), so it runs in its own environment. The Gemma-2
 adapter is version-robust (it reproduces the native forward on either transformers version).
 Build the graph in a circuit-tracer environment, then run `native_edge_test` with the real
-model wrapped by `saturn_pub.adapters.load`. The flagship's committed bundle (in saturn-lab) re-derives with
-`verify_edge_bundle` in any environment with `saturn_pub` installed — no GPU, model, or
+model wrapped by `saturn.adapters.load`. The flagship's committed bundle (in saturn-lab) re-derives with
+`verify_edge_bundle` in any environment with `saturn` installed — no GPU, model, or
 circuit-tracer required.

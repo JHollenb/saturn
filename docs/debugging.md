@@ -1,6 +1,6 @@
 # Local debugger
 
-This is the `saturn_pub` debugger. The separate `mdb` package provides
+This is the `saturn` debugger. The separate `mdb` package provides
 [durable model debugging](../packages/mdb/README.md), with its own
 debugger and memory guide
 (the lane-era tool, documented in the research repository, which is not published). For a gdb-style debugger that stops inside each decoder layer at named
@@ -10,7 +10,7 @@ ports, with checkpoints, edits, `whatif`, `forecast` and `verify`, see the engin
 For qualified symbols, native-operation provenance, temporal trajectory comparisons, and
 a complete repair demonstration, see [symbols and causal paths](debug-symbols-paths.md).
 
-`saturn-pub debug --family ar` starts a random offline Qwen model. Use `--family diffusion`
+`saturn debug --family ar` starts a random offline Qwen model. Use `--family diffusion`
 for a random UNet/DDIM trajectory. The process owns one resident adapter, named branches, and
 a standalone Observer. There is no remote attachment protocol or hosted service.
 
@@ -68,7 +68,7 @@ a mechanism exists, a branch is useful, or a candidate should be promoted.
 Observer is also usable without the command parser:
 
 ```python
-from saturn_pub.observers import Observer
+from saturn.observers import Observer
 
 observer = Observer()
 observer.add("hidden", "change")
@@ -116,7 +116,7 @@ Unknown addresses, read-only state, or invalid shapes are refused by the adapter
 
 `load DIRECTORY DIGEST NAME` loads a durable cut, verifies payload and compatibility, and
 names it without modifying the current branch. `restore NAME` then restores it explicitly.
-`saturn-pub inspect DIRECTORY DIGEST` verifies only the descriptor without loading torch;
+`saturn inspect DIRECTORY DIGEST` verifies only the descriptor without loading torch;
 it does not verify the tensor blob. Full verification occurs on load.
 
 Put commands into a text file and pass `--script FILE` for a reproducible debugger session.
@@ -137,7 +137,7 @@ state and model identity, not the weights. The example is a random-model mechani
 The checkout includes `examples/debug_commands.txt`:
 
 ```bash
-saturn-pub debug --family ar --script examples/debug_commands.txt
+saturn debug --family ar --script examples/debug_commands.txt
 ```
 
 `abort BRANCH` records a discard decision without changing the current parent. The candidate
@@ -151,7 +151,7 @@ adapter does not need a `.device` attribute to use debugger save/load.
 All commands delegate to Session, Act, and LocalStore. The same debugger is usable from Python:
 
 ```python
-from saturn_pub.cli import Debugger
+from saturn.cli import Debugger
 
 debugger = Debugger(session)
 debugger.execute("capture parent")

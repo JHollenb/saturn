@@ -9,7 +9,7 @@ A real model on CPU in between: [docs/REAL-MODEL-CPU.md](../docs/REAL-MODEL-CPU.
 
 | Example | What it teaches | Needs |
 |---|---|---|
-| [`00-hello-tiny/`](00-hello-tiny/) | The debugger loop in about 60 lines: `step` through a layer's ports, `set` an edit, `watch` a value, `Branches` from one checkpoint with a null arm, the `symbols` table, `forecast` then `verify`. | CPU only; `mdb-runtime[autoregressive]`; random tiny Qwen2, no download. About 3 s. |
+| [`00-hello-tiny/`](00-hello-tiny/) | The debugger loop in about 60 lines: `step` through a layer's ports, `set` an edit, `watch` a value, `Branches` from one checkpoint with a null arm, the `symbols` table, `forecast` then `verify`. | CPU only; `model-debugger[autoregressive]`; random tiny Qwen2, no download. About 3 s. |
 | [`01-sae-census-qwen3-1.7b/`](01-sae-census-qwen3-1.7b/) | SAEs with mdb: `sae load`, `features` with the error term, a variable census (feature vs error share), splicing out the SAE error, steering a feature. | GPU (peak 4.6 GB VRAM); Qwen3-1.7B-Base; Qwen-Scope SAE `SAE-Res-Qwen3-1.7B-Base-W32K-L0_50`; `matplotlib`. |
 | [`02-tl-reparametrisation-floor/`](02-tl-reparametrisation-floor/) | How large an effect must be before its verdict survives another realisation of the same forward: mdb vs TransformerLens processed and unprocessed bridges. `names.tl_hook`, selectors, `Branches`, sealed supplied forecasts, the stability band. | GPU (peak 12 GB VRAM, 16 GB host RAM); Qwen3-0.6B-Base and Qwen2.5-0.5B; TransformerLens 4.4 (`interop` extra). |
 | [`03-composer-neurons-sealed-forecasts/`](03-composer-neurons-sealed-forecasts/) | Another library nominates, mdb measures: nnsight gradients nominate MLP neurons, mdb seals the forecasts and measures the knock-outs natively on held-out items. `Pool` (leave-one-out mean), `f`-port selectors, `Branches` nulls, custody. | GPU (peak 6.9 GB VRAM); Qwen3-1.7B-Base; nnsight (`interop` extra). |
@@ -45,7 +45,7 @@ compared against.
 
 ## 01-07: run them
 
-- Your own GPU: install `mdb-runtime[autoregressive]` plus the libraries in the table, set
+- Your own GPU: install `model-debugger[autoregressive]` plus the libraries in the table, set
   `MDB_MODEL` (and `MDB_SAE` or `MDB_TRANSCODERS`, or `MDB_MODELS` for 02) to local checkpoint
   directories, `MDB_DEVICE` if not `cuda`, and run `python <name>.py` or open the notebook.
   Models are read from local disk only (`local_files_only`); nothing is downloaded. Outputs go to

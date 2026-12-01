@@ -2,10 +2,10 @@
 
 A standard interpretability instrument — single-step activation patching, a linear or
 dictionary probe, a cosine-similarity readout, an SAE ablation — produces a *reading*.
-A reading is a candidate, not a verdict. The `saturn_pub.trial` module lets you take a
+A reading is a candidate, not a verdict. The `saturn.trial` module lets you take a
 reading a standard instrument declared and let the **unchanged native consumer** (the
 rest of the model, run to completion) decide whether that reading holds, inverts, or is
-inconclusive — using saturn-pub's own Session / fork / compare / Receipt.
+inconclusive — using Saturn's own Session / fork / compare / Receipt.
 
 Importing the module never imports torch. The offline verifier that re-derives the shipped
 Instrument Trial case verdicts from a hash-pinned receipt bundle (`verify_bundle`, formerly
@@ -15,8 +15,8 @@ saturn-lab research repository (`saturn_lab.trial`), which is not published.
 ## Arbitrate your own reading
 
 ```python
-from saturn_pub import Act
-from saturn_pub.trial import Reading, DecisionRule, arbitrate
+from saturn import Act
+from saturn.trial import Reading, DecisionRule, arbitrate
 
 reading = Reading(
     instrument="single-site activation patching",
@@ -107,7 +107,7 @@ reading = Reading.from_external(
 )
 ```
 
-This is the seam the circuit-tracer integration uses: `saturn_pub.interop.circuit_tracer`
+This is the seam the circuit-tracer integration uses: `saturn.interop.circuit_tracer`
 takes each edge attribution from the tracer, expresses it as a `Reading`, and arbitrates it by
 native continuation exactly as above. See [circuit-tracer interop](circuit-tracer.md) for the
 API and the preregistered Gemma-2-2B results.
@@ -118,7 +118,7 @@ The measurement failure modes that motivated the whole program, each hit in prac
 now gated against, are available as a programmatic checklist:
 
 ```python
-from saturn_pub.trial import traps
+from saturn.trial import traps
 
 for trap in traps():
     print(trap.number, trap.name, "->", trap.gate)

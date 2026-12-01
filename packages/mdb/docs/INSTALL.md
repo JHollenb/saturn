@@ -2,10 +2,19 @@
 
 ## Install
 
-mdb (`mdb-runtime`, import name `mdb`) depends on `saturn-pub` (`>=0.4.4,<0.5` for 0.3.1 and
-`main`), which is not on PyPI.
-Both live in the [saturn repository](https://github.com/JHollenb/saturn); install them
-together from a checkout:
+mdb (`model-debugger`, import name `mdb`) depends on `model-runtime` (import name `saturn`,
+`>=0.5.0,<0.6`). Both are available on PyPI, `model-debugger` from 0.4.0 and `model-runtime`
+from 0.5.0:
+
+```sh
+pip install "model-debugger[autoregressive]"     # brings model-runtime with it
+```
+
+Before 0.4.0 the distribution was `mdb-runtime` and Saturn's was `saturn-pub`, neither on PyPI;
+remove an old install first (`pip uninstall saturn-pub mdb-runtime`).
+
+Both live in the [saturn repository](https://github.com/JHollenb/saturn); to edit the code or
+follow `main` (the development branch), install them together from a checkout:
 
 ```sh
 git clone https://github.com/JHollenb/saturn
@@ -15,18 +24,9 @@ pip install . "./packages/mdb[autoregressive]"
 pip install -e . -e "./packages/mdb[autoregressive]"
 ```
 
-A clone is on `main`, the development branch. For a released version, `git checkout mdb-v0.3.1`
-(the latest release tag) before installing, or install it from Git without cloning; name both
-packages, because pip cannot find `saturn-pub` on PyPI:
-
-```sh
-pip install "saturn-pub @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1" \
-  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1#subdirectory=packages/mdb"
-```
-
-`@release/mdb-0.3` instead of the tag follows the 0.3 series' fixes (the branch may be ahead of its
-newest tag by docs or help fixes not released yet; the tags are the releases). Tags, branches and how
-fixes reach a release: [RELEASING.md](RELEASING.md).
+`git checkout mdb-vX.Y.Z` before installing gives a released version. Tags `mdb-v0.3.1` and older
+build the old distribution names (`saturn-pub`, `mdb-runtime`). Tags, branches and how fixes
+reach a release: [RELEASING.md](RELEASING.md).
 
 Python 3.10 or newer. mdb never searches for a source checkout at run time: it imports only
 installed packages.
@@ -35,15 +35,19 @@ installed packages.
 
 | Extra | Adds | Needed for |
 |---|---|---|
-| (none) | `saturn-pub` only, no model framework | `mdb version`, `mdb serve` of a recorded project (with `serve`), reading records |
+| (none) | `model-runtime` only, no model framework | `mdb version`, `mdb serve` of a recorded project (with `serve`), reading records |
 | `autoregressive` | torch 2.13.0, numpy, safetensors, transformers 5.14.1, accelerate 1.14.0 | `mdb engine`, `mdb.open_tiny`, `mdb.attach`, `mdb.trace`: anything that runs a model |
 | `serve` | fastapi, uvicorn, pydantic, websockets, numpy | `mdb serve` (web viewer and live sessions) |
 | `s3` | boto3 | an `s3://` checkpoint store (`[storage] checkpoint_store`, [CONFIG.md](CONFIG.md)) |
 | `interop` | transformer-lens 4.4.0, nnsight 0.8.2 | `mdb.interop` (TransformerLens and nnsight names, imports, batched edits) |
 | `transformerlens` | `autoregressive` plus transformer-lens 4.2.0 | an older pinned TransformerLens environment |
 | `discovery` | torch, numpy, safetensors | framework-light analysis without transformers |
-| `mrun`, `diffusion`, `all` | mrun-pub from a pinned public Git revision (plus diffusers and pillow for `diffusion`/`all`) | submitting jobs to an mrun scheduler; the diffusion pipelines of the lanes plug-in |
+| `diffusion`, `all` | torch, transformers, accelerate, diffusers, pillow | the diffusion pipelines of the lanes plug-in |
 | `dev` | pytest, ruff, hatchling | running the tests and building |
+
+The `mrun` extra of 0.3.x (and mrun-pub inside `diffusion` / `all`) is gone: it was a Git
+dependency, which PyPI does not accept. To submit jobs to an mrun scheduler, install the client
+yourself: `pip install "mrun-pub @ git+https://github.com/JHollenb/mrun-pub"`.
 
 The examples need further libraries (SAELens, pyvene, matplotlib); the table in
 [examples/README.md](../examples/README.md) lists them.
@@ -51,7 +55,7 @@ The examples need further libraries (SAELens, pyvene, matplotlib); the table in
 ## Check the install
 
 ```sh
-mdb version                                   # 0.3.1 from the tag; X.Y.Z.devN on main
+mdb version                                   # 0.4.0 from PyPI or the tag; X.Y.Z.devN on main
 mdb engine tiny:qwen2 --tokens "1 5 9 3"      # a REPL on a random tiny model, CPU, no download
 python examples/00-hello-tiny/hello_tiny.py   # from packages/mdb: the debugger loop in ~60 lines
 ```
@@ -74,11 +78,12 @@ A project can carry its own `mdb.toml`. On Python 3.10 the TOML reader is `tomli
 
 ## The web viewer
 
-`mdb serve` needs the `serve` extra. **A pip install from Git (the command above) has no browser
-app**: the app is built from `web/` with npm and is not checked in, so `mdb serve` prints `web
-build absent` when it starts and answers `GET /` with 404 `web_build_absent`. The JSON API at
-`/api/v1` works without it. To get the viewer, build it in a checkout (Node.js and npm needed)
-and install from that checkout:
+`mdb serve` needs the `serve` extra (`pip install "model-debugger[autoregressive,serve]"`). The
+wheel on PyPI carries the built browser app. **A pip install from Git or from a checkout has no
+browser app** unless it was built first: the app is built from `web/` with npm and is not checked
+in, so `mdb serve` prints `web build absent` when it starts and answers `GET /` with 404
+`web_build_absent`. The JSON API at `/api/v1` works without it. To get the viewer from a checkout,
+build it (Node.js and npm needed) and install from that checkout:
 
 ```sh
 cd saturn/packages/mdb/web

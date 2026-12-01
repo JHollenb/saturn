@@ -2,11 +2,11 @@
 
 This repository holds two Python packages for taking apart a neural network while it runs:
 
-- **Saturn** (`saturn-pub`, import `saturn_pub`) is a reverse-engineering toolkit for neural
+- **Saturn** (`model-runtime`, import `saturn`) is a reverse-engineering toolkit for neural
   networks. It loads a model through an adapter and exposes it as a program you can address and
   execute step by step: named state at each stop, a declared map of that state, symbols, watches,
   declared interventions, and execution you can snapshot, branch, replay and restore.
-- **mdb** (`mdb-runtime`, import `mdb`) is an interactive debugger built on Saturn. It attaches to
+- **mdb** (`model-debugger`, import `mdb`) is an interactive debugger built on Saturn. It attaches to
   a Hugging Face decoder (Qwen2, Qwen3, Llama or Mistral) and lets you step through each layer one
   native operation at a time, set breakpoints and watches, edit values, checkpoint and rewind.
 
@@ -18,11 +18,14 @@ adapter for each model family. mdb has no source lines; the place where it stops
 intermediate value inside a layer, and it runs one prompt at a time.
 
 The repository is named `saturn` (`github.com/JHollenb/saturn`). The Python distribution at the
-root keeps the name `saturn-pub`, with import name `saturn_pub` and command `saturn-pub`.
+root is `model-runtime`, with import name `saturn` and command `saturn`; mdb's distribution is
+`model-debugger`, with import name and command `mdb`. Until 0.5.0 / 0.4.0 they were
+`saturn-pub` (import `saturn_pub`, command `saturn-pub`) and `mdb-runtime`; see the
+[changelog](CHANGELOG.md) for the migration.
 
 ## Terms
 
-- **Session**: one execution of a model under Saturn's control (`saturn_pub.Session`).
+- **Session**: one execution of a model under Saturn's control (`saturn.Session`).
 - **Slot**: a named piece of model state at a stop, such as `hidden` or `tokens`. Each adapter
   declares its slots.
 - **Port**: a named intermediate value inside a decoder layer, such as the attention weights.
@@ -35,27 +38,36 @@ root keeps the name `saturn-pub`, with import name `saturn_pub` and command `sat
 
 ## Packages
 
-| Package | Import | Command | Location | Version on `main` |
+| Package (PyPI) | Import | Command | Location | Version |
 | --- | --- | --- | --- | --- |
-| `saturn-pub` | `saturn_pub` | `saturn-pub` | repository root | 0.4.4 |
-| `mdb-runtime` | `mdb` | `mdb` | [`packages/mdb`](packages/mdb/README.md) | 0.3.2.dev0 (latest release tag `mdb-v0.3.1`) |
+| [`model-runtime`](https://pypi.org/project/model-runtime/) | `saturn` | `saturn` | repository root | 0.5.0 |
+| [`model-debugger`](https://pypi.org/project/model-debugger/) | `mdb` | `mdb` | [`packages/mdb`](packages/mdb/README.md) | 0.4.0 |
 
-mdb depends on `saturn-pub` (`>=0.4.4,<0.5`). Its stepper drives a `saturn_pub.Session` over
+mdb depends on `model-runtime` (`>=0.5.0,<0.6`). Its stepper drives a `saturn.Session` over
 Saturn's decoder adapter, and it reuses Saturn's sessions, cuts and value digests. Saturn does not
 import mdb and installs without it.
 
 Which to install:
 
 - To debug a Qwen2, Qwen3, Llama or Mistral model interactively, port by port, install **mdb**.
-  It brings `saturn-pub` with it.
+  It brings `model-runtime` with it.
 - To script interventions, branches and replay in Python, to work with other families (GPT-2,
   Pythia, Gemma-2, Mamba, FLUX), or to use reversible training or the circuit-tracer integration,
-  install **saturn-pub**.
+  install **Saturn**.
 
 ## Install
 
-Python 3.10 or newer; CPU is supported. Neither package is published on PyPI, so install from
-this repository.
+Python 3.10 or newer; CPU is supported. Both packages are available on PyPI, `model-runtime`
+from 0.5.0 and `model-debugger` from 0.4.0:
+
+```bash
+pip install "model-runtime[ar]"                 # Saturn with language-model support
+pip install "model-debugger[autoregressive]"    # mdb; brings model-runtime with it
+```
+
+Saturn's extras: `ar` for language models, `diffusion` for FLUX, `train` for reversible training,
+`interop` for the SAELens / TransformerLens example. A bare `pip install model-runtime` has no
+PyTorch and supports metadata inspection and JSON-only custom adapters.
 
 Saturn, from a checkout:
 
@@ -68,9 +80,7 @@ pip install -e '.[ar,diffusion,train,dev]'
 ```
 
 With uv: `uv sync --extra ar --extra diffusion --extra train --extra dev` (the checkout selects
-Python 3.12 for uv). Install only the extra you need: `ar` for language models, `diffusion` for
-FLUX, `train` for reversible training, `interop` for the SAELens / TransformerLens example. A
-bare install has no PyTorch and supports metadata inspection and JSON-only custom adapters.
+Python 3.12 for uv). Install only the extras you need.
 
 mdb, from the same checkout:
 
@@ -80,24 +90,17 @@ pip install . "./packages/mdb[autoregressive]"
 pip install -e . -e "./packages/mdb[autoregressive]"
 ```
 
-mdb from a release tag without cloning (name both packages, because pip cannot find
-`saturn-pub` on an index):
-
-```bash
-pip install "saturn-pub @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1" \
-  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1#subdirectory=packages/mdb"
-```
-
 mdb's `autoregressive` extra brings torch, transformers and accelerate; `serve` adds the web
-viewer, `interop` adds TransformerLens and nnsight, `s3` adds an S3 checkpoint store. The
-optional `mrun`, `diffusion` and `all` extras install the public
-[mrun-pub](https://github.com/JHollenb/mrun-pub) job-scheduler client; the debugger itself does
-not need it. The web viewer is not checked in and must be built with npm before `mdb serve` can
-show it. Details: [mdb installation](packages/mdb/docs/INSTALL.md).
+viewer, `interop` adds TransformerLens and nnsight, `s3` adds an S3 checkpoint store, `diffusion`
+adds diffusers. The [mrun-pub](https://github.com/JHollenb/mrun-pub) job-scheduler client is not
+an extra (PyPI does not accept Git dependencies); the debugger itself does not need it, and
+`pip install "mrun-pub @ git+https://github.com/JHollenb/mrun-pub"` installs it. The wheel on
+PyPI carries the built web viewer; in a checkout it is not checked in and must be built with npm
+before `mdb serve` can show it. Details: [mdb installation](packages/mdb/docs/INSTALL.md).
 
 ## Saturn features
 
-Each item names the code that implements it. Paths are under `src/saturn_pub/`.
+Each item names the code that implements it. Paths are under `src/saturn/`.
 
 **Load a model**
 
@@ -150,7 +153,7 @@ Each item names the code that implements it. Paths are under `src/saturn_pub/`.
 - `program.Program` replays measured interventions on a new recipient within declared support.
 - `route.MetadataDeltaRoute`, `DeltaCard` and `apply_delta`: a catalog of candidate deltas you
   select by tag before loading any tensor bytes, then apply, compare with native and roll back
-  exactly. Command: `saturn-pub route validate|select|show`. Guide: [docs/route.md](docs/route.md).
+  exactly. Command: `saturn route validate|select|show`. Guide: [docs/route.md](docs/route.md).
 - `writers.fit_low_rank_writer`: fits a small low-rank state writer from paired cuts
   (supervised fitting; its effect on the model has to be measured separately).
 
@@ -186,19 +189,19 @@ Each item names the code that implements it. Paths are under `src/saturn_pub/`.
 
 **Command line**
 
-- `saturn-pub debug [--family ar|diffusion] [--script FILE]` (`cli.py`): a small REPL with
+- `saturn debug [--family ar|diffusion] [--script FILE]` (`cli.py`): a small REPL with
   step, next, continue, break, watch, read, capture, fork, zero/add/replace, compare, restore,
   commit, replay, save and load. It runs only on the built-in random tiny models; use the Python
   API or mdb for real weights.
-- `saturn-pub inspect DIR DIGEST`: verify a saved descriptor without PyTorch.
+- `saturn inspect DIR DIGEST`: verify a saved descriptor without PyTorch.
 
 ### Saturn example
 
 Runs offline on a random tiny Qwen2 that is built in memory:
 
 ```python
-from saturn_pub import Act
-from saturn_pub.adapters.qwen import QwenAdapter
+from saturn import Act
+from saturn.adapters.qwen import QwenAdapter
 
 adapter = QwenAdapter.tiny()  # offline, random native Qwen2; no download
 session = adapter.session([5, 7, 11])
@@ -394,7 +397,7 @@ Saturn's adapters.
 
 ### Language models
 
-`saturn_pub.adapters.load(path_or_model)` dispatches by `model_type`. Autoregressive decoder
+`saturn.adapters.load(path_or_model)` dispatches by `model_type`. Autoregressive decoder
 families run through `adapters/decoder.py` (Qwen2 also through the dedicated `adapters/qwen.py`);
 Mamba-1 runs through `adapters/mamba.py`. Every adapter uses eager attention, batch one, and greedy
 decoding, and refuses an out-of-rule config by naming the rule. Real-weight rows below were

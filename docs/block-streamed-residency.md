@@ -63,4 +63,4 @@ copied to the device at a time (`Flux2KleinAdapter` and `Flux1Adapter` take
 in the [README's supported-models section](../README.md#diffusion-flux); see also
 [FLUX diffusion families](diffusion-families.md).
 
-The implementation is `saturn_pub.adapters._residency.BlockResidency`.
+The implementation is `saturn.adapters._residency.BlockResidency`.

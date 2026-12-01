@@ -27,7 +27,7 @@ enforce invalidations, and recompute derived values. The base write implementati
 shape/dtype and validates the resulting state. You own dependency completeness and semantic ABI.
 
 The pure-JSON `examples/custom_adapter.py` runs without torch. For a PyTorch model, use
-`saturn_pub.values.identity(model, configuration)` to bind parameter/buffer content. Identity is
+`saturn.values.identity(model, configuration)` to bind parameter/buffer content. Identity is
 computed at adapter construction, so create a new adapter after any model change. Do not share
 one mutable resident model across concurrent debugger/training sessions.
 
@@ -76,5 +76,5 @@ valid routed-expert count; gemma-1 requires `gelu_pytorch_tanh` and biasless pro
 attention is required and single-token decode runs `attention_mask=None` over an external
 `DynamicCache`; the prefix is prefilled by one native full forward. `adapters/mamba.py` is a
 separate adapter for Mamba-1: it cuts the native `MambaBlock` stack per token and per layer over
-external causal-convolution and recurrent-state slots. Use `saturn_pub.adapters.load(path_or_model)`
+external causal-convolution and recurrent-state slots. Use `saturn.adapters.load(path_or_model)`
 to dispatch by `model_type`. See [pretrained recipes](pretrained.md) for one-line usage.

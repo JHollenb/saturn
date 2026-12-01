@@ -1,6 +1,6 @@
 # Models as software
 
-This guide describes the `saturn_pub` package. See [MDB](../packages/mdb/README.md) for the
+This guide describes the `saturn` package. See [MDB](../packages/mdb/README.md) for the
 repository's separate durable debugger and model-memory runtime.
 
 The Saturn toolkit gives native execution a small, explicit transaction boundary:
@@ -109,7 +109,7 @@ Selected-context memory therefore requires a separate consumer experiment and qu
 
 ## Package boundaries
 
-The `saturn_pub` package excludes the historical experiment fleet, measured-program atlases,
+The `saturn` package excludes the historical experiment fleet, measured-program atlases,
 learned address registries, private model variants, CUDA virtual-address aliasing, continuous batching, arbitrary
 model lowering, remote stores, and production permission systems. Its extension seam is the
 Adapter protocol, not a promise that every private prototype already has a public implementation.

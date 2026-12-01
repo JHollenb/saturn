@@ -1,6 +1,6 @@
 # Saturn toolkit: runtime and memory scope
 
-The `saturn_pub` package contains small executable foundations from these
+The `saturn` package contains small executable foundations from these
 investigations. Names below describe its concrete mechanisms and boundaries.
 The same repository also contains [MDB](../packages/mdb/README.md), whose
 managed branch memory and durable backing
@@ -9,7 +9,7 @@ have separate runtime and numerical contracts.
 The [usage guide](usage.md) explains which mechanics are automatic, which APIs must
 be chosen explicitly, and provides runnable examples for each capability.
 
-| Area | Included and runnable in `saturn_pub` | Outside this package |
+| Area | Included and runnable in `saturn` | Outside this package |
 |---|---|---|
 | Runtime execution | Adapter transitions, typed state addresses, declared Acts, model/execution identity checks | Arbitrary model lowering and a production permission service |
 | Change authority | Isolated preview, parent-bound commit, abort, exact restore, immutable receipts | Remote admission and deployment services |
@@ -25,7 +25,7 @@ Callable Acts and adapters remain trusted Python code, not an OS security sandbo
 
 The experimental shared-KV-memory and phase-transport references (`SharedQwenMemory`,
 `SharedQwenAdapter`, `PhaseLaw`, `PhaseOriginAdapter`) that earlier releases shipped as
-`saturn_pub.experimental` moved to the saturn-lab research repository (`saturn_lab.experimental`),
+`saturn.experimental` moved to the saturn-lab research repository (`saturn_lab.experimental`),
 together with their example and notebook.
 
 ## Hands-on entry points

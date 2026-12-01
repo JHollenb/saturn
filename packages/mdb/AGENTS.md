@@ -1,14 +1,14 @@
 # MDB development
 
 MDB is the public model debugger and durable runtime at `packages/mdb` in the
-Saturn-pub repository. MDB may depend on and import the public `saturn_pub`
+Saturn repository. MDB may depend on and import the public `saturn`
 package. Prefer reusing its typed contracts, model adapters, analysis primitives
 and execution APIs over copying implementations or adding a separate bridge
 solely to preserve package isolation. Keep the dependency direction
-`mdb -> saturn_pub`; the Saturn-pub core must not depend on MDB.
+`mdb -> saturn`; the Saturn core must not depend on MDB.
 
 MDB remains a separately built, installable distribution. Declare any required
-Saturn-pub dependency in MDB's package metadata; use optional extras and lazy
+Saturn dependency in MDB's package metadata; use optional extras and lazy
 imports for optional integrations. Runtime imports, worker payloads and launchers
 must resolve declared installed packages, never discover sibling checkout paths
 or patch `sys.path`. Private `saturn`, `common` and `common_harness` imports remain
@@ -30,10 +30,10 @@ elsewhere. Real-model checks go through mrun; the job id goes with the result in
 saturn-lab, and a real-model number in the
 user docs is labelled as measured on the developers' GPU.
 
-Run MDB's tests in a separate process from the root Saturn-pub suite to avoid
-test-module collisions. Test guards must allow public `saturn_pub` imports and
+Run MDB's tests in a separate process from the root Saturn suite to avoid
+test-module collisions. Test guards must allow public `saturn` imports and
 continue blocking private workspace packages. Test installed wheels with their
-declared dependencies outside the workspace, including Saturn-pub whenever used.
+declared dependencies outside the workspace, including Saturn whenever used.
 Framework-free commands must remain usable without importing model frameworks.
 
 Preserve legacy serialized schema/address/CAS and numerical-contract identities.

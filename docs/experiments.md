@@ -18,7 +18,7 @@ Start with one specimen, one parent, a bounded continuation horizon, and the act
 The execution grammar is `producer → address → payload → carrier → consumer → future`.
 
 ```python
-from saturn_pub.investigation import Investigation
+from saturn.investigation import Investigation
 
 plan = Investigation.doses(
     "Does this hidden write change the next token?",
@@ -57,7 +57,7 @@ supported ExecutionPoint clock, exact StateCut, and producing Receipt. Construct
 from another model, parent, or undeclared clock.
 
 ```python
-from saturn_pub.causal import CausalPath, PortObservation
+from saturn.causal import CausalPath, PortObservation
 
 row = PortObservation.record(
     "native-consumer", "readout", metrics, candidate, receipt, parent=parent.fingerprint

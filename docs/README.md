@@ -6,8 +6,8 @@ package whose workflow and numerical contract fit the job.
 
 | Package | Starting point | Best fit |
 | --- | --- | --- |
-| `saturn-pub` / `saturn_pub` | [Capability usage guide](usage.md) | Local causal experiments, interpretability integrations and reversible training |
-| `mdb-runtime` / `mdb` | [Engine README](../packages/mdb/README.md) | A port-level debugger for decoder models (`mdb engine`, `mdb serve`, web viewer) |
+| `model-runtime` / `saturn` | [Capability usage guide](usage.md) | Local causal experiments, interpretability integrations and reversible training |
+| `model-debugger` / `mdb` | [Engine README](../packages/mdb/README.md) | A port-level debugger for decoder models (`mdb engine`, `mdb serve`, web viewer) |
 
 See [two packages, one repository](monorepo.md) for installation, builds, separate
 test suites and migration details. Installing one package does not install the other.

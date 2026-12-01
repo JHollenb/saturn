@@ -6,7 +6,7 @@ the viewer.
 
 ## Try the browser with no model
 
-Install MDB and Saturn-pub together as described in the package README, adding MDB's `serve`
+Install MDB and Saturn together as described in the package README, adding MDB's `serve`
 extra. From this directory:
 
 ```sh

@@ -18,7 +18,7 @@ python examples/interop_saelens.py
    `gpt2-small-res-jb` at `blocks.L.hook_resid_pre` decodes the last-position residual and names
    the top-active feature `f` with activation `a` and decoder direction `W_dec[f]`.
 2. **Saturn (aligned intervention).**
-   `saturn_pub.adapters.load("gpt2")` loads the same HF weights into the native decoder adapter.
+   `saturn.adapters.load("gpt2")` loads the same HF weights into the native decoder adapter.
    Step to the `layer:L` boundary and Saturn's residual carrier is the input to block `L`.
 
 ## The address alignment is measured, not assumed
@@ -40,7 +40,7 @@ residual, activation, and decoder direction on both sides.
 Subtract `a * W_dec[f]` from the carrier with an `Act`, then continue the native model:
 
 ```python
-from saturn_pub import Act
+from saturn import Act
 
 act = Act.add("hidden", direction.reshape(1, 1, -1), dose=-activation)
 candidate.apply(act)

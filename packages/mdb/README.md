@@ -9,27 +9,28 @@ actually computed. Every number it prints carries a label that says how it was o
 (`measured`, `derived-exact`, `bound`, ...). It runs one prompt at a time (batch 1), with eager
 attention, on CPU or CUDA.
 
-This directory is the `mdb-runtime` distribution (import name `mdb`). It depends on `saturn-pub`,
+This directory is the `model-debugger` distribution (import name `mdb`). It depends on `model-runtime`,
 whose `Session` runs the model.
 
 ## Install
 
-`saturn-pub` is not on PyPI, so install both packages from the
-[saturn repository](https://github.com/JHollenb/saturn):
+Available on PyPI from 0.4.0:
+
+```
+pip install "model-debugger[autoregressive]"
+```
+
+It brings `model-runtime` (import `saturn`) with it. Until 0.4.0 the distribution was
+`mdb-runtime` (and Saturn's was `saturn-pub`), installed from Git; remove an old install first
+with `pip uninstall saturn-pub mdb-runtime`.
+
+From a checkout of the [saturn repository](https://github.com/JHollenb/saturn) (`main` is the
+development branch; `git checkout mdb-vX.Y.Z` gives a release):
 
 ```
 git clone https://github.com/JHollenb/saturn
 cd saturn
 pip install . "./packages/mdb[autoregressive]"
-```
-
-A clone is on `main`, the development branch; `git checkout mdb-v0.3.1` (the latest release tag)
-before installing gives the released version. To install a release without cloning, name both
-packages from the tag:
-
-```
-pip install "saturn-pub @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1" \
-  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1#subdirectory=packages/mdb"
 ```
 
 Release tags and branches: [docs/RELEASING.md](docs/RELEASING.md).
@@ -1274,8 +1275,10 @@ It plugs in through the entry-point groups `mdb.lanes` (verbs: `mdb lanes VERB`,
 The plug-in and its documents live in the separate saturn-lab research repository
 (`packages/mdb-lanes`), which is not published, not in this package.
 Without the plug-in `python -m mdb lanes` exits 2 with "mdb lanes has no commands: the mdb-lanes
-plug-in is not installed". With saturn-lab's `packages/mdb-lanes/src` added to `PYTHONPATH`,
-`python -m mdb lanes` prints 48 verbs and `mdb.BenchSession.__module__` is `mdb_lanes.bench`.
+plug-in is not installed". The plug-in is not published (not on PyPI and not in a public
+repository), so outside the developers' own research checkout these commands are unavailable;
+where it is installed, `python -m mdb lanes` prints its verbs and `mdb.BenchSession.__module__`
+is `mdb_lanes.bench`.
 
 ## Tests
 
@@ -1300,7 +1303,7 @@ transcripts in `tests/repl_golden/`; after an intended change regenerate one wit
 `tests/test_deep_models.py` runs every analysis op on a 40-layer and a 70-layer tiny model (no op
 result may exceed the record bound). The serve tests (`tests/test_serve_*.py`) need the
 `serve` extra and `httpx` and skip with `importorskip` elsewhere,
-so a pass in the plain venv says nothing about the server. The tests of `saturn_pub` live in
+so a pass in the plain venv says nothing about the server. The tests of `saturn` live in
 `$W/tests` (run them from `$W` with `PYTHONPATH=$W/src`).
 
 ## Contributing

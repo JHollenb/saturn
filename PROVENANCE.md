@@ -1,5 +1,9 @@
 # Extraction provenance
 
+Since 0.5.0 the package is distributed as `model-runtime` and imported as `saturn`; the
+`saturn_pub/...` paths below are now `src/saturn/...` (same files, renamed directory). The
+sections below are kept as written.
+
 This repository is an independent curated toolkit, not an export of the research tree.
 Public contracts are intentionally smaller; private experiment code, result archives, indexes,
 model weights, credentials, host configuration, and Git history are excluded.

@@ -1,10 +1,49 @@
 # Changelog
 
-All notable changes to `mdb-runtime` (packages/mdb). The version number is set by the owner.
+All notable changes to `model-debugger` (packages/mdb, import and command `mdb`; the distribution was named `mdb-runtime` before 0.4.0). The version number is set by the owner. Entries before 0.4.0 use the names of their time (`mdb-runtime`, `saturn-pub`, `saturn_pub`).
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-11-30
+
+The first release on PyPI.
+
+### Changed (breaking)
+
+- The distribution is renamed `mdb-runtime` → `model-debugger`. The import name and the command
+  stay `mdb`; the entry-point groups plug-ins register against (`mdb.lanes`,
+  `mdb.lanes.exports`, `mdb.sinks`) are unchanged.
+- The Saturn runtime it depends on is renamed `saturn-pub` → `model-runtime` (import
+  `saturn_pub` → `saturn`, see the root `CHANGELOG.md` 0.5.0); mdb requires
+  `model-runtime>=0.5.0,<0.6`. Code that imported `saturn_pub` next to mdb must import `saturn`.
+- Custody blocks name the Saturn library by its import name, so new records list
+  `libraries["saturn"]` where 0.3.x records list `libraries["saturn_pub"]`. Record schemas and
+  ids are otherwise unchanged; records written by 0.3.x read and verify as before. The
+  annotation session binding (`"family": "saturn-pub"`) and the graph's
+  `native_format: "saturn-pub"` label are stored identities and keep their spelling.
+- The `mrun` extra is removed, and `diffusion` / `all` no longer install mrun-pub: they were Git
+  dependencies, which PyPI refuses. Install the client yourself when you need it:
+  `pip install "mrun-pub @ git+https://github.com/JHollenb/mrun-pub"`.
+
 ### Added
+
+- The wheel carries the built web viewer (`mdb serve` shows it without a checkout build), and
+  wheel and sdist carry `LICENSE` and `NOTICE` (the 0.3.x wheel had no license file). The
+  metadata has project URLs.
+
+Migration:
+
+```sh
+pip uninstall saturn-pub mdb-runtime
+pip install "model-debugger[autoregressive]"     # mdb alone needs no separate model-runtime install
+```
+
+- `import saturn_pub` → `import saturn` (and every `saturn_pub.x` → `saturn.x`, including
+  `python -m saturn_pub.cli` → `python -m saturn.cli`).
+- The `saturn-pub` command → `saturn` (`saturn debug`, `saturn inspect`, `saturn route`).
+- `mdb-runtime[...]` → `model-debugger[...]` in requirements; `saturn-pub` → `model-runtime`.
+
+### Added (written before the version was set)
 
 - Llama checkpoints with `rope_type: "llama3"` (Llama-3.x). Port stepping needed no change
   because RoPE runs inside the native attention, and `attach` accepts them once saturn-pub's

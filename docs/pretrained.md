@@ -7,7 +7,7 @@ model cache or checkpoint. They are optional; validation of this release did not
 
 ```python
 from transformers import AutoTokenizer
-from saturn_pub.adapters.qwen import QwenAdapter
+from saturn.adapters.qwen import QwenAdapter
 
 model_id = "Qwen/Qwen2.5-0.5B-Instruct"
 # Set a revision for repeatable acquisition; actual loaded content is also fingerprinted.
@@ -29,12 +29,12 @@ The budget is fixed; this helper does not stop on EOS. Inspect/capture layer bou
 
 ## Other decoder families and Mamba via `load`
 
-`saturn_pub.adapters.load` selects a native adapter by `model_type`. Autoregressive decoder
+`saturn.adapters.load` selects a native adapter by `model_type`. Autoregressive decoder
 families (gpt2, gpt_neox/Pythia, phi, llama, mistral, mixtral, gemma-1, qwen2, qwen3) resolve to
 the generic `DecoderAdapter`; `mamba` resolves to `MambaAdapter`. Same session grammar as above.
 
 ```python
-from saturn_pub.adapters import load
+from saturn.adapters import load
 
 adapter = load("EleutherAI/pythia-70m")  # gpt_neox: parallel residual, partial rotary
 session = adapter.session([101, 202, 303])
@@ -42,7 +42,7 @@ adapter.generate(session, tokens=16)
 ```
 
 ```python
-from saturn_pub.adapters import load
+from saturn.adapters import load
 
 adapter = load("state-spaces/mamba-130m-hf")  # per-layer conv + recurrent state cuts
 session = adapter.session([101, 202, 303])
@@ -66,7 +66,7 @@ resident on the device. The session grammar is unchanged; only the frozen weight
 
 ```python
 import torch
-from saturn_pub.adapters import load
+from saturn.adapters import load
 
 # Load on CPU (host), step on cuda one block at a time.
 adapter = load("Qwen/Qwen3-8B", residency="streamed", device="cuda", dtype=torch.bfloat16)
@@ -86,7 +86,7 @@ Python stepping plus the host->device copy is a debugging/inspection path, not a
 ```python
 import torch
 from diffusers import DDIMScheduler, StableDiffusionPipeline
-from saturn_pub.adapters.diffusion import DiffusionAdapter
+from saturn.adapters.diffusion import DiffusionAdapter
 
 pipeline = StableDiffusionPipeline.from_pretrained("/path/to/your/checkpoint")
 pipeline.scheduler = DDIMScheduler.from_config(pipeline.scheduler.config)
@@ -159,7 +159,7 @@ declared field to the execution contract.
 ```python
 import torch
 from diffusers import Flux2KleinPipeline
-from saturn_pub.adapters.flux2 import Flux2KleinAdapter
+from saturn.adapters.flux2 import Flux2KleinAdapter
 
 pipe = Flux2KleinPipeline.from_pretrained("/path/to/FLUX.2-klein-9B", torch_dtype=torch.bfloat16)
 # The Qwen3-8B encoder is 16 GB in bf16; on a 16 GB card encode the one prompt on CPU.
@@ -186,7 +186,7 @@ transformer is streamed one block at a time.
 ```python
 import torch
 from diffusers import FluxPipeline
-from saturn_pub.adapters.flux1 import Flux1Adapter
+from saturn.adapters.flux1 import Flux1Adapter
 
 pipe = FluxPipeline.from_pretrained("/path/to/FLUX.1-schnell", torch_dtype=torch.bfloat16)
 prompt_embeds, pooled, text_ids = pipe.encode_prompt(

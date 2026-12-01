@@ -8,8 +8,8 @@ apply from content-addressed metadata alone, and only then hydrate the one you
 picked, verify its bytes, apply it, replay against the native run, and roll it
 back exactly.
 
-`saturn_pub.route` is a thin layer over this repository's existing lifecycle. It
-does not repeat `saturn_pub.program` (which binds one measured arm's ordered Acts
+`saturn.route` is a thin layer over this repository's existing lifecycle. It
+does not repeat `saturn.program` (which binds one measured arm's ordered Acts
 to one parent and replays it). It adds the two things Program lacks: a
 payload-free catalog of *many* candidate deltas with selection before hydration,
 and a native-comparison-plus-exact-rollback receipt.
@@ -64,9 +64,9 @@ rollback.
 
 ## CLI
 
-`saturn-pub route validate ROUTE.json` prints the custody receipt;
-`saturn-pub route select ROUTE.json --tag family=qwen2 --tag step=0` lists the
-selected card ids and their projection; `saturn-pub route show ROUTE.json CARD`
+`saturn route validate ROUTE.json` prints the custody receipt;
+`saturn route select ROUTE.json --tag family=qwen2 --tag step=0` lists the
+selected card ids and their projection; `saturn route show ROUTE.json CARD`
 prints one card. All three are stdlib-only and touch no bytes.
 
 Honest claim boundary: this is controlled mechanics. A route selects and applies

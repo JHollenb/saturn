@@ -1,6 +1,6 @@
 # Choose a capability by the job you are doing
 
-This guide covers the `saturn_pub` package. For durable debugger sessions and
+This guide covers the `saturn` package. For durable debugger sessions and
 managed branch memory, see [MDB](../packages/mdb/README.md). The [documentation index](README.md)
 provides entry points for both independent packages.
 
@@ -22,7 +22,7 @@ are not automatically enabled in every Session.
 | Keep and replay an execution state | LocalStore save/load | Content verification on full load, identity/execution compatibility on Session restore | `python examples/debugger_replay.py` |
 | Package measured replay and local ancestry | ReplayBundle | Program, environment and factory sealing; opt-in data export/import | `python examples/software_debugger.py` |
 | Explore doses and controls | Investigation | Common-parent arms, private evaluator branch, per-arm errors and retained measurements | `python examples/causal_panel.py` |
-| Arbitrate a standard-instrument reading against the consumer | `saturn_pub.trial` (`Reading`, `DecisionRule`, `arbitrate`) | Native/candidate/sham forks, exact-replay and sham controls, frozen decision rule recorded on the row | `python examples/instrument_trial.py`, [guide](trial.md) |
+| Arbitrate a standard-instrument reading against the consumer | `saturn.trial` (`Reading`, `DecisionRule`, `arbitrate`) | Native/candidate/sham forks, exact-replay and sham controls, frozen decision rule recorded on the row | `python examples/instrument_trial.py`, [guide](trial.md) |
 | Map route and effect evidence | CausalPath and PortObservation | Model/parent/clock support and cut/receipt links | `python examples/software_debugger.py` |
 | Follow deletion, later repair, and collateral | SymbolTable, Trajectory, PathSchedule and Debugger | Qualified resolution, native footprints, exact common-parent alignment, retained event cuts | [Repair notebook](../notebooks/04_debugging_repair.ipynb), [guide](debug-symbols-paths.md) |
 | Replay an already measured write sequence | Program | Exact parent, context, Act descriptors and continuation-budget checks | `python examples/measured_program.py` |
@@ -31,7 +31,7 @@ are not automatically enabled in every Session.
 | Rewind a parameter-free structural future | TrainingStateBoundary with `optimizer=None` | Graph/rules/memory/cursor plus empty-model RNG/mode closure | `python examples/structural_rewind.py` |
 | Build and debug a pretrained writer end to end | FLUX.2 writer experiment (saturn-lab) | Three-stage construction, native feedback, rollback, fresh-process replay verification | `experiments/flux2_writer` (not published) |
 | Integrate another numerical program | Implement Adapter | Session lifecycle once the adapter declares/validates its state | `python examples/custom_adapter.py`, [adapter guide](adapters.md) |
-| Choose which measured delta to apply before paying for its bytes | Metadata-delta route (`saturn_pub.route`) | Tensor-free tag selection, content-verified deduplicated resolver, apply/compare/exact-rollback receipt | `python examples/metadata_delta_route.py`, [route guide](route.md) |
+| Choose which measured delta to apply before paying for its bytes | Metadata-delta route (`saturn.route`) | Tensor-free tag selection, content-verified deduplicated resolver, apply/compare/exact-rollback receipt | `python examples/metadata_delta_route.py`, [route guide](route.md) |
 
 ## Retention, durability, and rewind
 
@@ -44,7 +44,7 @@ Capture before a boundary you may want to rewind to. `restore(cut)` requires tha
 compatible cut. Save it with `LocalStore.save(cut)` when it must survive process exit.
 The cut includes execution tensors and weight identity, not model weights. Reconstruct
 the same weights and execution contract separately before loading and restoring.
-Metadata-only `saturn-pub inspect` does not load or verify the tensor blob; full load does.
+Metadata-only `saturn inspect` does not load or verify the tensor blob; full load does.
 
 `Session.replay(cut, steps=N)` returns an advanced child and leaves the selected Session at its
 current cursor. LocalStore uses content-addressed slot pages and tensor blobs, so saving an
@@ -127,7 +127,7 @@ for structural replay support, not a general semantic capability certificate.
 
 ## Instrument Trial: readings vs the native consumer
 
-Use `saturn_pub.trial` when you have a verdict from a standard instrument (activation
+Use `saturn.trial` when you have a verdict from a standard instrument (activation
 patching, a linear or dictionary probe, a cosine readout, an SAE ablation) and want the
 unchanged native consumer to arbitrate it. You declare the reading and its direction
 (`Reading`), a frozen mechanical `DecisionRule`, and a consumer-closure evaluator;
@@ -142,7 +142,7 @@ circuit-tracer `native_edge_test`): it keeps the tool's provenance on the row an
 arbitrated the same way. The tracer itself is not part of this release.
 
 The seven measurement traps are available as a programmatic checklist via
-`saturn_pub.trial.traps()`. See [the trial guide](trial.md). The offline Instrument Trial
+`saturn.trial.traps()`. See [the trial guide](trial.md). The offline Instrument Trial
 bundle verifier moved to the saturn-lab research repository (`saturn_lab.trial`).
 
 ## Dependency reuse

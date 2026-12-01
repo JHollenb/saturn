@@ -238,12 +238,12 @@ all passing on macOS arm64, Python 3.12, CPU, with the `ar`, `diffusion`, `train
 
 ## Metadata-delta route extension
 
-The metadata-delta route (`saturn_pub.route`) adds a payload-free catalog of candidate deltas with
+The metadata-delta route (`saturn.route`) adds a payload-free catalog of candidate deltas with
 selection before hydration, a content-verified deduplicated resolver seam, and an
 apply/replay-vs-native/exact-rollback receipt. It passes **12 local Python 3.12 tests**: the
 stdlib-only metadata plane (payload-free guards, tensor-like rejection, round-trip fingerprints,
 metadata-only selection equal to a dense scan, tag intersection, tamper detection, transport
-accounting, and the `saturn-pub route` CLI) runs torch-free, and a torch lifecycle suite applies a
+accounting, and the `saturn route` CLI) runs torch-free, and a torch lifecycle suite applies a
 hydrated delta to a held-out decoder and a tiny FLUX block suffix, confirming a measured change and
 a bit-exact rollback. With these, the integrated suite is **357 tests**, one skipped (the
 pre-existing interop case).

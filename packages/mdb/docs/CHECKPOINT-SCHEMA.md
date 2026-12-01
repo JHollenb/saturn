@@ -26,7 +26,7 @@ It also checks that the required keys are exactly the keys the engine writes, so
 fails the test until the schema and this page list it. Both schemas are closed at the top level
 and wherever the engine writes a literal with fixed keys. A mapping whose keys come from another
 layer (model identity, execution contract, lineage, custody, procedure, edit manifests and
-receipts, saturn_pub's execution point and surface) is an open object; the schema checks only
+receipts, saturn's execution point and surface) is an open object; the schema checks only
 its type (and `lineage.root`, `procedure`'s three counts, `custody.schema`).
 
 ## Where the parts live
@@ -108,7 +108,7 @@ declared plain in `core.kinds.CHECKPOINT_STATE`. `bytes` is the one labelled num
 | `port` | text or null | `cursor.port` |
 | `cut`, `root` | `{fingerprint, transitions, row, label}` | the last and the first kept mark |
 | `marks`, `stored_cuts` | int | kept marks; marks with a stored cut |
-| `prompt` | `{tokens, length, sha256}` | the first 64 tokens, the length, `saturn_pub.values.digest` of all tokens |
+| `prompt` | `{tokens, length, sha256}` | the first 64 tokens, the length, `saturn.values.digest` of all tokens |
 | `procedure` | mapping | `kinds.procedure(run)`: `prefill, first_row, prompt_rows, default, text`, and `from_checkpoint` when the source run was rehydrated |
 | `shape` | | as in the document |
 | `source` | `{dtype, device}` | the source adapter's dtype (without `torch.`) and device |

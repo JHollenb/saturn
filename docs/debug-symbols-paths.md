@@ -48,8 +48,8 @@ snapshots. Micro-receipt cut IDs are references, not a promise that their payloa
 ## Qualified symbols are optional debug information
 
 ```python
-from saturn_pub import StateAddress
-from saturn_pub.symbols import SymbolBinding, SymbolTable
+from saturn import StateAddress
+from saturn.symbols import SymbolBinding, SymbolTable
 
 binding = SymbolBinding.bind(
     session,
@@ -103,8 +103,8 @@ validation remain the responsibility of LocalStore and Session.
 ## Trace a bounded temporal assay
 
 ```python
-from saturn_pub import Act
-from saturn_pub.paths import PathSchedule, TimedAct, Trajectory, compare_trajectories
+from saturn import Act
+from saturn.paths import PathSchedule, TimedAct, Trajectory, compare_trajectories
 
 parent = session.capture()
 native = Trajectory.run(

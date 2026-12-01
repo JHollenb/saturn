@@ -6,21 +6,21 @@ This page is for anyone changing code in this repository. It covers what is in t
 
 | Path | Distribution / import | Ships? | What it is |
 |---|---|---|---|
-| `src/saturn_pub/` | `saturn-pub` / `saturn_pub` | yes | The runtime: typed contracts, sessions, store and custody primitives, native model adapters (`adapters/`), residency, training. Version in `pyproject.toml` and `saturn_pub.__version__`. |
-| `packages/mdb/` | `mdb-runtime` / `mdb` | yes | The debugger (`mdb engine`, `mdb serve`, the Python API). Its own `pyproject.toml`, `README.md`, `docs/`, `examples/`, `tests/`, `web/`, `CHANGELOG.md`. |
-| `tests/`, `examples/`, `notebooks/`, `docs/` | | | saturn-pub's tests, examples, notebooks and docs. |
+| `src/saturn/` | `model-runtime` / `saturn` | yes | The runtime: typed contracts, sessions, store and custody primitives, native model adapters (`adapters/`), residency, training. Version in `pyproject.toml` and `saturn.__version__`. |
+| `packages/mdb/` | `model-debugger` / `mdb` | yes | The debugger (`mdb engine`, `mdb serve`, the Python API). Its own `pyproject.toml`, `README.md`, `docs/`, `examples/`, `tests/`, `web/`, `CHANGELOG.md`. |
+| `tests/`, `examples/`, `notebooks/`, `docs/` | | | Saturn's tests, examples, notebooks and docs. |
 
-Research lives in a separate, unpublished repository (saturn-lab): the `mdb-lanes` plug-in (the older lane-era commands behind `mdb lanes VERB`, registered through the `mdb.lanes` entry-point group; the engine never imports it), the experiments and their results, audits, lane-era docs, the internal ledgers (`issues.jsonl`, `investigations.jsonl`, `features.json`), and the research subpackages that used to ship in `saturn_pub` (`evidence`, `certificate`, `experimental`, the Instrument Trial bundle verifier). It is not a supported library and depends on this repository, never the reverse.
+Research lives in a separate, unpublished repository (saturn-lab): the `mdb-lanes` plug-in (the older lane-era commands behind `mdb lanes VERB`, registered through the `mdb.lanes` entry-point group; the engine never imports it), the experiments and their results, audits, lane-era docs, the internal ledgers (`issues.jsonl`, `investigations.jsonl`, `features.json`), and the research subpackages that used to ship in `saturn` (`evidence`, `certificate`, `experimental`, the Instrument Trial bundle verifier). It is not a supported library and depends on this repository, never the reverse.
 
-The dependency direction is `mdb -> saturn_pub`, never the reverse. `mdb-runtime` declares `saturn-pub` in its metadata (`saturn-pub>=0.4.4,<0.5` on `main`) and imports only installed packages: no sibling-checkout discovery and no `sys.path` patching at run time. Private workspace packages (`saturn`, `common`, `common_harness`) are forbidden in both packages; `packages/mdb/tests/conftest.py` blocks them and `scripts/check_package_isolation.py` checks the built wheels. Anything that is an experiment, a result, an audit, a proposal or an internal tracker goes in saturn-lab, never in this repository.
+The dependency direction is `mdb -> saturn`, never the reverse. `model-debugger` declares `model-runtime` in its metadata (`model-runtime>=0.5.0,<0.6` on `main`) and imports only installed packages: no sibling-checkout discovery and no `sys.path` patching at run time. Private workspace packages (`common`, `common_harness`, and the private research runtime) are forbidden in both packages; `packages/mdb/tests/conftest.py` blocks the workspace harness packages by name (the private research runtime is also imported as `saturn`, so it cannot be blocked by name since 0.5.0) and `scripts/check_package_isolation.py` checks the built wheels. Anything that is an experiment, a result, an audit, a proposal or an internal tracker goes in saturn-lab, never in this repository.
 
 Inside mdb, layers import only downward: `core < engine < analysis < ops < interop < repl < serve < top`, and no engine module imports a lane module. `packages/mdb/tests/test_import_contract.py` enforces this. `import mdb` must not load torch, and framework-free commands (`mdb version`, reading records, `mdb serve --project`) must keep working without a model framework.
 
 ## Development setup
 
-Python 3.10 or newer (CI runs 3.10 and 3.12; `.python-version` says 3.12). Use two environments: saturn-pub's development lock (`uv.lock` at the root) pins torch 2.14, while `mdb-runtime` pins torch 2.13.0 for its measured numbers. mdb is deliberately not a member of the root uv workspace.
+Python 3.10 or newer (CI runs 3.10 and 3.12; `.python-version` says 3.12). Use two environments: Saturn's development lock (`uv.lock` at the root) pins torch 2.14, while `model-debugger` pins torch 2.13.0 for its measured numbers. mdb is deliberately not a member of the root uv workspace.
 
-saturn-pub, from the repository root:
+Saturn, from the repository root:
 
 ```sh
 python -m venv .venv && . .venv/bin/activate
@@ -40,7 +40,7 @@ python examples/00-hello-tiny/hello_tiny.py     # CPU, nothing downloaded, a few
 
 Without installing, the source trees work through `PYTHONPATH` (`W` is the repository root): `env PYTHONPATH=$W/src:$W/packages/mdb/src OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 python -m pytest -q -p no:cacheprovider tests/test_engine_trace.py`, run from `packages/mdb`. Add saturn-lab's `packages/mdb-lanes/src` for the lane plug-in. Without the `autoregressive` extra (torch and transformers) most mdb tests skip rather than fail, so a green run in a bare venv proves little; check the skip count with `-rs`.
 
-Every automated test runs on random tiny CPU models (`mdb.engine.models.tiny_model`, `tiny:qwen2|qwen3|llama|mistral`; the `tiny_config` of each family in `saturn_pub.adapters.decoder`). Nothing downloads: CI sets `HF_HUB_OFFLINE=1`, and `mdb` loads checkpoints with `local_files_only=True`. External contributors never need a GPU or model weights.
+Every automated test runs on random tiny CPU models (`mdb.engine.models.tiny_model`, `tiny:qwen2|qwen3|llama|mistral`; the `tiny_config` of each family in `saturn.adapters.decoder`). Nothing downloads: CI sets `HF_HUB_OFFLINE=1`, and `mdb` loads checkpoints with `local_files_only=True`. External contributors never need a GPU or model weights.
 
 The web viewer is built from `packages/mdb/web` (`npm ci && npm run build`) and is not checked in; build it before building an mdb wheel, or `mdb serve` answers `/` with `web_build_absent`.
 
@@ -51,38 +51,38 @@ The **owner sets every version number**. Propose a version in a PR if you like; 
 - **Patch** (`0.2.x`): fixes and changes the owner judges small, including non-breaking features. 0.2.1 (stepping speedups, same output) and 0.2.2 (record schema v3, which changed every record id) were both patch releases by owner decision. A change that alters record ids or other serialized identities is still listed under `### Changed (breaking)` in the changelog with its migration path, whatever the version.
 - **Minor** (`0.x.0`): a new series; it gets its own release branch.
 
-mdb (`mdb-runtime`), described in full in [packages/mdb/docs/RELEASING.md](packages/mdb/docs/RELEASING.md):
+mdb (`model-debugger`), described in full in [packages/mdb/docs/RELEASING.md](packages/mdb/docs/RELEASING.md):
 
-- `main` is development. Its version is the next patch with `.devN` (now `0.2.4.dev0`), set in both `packages/mdb/pyproject.toml` and `mdb.__version__` (`packages/mdb/src/mdb/__init__.py`). Every change lands on `main` first.
-- One release branch per minor series, `release/mdb-X.Y` (now `release/mdb-0.3`). Fixes for a released series are committed on `main` and then cherry-picked with `git cherry-pick -x`.
-- A release is one commit that sets the version in both places and adds `## [X.Y.Z] — DATE` to `CHANGELOG.md`, plus an annotated tag `mdb-vX.Y.Z` on that commit. Tags are never moved or reused. Nothing is published to PyPI; users install from the tag with pip.
+- `main` is development. Its version is the next patch with `.devN` (for example `0.4.1.dev0` after 0.4.0), set in both `packages/mdb/pyproject.toml` and `mdb.__version__` (`packages/mdb/src/mdb/__init__.py`). Every change lands on `main` first.
+- One release branch per minor series, `release/mdb-X.Y` (next: `release/mdb-0.4`). Fixes for a released series are committed on `main` and then cherry-picked with `git cherry-pick -x`.
+- A release is one commit that sets the version in both places and adds `## [X.Y.Z] — DATE` to `CHANGELOG.md`, plus an annotated tag `mdb-vX.Y.Z` on that commit. Tags are never moved or reused. From 0.4.0 each release is published to PyPI as `model-debugger` (after the `model-runtime` it needs); the build, check and upload steps are in RELEASING.md.
 - `CHANGELOG.md` discipline: every user-visible change adds an entry under `## [Unreleased]` in the same commit, in the sections `Added`, `Changed`, `Changed (breaking)`, `Fixed`, `Deprecated`. When a change alters output a user may compare (record ids, a printed number), say what changed and what stayed the same, as the 0.2.2 and Unreleased entries do with the `examples/00-hello-tiny` record id. User-facing known issues go under "Known issues" there, not in the internal ledger alone.
 
-saturn-pub has its own version (`pyproject.toml` at the root and `saturn_pub.__version__` in `src/saturn_pub/__init__.py`; now `0.4.4`). Its changelog is `CHANGELOG.md` at the repository root and each version carries an annotated tag `saturn-pub-vX.Y.Z` on the commit that sets it (tags are never moved or reused; versions 0.2.0 to 0.4.3 were tagged retroactively from `git log`). Add user-visible changes under `## [Unreleased]` there in the same commit. Its releases are also the versions mdb pins. When an mdb change needs new saturn-pub API, bump saturn-pub (both places) and raise the lower bound of mdb's `saturn-pub` dependency **in the same commit** (as `saturn-pub 0.4.2 (set_shared_store); mdb pins >=0.4.2` did), and note it in mdb's changelog, so that any one ref installs a matching pair. If a released-series fix needs the saturn-pub change, cherry-pick both.
+Saturn has its own version (`pyproject.toml` at the root and `saturn.__version__` in `src/saturn/__init__.py`; now `0.5.0`), and it is published to PyPI as `model-runtime` from 0.5.0. Its changelog is `CHANGELOG.md` at the repository root and each version carries an annotated tag `saturn-vX.Y.Z` on the commit that sets it (tags are never moved or reused; before the 0.5.0 rename they were named `saturn-pub-vX.Y.Z`, and versions 0.2.0 to 0.4.3 were tagged retroactively from `git log`). Add user-visible changes under `## [Unreleased]` there in the same commit. Its releases are also the versions mdb pins. When an mdb change needs new Saturn API, bump Saturn (both places) and raise the lower bound of mdb's `model-runtime` dependency **in the same commit** (as `Saturn 0.4.2 (set_shared_store); mdb pins >=0.4.2` did), and note it in mdb's changelog, so that any one ref installs a matching pair. If a released-series fix needs the Saturn change, cherry-pick both.
 
 ## Branches, commits, worktrees
 
 - Work on a branch; never commit straight to `main` or a `release/*` branch without the owner. For parallel work prefer a `git worktree` per branch over switching branches in one checkout.
 - Maintainers do not push or merge for someone else; the owner merges.
 - In a checkout others are also using, commit **by path**: `git commit -m "..." -- path/a path/b`. A bare `git commit` takes whatever anyone staged. For the same reason never run a bare `git stash` there (it stashes everyone's changes); use a worktree, or `git stash push -- <paths>`.
-- Commit subjects name the package and the change (`mdb custody: open the MDB_RECORDS sink when custody is declared first`, `saturn_pub: ...`). A body that says what was measured, and on what, is welcome.
+- Commit subjects name the package and the change (`mdb custody: open the MDB_RECORDS sink when custody is declared first`, `saturn: ...`). A body that says what was measured, and on what, is welcome.
 - Commits written with an AI assistant end with its attribution trailers (`Co-Authored-By: ...`, and a session link where the tool gives one). For human-only commits trailers are optional.
 
 ## Testing rules
 
 - **Run the test files of the module you touch, not the whole suite.** The mdb suite is large and loads many tiny models; on a laptop keep to one Python process at a time. CI runs everything on every push and pull request.
-- Run saturn-pub's suite (`tests/`, from the root) and mdb's suite (`packages/mdb/tests`, from `packages/mdb`) in **separate processes**. Collecting them together breaks their import guards and collides test-module names.
+- Run Saturn's suite (`tests/`, from the root) and mdb's suite (`packages/mdb/tests`, from `packages/mdb`) in **separate processes**. Collecting them together breaks their import guards and collides test-module names.
 - Tests never read the developer's own configuration. `packages/mdb/tests/conftest.py` points `HOME` and `XDG_CONFIG_HOME` at empty temporary directories, unsets `MDB_CONFIG` and every `MDB_*` settings variable, and ignores any `mdb.toml` inside the checkout. Do not weaken that fixture, and do not write a test that reads `~/.config` or a real model cache.
 - Golden REPL transcripts live in `packages/mdb/tests/repl_golden/`. After an intended output change, regenerate one with `MDB_UPDATE_GOLDEN=1 python -m pytest tests/test_repl_golden.py -k NAME` and read the diff before committing it.
 - The serve tests need the `serve` extra and `httpx` and skip elsewhere, so a pass without them says nothing about the server.
-- To test an installed wheel, install it into a fresh environment with its declared dependencies (saturn-pub included), copy `tests/` and `examples/` outside the checkout, and run Python with `-I` and no `PYTHONPATH`.
+- To test an installed wheel, install it into a fresh environment with its declared dependencies (Saturn included), copy `tests/` and `examples/` outside the checkout, and run Python with `-I` and no `PYTHONPATH`.
 
 **Bit-identity.** A change to the engine stepping, port controllers, custody, records, hashing or an adapter must leave existing outputs byte-identical unless changing them is the point of the change. Show it with:
 
 - `packages/mdb/tests/test_config_cli.py::test_hello_tiny_id_unchanged_by_a_locations_file_and_changed_by_a_recorded_key` and the record id `examples/00-hello-tiny` prints;
 - the golden transcripts (`tests/test_repl_golden.py`);
 - `python -m mdb.engine.selfcheck --tiny FAMILY --out report.json` for each tiny family (`"passed": true`: logits and receipts byte-identical, probes equal the one-pass capture, rewind identical);
-- for saturn_pub, `tests/test_families.py`, `tests/test_step_speedups.py` and `tests/test_residency.py` (streamed vs resident).
+- for saturn, `tests/test_families.py`, `tests/test_step_speedups.py` and `tests/test_residency.py` (streamed vs resident).
 
 If ids or receipts do change on purpose, the commit says so, the changelog says so under `Changed (breaking)`, and old records stay readable (see `mdb records migrate` and [RECORDS.md](packages/mdb/docs/RECORDS.md)).
 
@@ -98,9 +98,9 @@ If ids or receipts do change on purpose, the commit says so, the changelog says 
 
 ## Adding a model family (a "port")
 
-A decoder family is supported at two levels. **saturn-pub** can run it (stepped, forked, captured, restored) once `saturn_pub.adapters.decoder` has a family spec. **mdb** can step it port by port once `mdb.engine.ports.FAMILIES` has a row for it. A family can be in saturn-pub without being in mdb: today saturn-pub registers gpt2, gpt_neox, phi, llama, mistral, mixtral, gemma, gemma2, qwen2, qwen3 and mamba; mdb registers qwen2, qwen3, llama and mistral. Reference commits: `defcd69` (Gemma-2 in saturn-pub) and `f9208c1` (llama and mistral in mdb).
+A decoder family is supported at two levels. **Saturn** can run it (stepped, forked, captured, restored) once `saturn.adapters.decoder` has a family spec. **mdb** can step it port by port once `mdb.engine.ports.FAMILIES` has a row for it. A family can be in Saturn without being in mdb: today Saturn registers gpt2, gpt_neox, phi, llama, mistral, mixtral, gemma, gemma2, qwen2, qwen3 and mamba; mdb registers qwen2, qwen3, llama and mistral. Reference commits: `defcd69` (Gemma-2 in Saturn) and `f9208c1` (llama and mistral in mdb).
 
-### 1. saturn-pub adapter (`src/saturn_pub/adapters/`)
+### 1. Saturn adapter (`src/saturn/adapters/`)
 
 1. Write a fail-closed validator `_validate_<family>(config)` in `decoder.py`. Call `_reject_common` (quantized and remote-code checkpoints) and, unless you implement scaled RoPE, `_reject_scaled_rope`. Refuse every config value whose semantics the adapter does not reproduce, naming the rule (activation, biases, tied embeddings, sliding window, softcaps, ...).
 2. Add a `_FamilySpec` in `_import_families()`: HF model and config classes, the attribute names of the backbone, layer list, embedding and final norm, `position` (`"rotary"` or `"absolute"`, with `abs_pos`), the cache keyword, the validator, `moe` if routed, and a `tiny_config` that exercises the family's distinctive paths (Gemma-2's sets softcaps and a 16-token sliding window so the tests cross them).
@@ -127,7 +127,7 @@ mdb's port program (`engine/ports.py`) is written for one native block shape: RM
 
 ### 3. Real-model validation (maintainers)
 
-Tiny models prove mechanics, not a family. Before a family is called supported on real weights, a maintainer runs it on the developers' GPU host: for saturn-pub, saturn-lab's `experiments/family_validation/run.py` (16-token greedy decode identical to native, fresh-process replay exact, max logit delta recorded); for mdb, `python -m mdb.engine.selfcheck --model PATH ...`. Results are recorded with the run's id, backend, device, dtype and source revision; the family table says "tiny fixture only" until then. External contributors stop at the tiny-model checklist.
+Tiny models prove mechanics, not a family. Before a family is called supported on real weights, a maintainer runs it on the developers' GPU host: for Saturn, saturn-lab's `experiments/family_validation/run.py` (16-token greedy decode identical to native, fresh-process replay exact, max logit delta recorded); for mdb, `python -m mdb.engine.selfcheck --model PATH ...`. Results are recorded with the run's id, backend, device, dtype and source revision; the family table says "tiny fixture only" until then. External contributors stop at the tiny-model checklist.
 
 ### Port checklist
 
@@ -168,7 +168,7 @@ The maintainers' wider workspace also keeps a cross-project request list for Sat
 
 ## Documentation rules
 
-- One page per subject; a new user-facing mdb page is listed in [packages/mdb/docs/README.md](packages/mdb/docs/README.md), a saturn-pub page in [docs/README.md](docs/README.md).
+- One page per subject; a new user-facing mdb page is listed in [packages/mdb/docs/README.md](packages/mdb/docs/README.md), a Saturn page in [docs/README.md](docs/README.md).
 - Docs describe what the code does now. A change to a command, flag, record field or default updates its doc in the same commit.
 - Numbers carry their authority: measured (and where: "on the developers' GPU", "laptop CPU"), derived, or asserted. Never present a tiny-model check as a real-model result.
 - The mdb user-doc rule above (no job ids, issue ids or internal paths) applies to `packages/mdb`. Experiment reports and run logs live in saturn-lab.
@@ -183,7 +183,7 @@ If you contribute a change that needs a real-model check, say so in the PR and a
 ## Review
 
 - Every change is reviewed before it is merged; the owner merges.
-- Changes to custody, record format or ids, hashing, the engine stepper and port controllers, saturn_pub adapters, or residency get an **independent review**: someone (or a separate review pass) other than the author reads the diff against these rules and checks the bit-identity evidence, not just the test result.
+- Changes to custody, record format or ids, hashing, the engine stepper and port controllers, saturn adapters, or residency get an **independent review**: someone (or a separate review pass) other than the author reads the diff against these rules and checks the bit-identity evidence, not just the test result.
 - A PR states what it changes, which tests were run (files, and on what environment), whether any output identity changed, and whether a real-model check is still owed. The pull request template asks for these.
 
 ## Security

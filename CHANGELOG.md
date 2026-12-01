@@ -1,12 +1,61 @@
 # Changelog
 
-All notable changes to `saturn-pub` (`src/saturn_pub`, repository root). The version number is set by the owner. Each release is one commit that sets the version in `pyproject.toml` and `src/saturn_pub/__init__.py`, with an annotated tag `saturn-pub-vX.Y.Z` on it. `mdb-runtime` has its own changelog and `mdb-vX.Y.Z` tags in `packages/mdb/CHANGELOG.md`.
+All notable changes to `model-runtime` (import `saturn`, `src/saturn`, repository root; named `saturn-pub` / `saturn_pub` before 0.5.0). The version number is set by the owner. Each release is one commit that sets the version in `pyproject.toml` and `src/saturn/__init__.py`, with an annotated tag `saturn-vX.Y.Z` on it (`saturn-pub-vX.Y.Z` before 0.5.0), and from 0.5.0 it is published to PyPI. `model-debugger` (mdb) has its own changelog and `mdb-vX.Y.Z` tags in `packages/mdb/CHANGELOG.md`.
 
-Sections 0.4.3 and earlier were reconstructed from `git log -- pyproject.toml src/saturn_pub/__init__.py` and the commits in each range; they are summaries, not a full audit. Tags for 0.2.0 to 0.4.3 were created afterwards on the commits that first set each version. Earlier history: see `git log`.
+Sections 0.4.3 and earlier were reconstructed from `git log -- pyproject.toml src/saturn_pub/__init__.py` and the commits in each range; they are summaries, not a full audit. Tags for 0.2.0 to 0.4.3 were created afterwards on the commits that first set each version. Earlier history: see `git log`. Entries before 0.5.0 use the names of their time (`saturn-pub`, `saturn_pub`, `mdb-runtime`).
 
-## [Next breaking release] — research split to saturn-lab
+## [Unreleased]
 
-Version number to be set by the owner. Research code moved out of this repository into
+## [0.5.0] — 2026-11-30
+
+The first release on PyPI. It also contains the two sections below it, written before the
+version number was set (the research split to saturn-lab, and the llama3 RoPE / debugger fixes).
+
+### Changed (breaking): renamed distribution, import and command
+
+| Before | From 0.5.0 |
+| --- | --- |
+| distribution `saturn-pub` (Git only) | `model-runtime` on PyPI |
+| import `saturn_pub` | `saturn` |
+| command `saturn-pub` | `saturn` |
+| mdb's distribution `mdb-runtime` | `model-debugger` (0.4.0), which requires `model-runtime>=0.5.0,<0.6` |
+
+There is no compatibility package: `import saturn_pub` fails after the upgrade.
+
+Unchanged: every serialized identity. Schema and format ids keep their `saturn-pub-` prefix
+(`saturn-pub-receipt-v1`, `saturn-pub-statecut-v2`, `saturn-pub-local-cut-v2`,
+`saturn-pub-tensor-v1`, the adapter state schemas, ...), so stores, cuts, receipts, replay
+bundles and fingerprints written by 0.4.x load and verify unchanged: a tiny Qwen2 cut saved by
+0.4.4 loads, verifies and restores under 0.5.0 with the same cut fingerprint and model identity,
+and a fresh capture of the same state has the same fingerprint.
+
+What does change: an Act's `implementation_digest` / `implementation_state_digest` include the
+module that defines its operation (code identity, which was already specific to the Python
+version). The builtin operations (`Act.zero`, `Act.add`, `Act.replace`) now live in
+`saturn.core`, so a receipt for one of them has different operation digests, and so a different
+receipt fingerprint, than the same act under 0.4.x. Old receipts still verify as sealed
+documents, but a measured panel saved under 0.4.x no longer matches the acts of 0.5.0, so
+`Program.compile` refuses it: re-measure the panel. Operations defined in your own modules are
+unaffected. A replay bundle whose factory module is a `saturn_pub.*` module cannot be loaded
+(the module is imported by name).
+
+The wheel and sdist carry `LICENSE` and `NOTICE`, and the metadata has project URLs.
+
+Migration:
+
+```sh
+pip uninstall saturn-pub mdb-runtime
+pip install "model-debugger[autoregressive]"     # or: pip install "model-runtime[ar]"
+```
+
+- `import saturn_pub` → `import saturn` (and every `saturn_pub.x` → `saturn.x`, including
+  `python -m saturn_pub.cli` → `python -m saturn.cli`).
+- The `saturn-pub` command → `saturn` (`saturn debug`, `saturn inspect`, `saturn route`).
+- `mdb-runtime[...]` → `model-debugger[...]` in requirements; `saturn-pub` → `model-runtime`.
+
+## [0.5.0] (continued) — research split to saturn-lab
+
+Part of 0.5.0. Research code moved out of this repository into
 saturn-lab (a research repository, not a supported library) after `682dd16`; everything
 below is still in this repository's history at that commit. Serialized identities (schema names,
 fingerprints, the `saturn_pub_citation` key) are unchanged in the moved code.
@@ -37,7 +86,7 @@ fingerprints, the `saturn_pub_citation` key) are unchanged in the moved code.
 - Job ids and owner-host paths were dropped from the README and docs; the measured numbers are
   unchanged.
 
-## [Unreleased]
+## [0.5.0] (continued) — other changes
 
 - Added: the llama adapter accepts `rope_type: "llama3"` (Llama-3.x scaled RoPE). The native
   `rotary_emb` already builds that `inv_freq`, so the stepped rotation is the native one. Every

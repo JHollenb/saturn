@@ -15,7 +15,7 @@ register additional caches or hook state. A cursor must include sampler/dataload
 an arbitrary iterator is not automatically rewindable.
 
 ```python
-from saturn_pub.training import TrainingTransaction, PromotionObjective, PromotionPolicy
+from saturn.training import TrainingTransaction, PromotionObjective, PromotionPolicy
 
 controller = TrainingTransaction(
     controller_id="my-writer",

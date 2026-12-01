@@ -17,8 +17,8 @@ under `outputs/notebooks/`. They use the exact command parser exposed by the ter
 | [02 — Diffusion debugger](02_diffusion_debugger.ipynb) | Stop at a denoising step; branch the latent; compare native numerical futures; rewind; save/load |
 | [04 — Debugging repair](04_debugging_repair.ipynb) | Resolve supplied symbols, watch deletion and native repair, inspect writer provenance, compare recovery windows, suppress repair, and replay both suffixes in fresh processes |
 
-For an interactive terminal, run `saturn-pub debug --family ar` or
-`saturn-pub debug --family diffusion`. The notebooks call `Debugger.execute` so each
+For an interactive terminal, run `saturn debug --family ar` or
+`saturn debug --family diffusion`. The notebooks call `Debugger.execute` so each
 cell acts as an inspectable stop without blocking the notebook on terminal input.
 
 These are mechanics demonstrations on random models or supplied circuits, not pretrained capability

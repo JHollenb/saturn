@@ -34,7 +34,7 @@ and receipts are byte-identical.
 ```python
 import torch
 from diffusers import Flux2KleinPipeline
-from saturn_pub.adapters.flux2 import Flux2KleinAdapter
+from saturn.adapters.flux2 import Flux2KleinAdapter
 
 pipe = Flux2KleinPipeline.from_pretrained("/path/to/FLUX.2-klein-9B", torch_dtype=torch.bfloat16)
 pipe.remove_all_hooks()
