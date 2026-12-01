@@ -2004,6 +2004,92 @@ wheels = [
 ]
 
 [[package]]
+name = "model-runtime"
+version = "0.5.0"
+source = { editable = "." }
+
+[package.optional-dependencies]
+ar = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "safetensors" },
+    { name = "torch" },
+    { name = "transformers" },
+]
+dev = [
+    { name = "build" },
+    { name = "pytest" },
+    { name = "ruff" },
+]
+diffusion = [
+    { name = "accelerate" },
+    { name = "diffusers" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pillow" },
+    { name = "safetensors" },
+    { name = "torch" },
+    { name = "transformers" },
+]
+interop = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "sae-lens" },
+    { name = "safetensors" },
+    { name = "torch" },
+    { name = "transformer-lens" },
+    { name = "transformers" },
+]
+notebooks = [
+    { name = "ipykernel", version = "7.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "ipykernel", version = "7.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "jupyterlab" },
+    { name = "nbclient" },
+]
+torch = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "safetensors" },
+    { name = "torch" },
+]
+train = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "safetensors" },
+    { name = "torch" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "accelerate", marker = "extra == 'diffusion'", specifier = ">=1.14,<2" },
+    { name = "build", marker = "extra == 'dev'", specifier = ">=1.2" },
+    { name = "diffusers", marker = "extra == 'diffusion'", specifier = "==0.39.0" },
+    { name = "ipykernel", marker = "extra == 'notebooks'", specifier = ">=6,<8" },
+    { name = "jupyterlab", marker = "extra == 'notebooks'", specifier = ">=4,<5" },
+    { name = "model-runtime", extras = ["ar"], marker = "extra == 'interop'" },
+    { name = "model-runtime", extras = ["torch"], marker = "extra == 'ar'" },
+    { name = "model-runtime", extras = ["torch"], marker = "extra == 'diffusion'" },
+    { name = "model-runtime", extras = ["torch"], marker = "extra == 'train'" },
+    { name = "nbclient", marker = "extra == 'notebooks'", specifier = ">=0.10,<1" },
+    { name = "numpy", marker = "extra == 'torch'", specifier = ">=2,<3" },
+    { name = "pillow", marker = "extra == 'diffusion'", specifier = ">=10" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8,<10" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.12" },
+    { name = "sae-lens", marker = "extra == 'interop'", specifier = "==6.51.3" },
+    { name = "safetensors", marker = "extra == 'torch'", specifier = ">=0.5,<1" },
+    { name = "torch", marker = "extra == 'torch'", specifier = ">=2.8,<3" },
+    { name = "transformer-lens", marker = "extra == 'interop'", specifier = "==3.9.0" },
+    { name = "transformers", marker = "extra == 'ar'", specifier = "==5.14.1" },
+    { name = "transformers", marker = "extra == 'diffusion'", specifier = "==5.14.1" },
+]
+provides-extras = ["torch", "ar", "diffusion", "train", "interop", "dev", "notebooks"]
+
+[[package]]
 name = "mpmath"
 version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -4540,92 +4626,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/1b/6d/3fba214c1e5e0f69991677ec3bc17023f0421776975e1de0c682dca475e2/safetensors-0.8.0-cp310-abi3-win_amd64.whl", hash = "sha256:096ec1a98435df7beb08853bb5aa9081a84f23d0adc67ed1a0a10550f608373f", size = 355540, upload-time = "2026-06-09T07:52:27.832Z" },
     { url = "https://files.pythonhosted.org/packages/8d/fc/7eedc3510d97878876e32774eebbeb61c43f148a96e915c84229a3e967aa/safetensors-0.8.0-cp310-abi3-win_arm64.whl", hash = "sha256:f7838e5135a406ad3e02efdcb8cf2e5397d368b0154537c4fec682dbc544d452", size = 340500, upload-time = "2026-06-09T07:52:26.745Z" },
 ]
-
-[[package]]
-name = "saturn-pub"
-version = "0.4.4"
-source = { editable = "." }
-
-[package.optional-dependencies]
-ar = [
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "safetensors" },
-    { name = "torch" },
-    { name = "transformers" },
-]
-dev = [
-    { name = "build" },
-    { name = "pytest" },
-    { name = "ruff" },
-]
-diffusion = [
-    { name = "accelerate" },
-    { name = "diffusers" },
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "pillow" },
-    { name = "safetensors" },
-    { name = "torch" },
-    { name = "transformers" },
-]
-interop = [
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "sae-lens" },
-    { name = "safetensors" },
-    { name = "torch" },
-    { name = "transformer-lens" },
-    { name = "transformers" },
-]
-notebooks = [
-    { name = "ipykernel", version = "7.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "ipykernel", version = "7.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "jupyterlab" },
-    { name = "nbclient" },
-]
-torch = [
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "safetensors" },
-    { name = "torch" },
-]
-train = [
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "safetensors" },
-    { name = "torch" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "accelerate", marker = "extra == 'diffusion'", specifier = ">=1.14,<2" },
-    { name = "build", marker = "extra == 'dev'", specifier = ">=1.2" },
-    { name = "diffusers", marker = "extra == 'diffusion'", specifier = "==0.39.0" },
-    { name = "ipykernel", marker = "extra == 'notebooks'", specifier = ">=6,<8" },
-    { name = "jupyterlab", marker = "extra == 'notebooks'", specifier = ">=4,<5" },
-    { name = "nbclient", marker = "extra == 'notebooks'", specifier = ">=0.10,<1" },
-    { name = "numpy", marker = "extra == 'torch'", specifier = ">=2,<3" },
-    { name = "pillow", marker = "extra == 'diffusion'", specifier = ">=10" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8,<10" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.12" },
-    { name = "sae-lens", marker = "extra == 'interop'", specifier = "==6.51.3" },
-    { name = "safetensors", marker = "extra == 'torch'", specifier = ">=0.5,<1" },
-    { name = "saturn-pub", extras = ["ar"], marker = "extra == 'interop'" },
-    { name = "saturn-pub", extras = ["torch"], marker = "extra == 'ar'" },
-    { name = "saturn-pub", extras = ["torch"], marker = "extra == 'diffusion'" },
-    { name = "saturn-pub", extras = ["torch"], marker = "extra == 'train'" },
-    { name = "torch", marker = "extra == 'torch'", specifier = ">=2.8,<3" },
-    { name = "transformer-lens", marker = "extra == 'interop'", specifier = "==3.9.0" },
-    { name = "transformers", marker = "extra == 'ar'", specifier = "==5.14.1" },
-    { name = "transformers", marker = "extra == 'diffusion'", specifier = "==5.14.1" },
-]
-provides-extras = ["torch", "ar", "diffusion", "train", "interop", "dev", "notebooks"]
 
 [[package]]
 name = "scipy"
