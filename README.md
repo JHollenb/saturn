@@ -1,53 +1,200 @@
 # Saturn
 
-**Run models as inspectable, branchable software.**
+This repository holds two Python packages for taking apart a neural network while it runs:
 
-Saturn wraps native model execution with typed state, declared interventions, reproducible
-continuations, and reversible training. A researcher can stop at a layer or denoising step,
-change one carrier, run the real remaining model, compare futures, and commit or restore.
+- **Saturn** (`saturn-pub`, import `saturn_pub`) is a reverse-engineering toolkit for neural
+  networks. It loads a model through an adapter and exposes it as a program you can address and
+  execute step by step: named state at each stop, a declared map of that state, symbols, watches,
+  declared interventions, and execution you can snapshot, branch, replay and restore.
+- **mdb** (`mdb-runtime`, import `mdb`) is an interactive debugger built on Saturn. It attaches to
+  a Hugging Face decoder (Qwen2, Qwen3, Llama or Mistral) and lets you step through each layer one
+  native operation at a time, set breakpoints and watches, edit values, checkpoint and rewind.
 
-```text
-capture → fork → inspect → intervene → native continuation → compare → commit / restore
-```
+If you know reverse-engineering tools: Saturn plays roughly the role Ghidra plays for compiled
+binaries, and mdb the role gdb plays for a running process. The comparison is loose. Saturn does
+not decompile weights into readable code, and it does not find circuits or features on its own.
+Its analysis is dynamic: every result comes from running the model's own code, and it needs an
+adapter for each model family. mdb has no source lines; the place where it stops is a named
+intermediate value inside a layer, and it runs one prompt at a time.
 
-This repository contains two independently installable packages:
+The repository is named `saturn` (`github.com/JHollenb/saturn`). The Python distribution at the
+root keeps the name `saturn-pub`, with import name `saturn_pub` and command `saturn-pub`.
 
-| Package | Location | Use it for |
-| --- | --- | --- |
-| `saturn-pub` (`saturn_pub`) | Repository root | Local model experiments, causal interventions, interpretability integrations and reversible training |
-| [`mdb-runtime` (`mdb`)](packages/mdb/README.md) | `packages/mdb` | A gdb-style debugger for Hugging Face decoders: step native layers port by port, edit, checkpoint, rewind, sealed predictions ([releases](packages/mdb/docs/RELEASING.md)) |
+## Terms
 
-The Saturn toolkit uses public dependencies and needs no fleet services or credentials.
-MDB's optional scheduler and diffusion integrations use the public
-[mrun-pub](https://github.com/JHollenb/mrun-pub) execution package. MDB depends on the public `saturn_pub` core and reuses its sessions, symbols and observers; the Saturn-pub core remains independent of MDB.
-Model weights and local result archives are not bundled. See [the repository guide](docs/monorepo.md)
-for installation, independent validation and migration details.
-Research built on these packages (experiment recipes and results, the lane-era `mdb-lanes`
-plug-in, the evidence plane and other research subpackages) lives in the separate
-[saturn-lab](https://github.com/JHollenb/saturn-lab) repository, which is not a supported library.
+- **Session**: one execution of a model under Saturn's control (`saturn_pub.Session`).
+- **Slot**: a named piece of model state at a stop, such as `hidden` or `tokens`. Each adapter
+  declares its slots.
+- **Port**: a named intermediate value inside a decoder layer, such as the attention weights.
+  mdb addresses ports as `L<layer>.<name>`, for example `L1.p`.
+- **Cut** (`StateCut`): a fingerprinted snapshot of all state needed to continue execution. You
+  can fork, restore or replay from a cut, including in a fresh process.
+- **Receipt**: a fingerprinted record of one operation (a step, an edit, a restore).
+- **Native**: the model's own code and weights, run unmodified. Saturn and mdb measure effects by
+  running the native model, not a copy or approximation of it.
+
+## Packages
+
+| Package | Import | Command | Location | Version on `main` |
+| --- | --- | --- | --- | --- |
+| `saturn-pub` | `saturn_pub` | `saturn-pub` | repository root | 0.4.4 |
+| `mdb-runtime` | `mdb` | `mdb` | [`packages/mdb`](packages/mdb/README.md) | 0.3.2.dev0 (latest release tag `mdb-v0.3.1`) |
+
+mdb depends on `saturn-pub` (`>=0.4.4,<0.5`). Its stepper drives a `saturn_pub.Session` over
+Saturn's decoder adapter, and it reuses Saturn's sessions, cuts and value digests. Saturn does not
+import mdb and installs without it.
+
+Which to install:
+
+- To debug a Qwen2, Qwen3, Llama or Mistral model interactively, port by port, install **mdb**.
+  It brings `saturn-pub` with it.
+- To script interventions, branches and replay in Python, to work with other families (GPT-2,
+  Pythia, Gemma-2, Mamba, FLUX), or to use reversible training or the circuit-tracer integration,
+  install **saturn-pub**.
 
 ## Install
 
-Python 3.10+, CPU supported. From this checkout:
+Python 3.10 or newer; CPU is supported. Neither package is published on PyPI, so install from
+this repository.
+
+Saturn, from a checkout:
 
 ```bash
+git clone https://github.com/JHollenb/saturn
+cd saturn
 python -m venv .venv
 source .venv/bin/activate
 pip install -e '.[ar,diffusion,train,dev]'
 ```
 
-With uv: `uv sync --extra ar --extra diffusion --extra train --extra dev`.
-The checkout selects Python 3.12 for uv; the package also supports Python 3.10+.
-The checked-in lockfile pins a development environment; `pip` installs the public dependencies.
-Install only `.[ar]`, `.[diffusion]`, or `.[train]` when you need one lane. Bare installation
-supports metadata inspection and JSON-only custom adapters without importing PyTorch.
-Add `.[interop]` for the SAELens / TransformerLens example.
+With uv: `uv sync --extra ar --extra diffusion --extra train --extra dev` (the checkout selects
+Python 3.12 for uv). Install only the extra you need: `ar` for language models, `diffusion` for
+FLUX, `train` for reversible training, `interop` for the SAELens / TransformerLens example. A
+bare install has no PyTorch and supports metadata inspection and JSON-only custom adapters.
 
-Install MDB separately from this checkout with `pip install ./packages/mdb`, or
-`pip install './packages/mdb[autoregressive]'` for caller-owned language models.
-See [MDB installation](packages/mdb/docs/INSTALL.md) for its other extras.
+mdb, from the same checkout:
 
-## One complete transaction
+```bash
+pip install . "./packages/mdb[autoregressive]"
+# or, to edit the code:
+pip install -e . -e "./packages/mdb[autoregressive]"
+```
+
+mdb from a release tag without cloning (name both packages, because pip cannot find
+`saturn-pub` on an index):
+
+```bash
+pip install "saturn-pub @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1" \
+  "mdb-runtime[autoregressive] @ git+https://github.com/JHollenb/saturn@mdb-v0.3.1#subdirectory=packages/mdb"
+```
+
+mdb's `autoregressive` extra brings torch, transformers and accelerate; `serve` adds the web
+viewer, `interop` adds TransformerLens and nnsight, `s3` adds an S3 checkpoint store. The
+optional `mrun`, `diffusion` and `all` extras install the public
+[mrun-pub](https://github.com/JHollenb/mrun-pub) job-scheduler client; the debugger itself does
+not need it. The web viewer is not checked in and must be built with npm before `mdb serve` can
+show it. Details: [mdb installation](packages/mdb/docs/INSTALL.md).
+
+## Saturn features
+
+Each item names the code that implements it. Paths are under `src/saturn_pub/`.
+
+**Load a model**
+
+- `adapters.load(path_or_model)` picks an adapter from the checkpoint's `model_type`;
+  `adapters.supported_families()` lists them.
+- Adapters: `DecoderAdapter` (`adapters/decoder.py`: gpt2, gpt_neox, phi, llama, mistral, mixtral,
+  gemma, gemma2, qwen2, qwen3), `QwenAdapter` (`adapters/qwen.py`), `MambaAdapter`
+  (`adapters/mamba.py`), `Flux2KleinAdapter` and `Flux1Adapter` (`adapters/flux2.py`,
+  `adapters/flux1.py`). Each has a `tiny()` constructor that builds a random model offline. An
+  adapter refuses a model config outside its rules and names the rule.
+- Write your own adapter by subclassing `Adapter` (`core.py`); `GenericJSONAdapter`
+  (`program.py`) runs JSON-only state without PyTorch. Guide: [docs/adapters.md](docs/adapters.md).
+- Block-streamed residency (`residency="streamed"`, `adapters/_residency.py`) keeps weights in
+  host memory and copies one block at a time to the GPU, so a model larger than the card can be
+  stepped. See [below](#block-streamed-residency).
+
+**Address the program**
+
+- `ExecutionPoint` (`contracts.py`): where execution is stopped (family, step, phase, operator,
+  before/after).
+- `SurfaceManifest` and `SlotSpec`: the declared map of state at a stop, with each slot's role,
+  whether it is writable, its producer and consumer, and what a write invalidates.
+- `TransitionSpec`: the declared reads and writes of the next native operation.
+- `StateAddress`: a slot plus an optional index into it.
+- `NumericalContract`: what "exact" means for this adapter (same-program exact, bounded numeric,
+  or behavior observed).
+- `numerics.py`: the PyTorch settings that can change results bit for bit (TF32, thread count,
+  deterministic algorithms, float32 matmul precision, reduced-precision reductions) are bound
+  into the execution contract that each cut's fingerprint covers. If a live setting drifts,
+  Saturn refuses to run and names the field.
+
+**Run, stop and branch**
+
+- `Session.continue_(steps)` and `Session.step(granularity="transition"|"token"|"denoise")`
+  advance native execution; `Session.probe(controller)` runs a read-only probe that stops at a
+  declared port (`PortStop`).
+- `Session.inspect()` returns a `Frame`; `Session.read(slot)` and `Session.read_port(address)`
+  read values.
+- `Session.capture()` returns a `StateCut`; `fork`, `from_cut`, `replay`, `restore`, `commit`,
+  `abort` and `compare` branch from it, return to it and compare branches.
+- `store.LocalStore` saves cuts and receipts to disk, loads them in another process, and
+  exports and imports the cut graph. `program.ReplayBundle` seals a measured program, its cuts,
+  receipts, environment and adapter provenance so a fresh process can verify and restore it.
+- `shared_store.SharedStore` shares immutable tensor files across stores by hardlink.
+
+**Intervene**
+
+- `Act.replace`, `Act.add` (with a dose), `Act.zero`, `Act.patch` and `Act.register_operation`
+  for custom operations (`core.py`). `Session.apply(act)` returns a `Receipt`.
+- `program.Program` replays measured interventions on a new recipient within declared support.
+- `route.MetadataDeltaRoute`, `DeltaCard` and `apply_delta`: a catalog of candidate deltas you
+  select by tag before loading any tensor bytes, then apply, compare with native and roll back
+  exactly. Command: `saturn-pub route validate|select|show`. Guide: [docs/route.md](docs/route.md).
+- `writers.fit_low_rank_writer`: fits a small low-rank state writer from paired cuts
+  (supervised fitting; its effect on the model has to be measured separately).
+
+**Observe and analyze**
+
+- `observers.Observer`, `Watchpoint` and `WatchEvent`: per-branch watches on a slot (`change`,
+  `gt`, `lt`, `nonfinite`) that keep a cut at each hit.
+- `symbols.SymbolBinding` and `SymbolTable`: names you bind to state locations, qualified by
+  model, execution point and context, with evidence and a status; saved as a sidecar tied to a
+  cut. `structural_symbols` lists the adapter-declared slots; `backtrace` walks recorded reads
+  and writes back from a slot. Symbols are declared, not inferred.
+- `causal.CausalPath` and `PortObservation`: route-and-effect records with first divergence,
+  repair and collateral.
+- `paths.Trajectory`, `PathSchedule` and `compare_trajectories`: timed interventions over a run
+  and the first recorded divergence between two runs.
+- `investigation.Investigation`: causal panels, several intervention arms from one parent.
+- `dependencies.DependencyGraph`: the exact set of cells a change dirties, and reuse of the rest.
+- `trial.arbitrate` (Instrument Trial): grades a reading from another method (patching, probe,
+  cosine, SAE) against the native continuation as agree / invert / inconclusive under a frozen
+  `DecisionRule`. Guide: [docs/trial.md](docs/trial.md).
+- `interop.circuit_tracer`: takes a circuit-tracer attribution graph and re-runs each selected
+  edge (`native_edge_test`) and feature group (`native_group_intervention`) as a native
+  intervention on the real weights, then seals an `EdgeVerdictTable` that `verify_edge_bundle`
+  can re-check offline. Guide: [docs/circuit-tracer.md](docs/circuit-tracer.md).
+- SAELens and TransformerLens: an example, not a library module
+  ([`examples/interop_saelens.py`](examples/interop_saelens.py), [docs/interop.md](docs/interop.md)).
+
+**Train reversibly**
+
+- `training.TrainingTransaction`: run an update interval, score it, and promote or restore the
+  registered state (model, optimizer, sampler cursor and caller-registered caches) under a
+  `PromotionPolicy`, with a chain of decision receipts. Guide: [docs/training.md](docs/training.md).
+
+**Command line**
+
+- `saturn-pub debug [--family ar|diffusion] [--script FILE]` (`cli.py`): a small REPL with
+  step, next, continue, break, watch, read, capture, fork, zero/add/replace, compare, restore,
+  commit, replay, save and load. It runs only on the built-in random tiny models; use the Python
+  API or mdb for real weights.
+- `saturn-pub inspect DIR DIGEST`: verify a saved descriptor without PyTorch.
+
+### Saturn example
+
+Runs offline on a random tiny Qwen2 that is built in memory:
 
 ```python
 from saturn_pub import Act
@@ -68,23 +215,193 @@ session.commit(candidate)  # explicit decision; no automatic scientific verdict
 session.restore(parent)  # verified restoration; retained futures stay intact
 ```
 
-Steps are adapter micro-transitions; `adapter.generate` is an AR token-budget helper.
-Captured state includes model identity, execution contract, and all declared continuation state.
-Exactness means a named state boundary and numerical program, not agreement across all kernels.
+A step is one adapter transition; `adapter.generate` is a helper that runs a token budget.
+A cut holds the model identity, the execution contract and all declared continuation state.
+"Exact" means a named state boundary and numerical program, not agreement across all kernels.
 
-## Supported models
+More offline examples are in [examples/](examples/README.md) (for instance `ar_debug.py`,
+`debugger_replay.py`, `software_debugger.py`, `debugging_repair.py`, `diffusion_debug.py`,
+`instrument_trial.py`, `reversible_training.py`) and [notebooks/](notebooks/README.md). They run
+random tiny models and show mechanics only, not pretrained behavior. Output goes to `outputs/`.
+
+## mdb features
+
+Each item names the code that implements it. Paths are under `packages/mdb/src/mdb/`. The full
+reference, with real output for every verb, is the [mdb README](packages/mdb/README.md).
+
+**Attach**
+
+- `mdb engine MODEL [PROMPT]` (`cli.py`, `repl/`): the REPL. `MODEL` is a checkpoint directory,
+  the name of a model in the local Hugging Face cache, `tiny:qwen2|qwen3|llama|mistral`, or the
+  address of a running `mdb serve`. Nothing is downloaded.
+- Python: `mdb.attach(model, tokenizer)` and `mdb.open_tiny(family)` return a `Debugger`
+  (`ops/debugger.py`); `Debugger.run(tokens)` starts a run. Every REPL verb is also an op in one
+  registry (`ops/registry.py`) that takes and returns JSON; `--json` prints those results.
+- Port programs for Qwen2, Qwen3, Llama and Mistral (`engine/ports.py`, `FAMILIES`). Each layer
+  is split into named ports (layer input `h`, `q`, `k`, `v`, scores `s`, attention weights `p`,
+  attention output `o`, MLP output `m`, layer output `h_out`, and others), plus key/value cache
+  cells `cache.L<l>.k|v`. A config the port program does not match is refused at attach.
+- Limits: one prompt at a time (batch 1), eager attention, eval mode, CPU or CUDA.
+
+**Move**
+
+- `step [N] [port|sublayer|layer|token]`, `next`, `finish`, `until ADDR`, `advance`,
+  `continue`, `feed` (force token ids), `seek` (`ops/builtin.py`, `ops/inspect.py`).
+- `reverse-step`, `reverse-next`, `reverse-finish`, `reverse-continue`.
+- `checkpoint NAME` and `restart NAME` (about 1 KB per checkpoint).
+
+**Stop**
+
+- `break PATTERN [if CONDITION]`, `tbreak`, `condition`, `ignore`, `enable`, `disable`,
+  `delete`. Patterns match port addresses such as `L*.p` or `t5.L1.o`.
+- `watch ADDR [change|level|edge] [if PREDICATE]`; `display ADDR` shows a value after every stop.
+
+**Inspect**
+
+- `print`, `x` (raw slice), `where`, `list` (the layer's operator text with the cursor marked),
+  `backtrace` (producer chain of a port), `up`, `down`, `frame`, `info`.
+- Every number carries an authority label (`measured`, `derived-exact`, `derived-local`,
+  `bound`, `supplied`) that says how it was obtained.
+
+**Edit**
+
+- `set ADDR = VALUE|ADDR|RUN:ADDR [replace|add|scale|mix DOSE]` stages an edit at a port or a
+  cache cell, including a value taken from another run; `commit` and `abort` (`ops/builtin.py`).
+- `Run.hold(...)` (`engine/run.py`, `engine/holds.py`) keeps attention weights, norm scales or
+  cells at a reference run's values.
+
+**Predict and measure**
+
+- `forecast` seals a prediction of a later value before native code runs; `verify` compares it
+  with what the model computed (`ops/predict.py`, `analysis/predict/`).
+- `whatif ADDR = VALUE --consumer C` predicts, then measures natively, the change an edit causes
+  in a consumer, and leaves the session where it was.
+- `compare A B` measures base, A, B and A+B and their interaction. `sweep PORT = RUN --consumer C`
+  patches a port from another run at every (row, layer) and tabulates the effect (activation
+  patching, `ops/sweep.py`).
+- `explain M[a,b]` splits a logit difference exactly into contributions, with a measured
+  remainder.
+- `reads SOURCE` lists which attention reads carry a row into a consumer, with a causal verdict.
+- `circuit CONSUMER` builds a circuit record from the exact decomposition; `circuit test`
+  measures it by native patching from a reference run.
+- `symbols`, `symbol` and `candidates`: a symbol table at the cursor (bindings, definition sites,
+  lifetimes, readers) and named symbols declared from a transplant (`ops/inspect.py`,
+  `analysis/symbols/`).
+- `each SET: OP` runs any verb over a prompt set, one run per prompt, with a summary
+  (`ops/sets.py`).
+- `Debugger.branches` (`analysis/measure/branches.py`) and `Debugger.pool`
+  (`analysis/measure/pools.py`): several arms from one checkpoint with a shared noise floor and
+  built-in null arms; sealed sets of donor values.
+
+**SAE features**
+
+- `sae load`, `features ADDR`, `feature ID` (`ops/features.py`, `analysis/features/`): read
+  residual SAEs and transcoders from local files, split a value into features plus an error term
+  that is always shown, and edit by feature. Feature tables can link to Neuronpedia
+  (`core/neuronpedia.py`). mdb does not train SAEs.
+
+**Save, share and record**
+
+- Projects (`--project DIR`) make checkpoints durable: `Debugger.checkpoint`,
+  `Debugger.run_from`, and `export NAME to=DIR` / `Debugger.export_bundle` to move a checkpoint
+  and its records to another project. Stores can be a directory or `s3://` (`core/checkpoint_store.py`).
+- Sealed records (schema `mdb-record-v3`) with custody (`Debugger.custody`, `Debugger.records_to`,
+  `core/custody.py`); `mdb records migrate|verify PATH` (`core/migrate.py`).
+
+**Passive capture**
+
+- `mdb.trace(model, ports=[...])` (`engine/trace.py`) records ports during a forward pass your own
+  code runs (any batch size, sdpa, `generate`), without changing the logits. It cannot step or
+  edit.
+
+**Interop**
+
+- `mdb.interop` (`interop/`, extra `interop`): maps ports to TransformerLens hook names and
+  nnsight paths, imports a TransformerLens cache as another run, runs mdb edits batched through
+  nnsight, and re-measures another tool's claimed effect natively (`interop.verify`).
+
+**Web viewer and remote sessions**
+
+- `mdb serve --project DIR` (`serve/`, extra `serve`) serves a recorded project in the browser
+  (timeline, graph, symbols, records). With `--tiny` or `--model` it also holds a live debugger
+  that the page and `mdb engine http://HOST:PORT` drive through a JSON API. It has no
+  authentication and binds to loopback by default.
+
+**Configuration and checks**
+
+- `mdb config show|explain|init|check` (`repl/config.py`): defaults in a user or project TOML file.
+- `python -m mdb.engine.selfcheck` (`engine/selfcheck.py`): exactness, probe-consistency and
+  rewind checks of port stepping on a tiny or real model, with per-operation timings.
+
+**Experimental**
+
+- `mdb.machines.x86` (`machines/x86/`): the same debugger verbs over an x86-64 binary executed by
+  torchx86. It needs external tools that are not part of this repository.
+- The older lane-era commands (`mdb lanes VERB`) come from a separate `mdb-lanes` plug-in that
+  lives in the maintainers' research repository and is not published. Without it, `mdb lanes`
+  says so and exits with status 2.
+
+### mdb example
+
+A REPL session on a random 2-layer Qwen2 built in memory (CPU, nothing downloaded; its numbers
+mean nothing). It stops inside layer 1, checkpoints, stages an edit, runs to the logits, and
+rewinds:
+
+```
+$ mdb engine tiny:qwen2
+(mdb) start 1 5 9 3
+t3.L0.h  h = layer input (residual stream)  {P01}
+(mdb) until L1.p
+t3.L1.p  p = softmax(s, float32).to(dtype) (native attention weights)  {P05 P06 P07 P08 P09}
+(mdb) checkpoint pre
+checkpoint pre at t3.L1.p (750 bytes)
+(mdb) set L1.m = 0 scale
+staged at t3.L1.m: m scale 0 [supplied] (not fired yet)  (1 staged)
+(mdb) until logits
+t3.logits  logits = lm_head(fn)
+(mdb) print logits top=3
+t3.logits  bfloat16 [1, 32]  (batch, vocab)
+  norm 0.39659 min -0.16699 max 0.13477 mean -0.0077629 abs_max 0.16699 [measured, under edit t3.L1.m]
+  top: [0,20] 0.13477, [0,22] 0.10352, [0,10] 0.10156 [measured, under edit t3.L1.m]
+  pointer occurrence ~stepped sha256 88df038247cb2036 cut 8e2b0ef987d2
+(mdb) restart pre
+t3.L1.p  p = softmax(s, float32).to(dtype) (native attention weights)  {P05 P06 P07 P08 P09}
+(mdb) info edits
+staged at t3.L1.p: none
+```
+
+The `cut` fingerprint changes from run to run. The same in Python:
+
+```python
+import mdb
+
+dbg = mdb.open_tiny("qwen2")                 # or mdb.attach(model, tokenizer)
+run = dbg.run([1, 5, 9, 3])                  # prefill 3 tokens; cursor at t3.L0.h
+run.until("L1.p")                            # stop inside layer 1 at the attention weights
+saved = run.checkpoint("pre")
+run.set("L1.m", 0.0, "scale")                # stage an edit further down the same layer
+print(run.until("logits"), run.read()[0, :3])
+print(run.restore(saved), run.edits)         # back at t3.L1.p, nothing staged
+```
+
+Timings and results on real models (Qwen2.5-1.5B, SmolLM2-360M) are in the mdb README under
+[Measured on a real model](packages/mdb/README.md#measured-on-a-real-model).
+
+## Supported models (Saturn)
+
+mdb supports Qwen2, Qwen3, Llama and Mistral, as listed above. The rest of this section is about
+Saturn's adapters.
+
+### Language models
 
 `saturn_pub.adapters.load(path_or_model)` dispatches by `model_type`. Autoregressive decoder
 families run through `adapters/decoder.py` (Qwen2 also through the dedicated `adapters/qwen.py`);
 Mamba-1 runs through `adapters/mamba.py`. Every adapter uses eager attention, batch one, and greedy
 decoding, and refuses an out-of-rule config by naming the rule. Real-weight rows below were
 measured fp32, `tf32` off; each reproduced the native 16-token greedy decode exactly and replayed a
-mid-layer cut exactly in a fresh interpreter. Full numbers are in
-[`experiments/family_validation/results.json`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/family_validation/results.json)
-in the saturn-lab research repository; the gemma2 row is the adapter validation of the
-circuit-tracer run
-([`experiments/circuit_tracer/summary.json`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/circuit_tracer/summary.json),
-`adapter_validation`).
+mid-layer cut exactly in a fresh interpreter. These numbers were measured by the maintainers; the
+research repository that holds the result files is not published. The gemma2 row is the adapter
+validation of the circuit-tracer run described [below](#circuit-tracer-on-gemma-2-2b).
 
 | Family | Adapter | Real-weight checkpoints (max abs logit Δ vs native) | Parity | Limits |
 | --- | --- | --- | --- | --- |
@@ -100,63 +417,18 @@ circuit-tracer run
 | gemma (Gemma-1) | Decoder | tiny fixture only | tiny-fixture parity | no cached checkpoint available |
 | gemma2 (Gemma-2) | Decoder | gemma-2-2b — CPU, circuit-tracer run (1.6e-5) | 16/16 greedy exact, replay exact | soft-capped attention/logits; alternating local/global sliding-window (context ≤ `sliding_window`); GeGLU; pre+post norms; tied, scaled embeddings |
 
-Real-weight runs used cached checkpoints on an RTX 4080 (16 GB) host via one batched job plus a
-supplementary pythia job; gpt2 was measured on macOS arm64 CPU because it was not cached on that host,
-and gemma-2-2b fp32 on CPU in the circuit-tracer run.
-phi, gemma, mixtral, and mistral have no usable cached checkpoint (mistral only as a 7B that exceeds
-the VRAM budget), so they are exercised by the tiny-fixture suite only. See
-[family validation](https://github.com/JHollenb/saturn-lab/blob/main/experiments/family_validation/README.md).
+Real-weight runs used cached checkpoints on an RTX 4080 (16 GB) machine via one batched job plus a
+supplementary pythia job; gpt2 was measured on macOS arm64 CPU because it was not cached on that
+machine, and gemma-2-2b fp32 on CPU in the circuit-tracer run. phi, gemma, mixtral, and mistral have
+no usable cached checkpoint (mistral only as a 7B that exceeds the VRAM budget), so they are
+exercised by the tiny-fixture suite only.
 
-### Block-streamed residency (debug a model larger than the card)
-
-Every decoder family, the dedicated Qwen adapter, and Mamba take `residency="streamed"` (via
-`load(path, residency="streamed", device="cuda")` or an adapter's `from_pretrained`/`tiny`). Frozen
-weights stay in host memory and one native block -- embedding, each decoder/mixer layer, final
-norm, lm_head -- is copied to the device at a time, so a 7B+ LM can be stepped and debugged layer
-by layer on a 16 GB card. The key/value (Mamba conv/recurrent) cache stays resident on the
-execution device; only frozen weights stream. The session grammar is unchanged
-(capture/fork/Act/compare/commit/restore and fresh-process replay). Resident execution keeps the
-historical zero-overhead path and byte-identical receipts; streamed execution adds a `residency`
-field to the contract. Because `Tensor.to` is a byte-preserving move and `functional_call`
-substitutes without mutating the module, **streamed output equals resident bitwise on the same
-device wherever the model fits resident**. Rows measured fp32/bf16, `tf32` off, on an RTX 4080
-(16 GB); exactness checks the 16-token greedy decode and a mid-layer fresh-process replay. Full
-numbers and the plain-Python runner are in
-[`experiments/lm_block_residency/`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/lm_block_residency/README.md) in saturn-lab.
-
-| Model | Adapter | Fits resident? | Streamed == native | Fresh-process replay | Peak VRAM (resident / streamed) |
-| --- | --- | --- | --- | --- | --- |
-| Qwen2.5-0.5B (fp32) | Decoder (qwen2) | yes | bitwise equal to resident (0.0 logit Δ), 16/16 greedy exact | exact | 1.90 GB / 0.53 GB (3.5x) |
-| Qwen3-8B (bf16) | Decoder (qwen3) | not run resident (weights 15.26 GB of 15.54 GB usable) | 16/16 greedy exact vs accelerate CPU-offload reference | exact | — / 1.21 GB |
-
-The 8 B weights alone (15.26 GB) take 98% of the 15.54 GB usable card (the result file's
-`fits_resident: true` compares weight bytes to card memory only); a resident run was not attempted,
-so there is no resident row to compare against. Streamed, its decode peaks at **1.21 GB**. For a
-model compared without a resident run the reference is HF Transformers `generate` with
-accelerate `device_map` CPU-offload (eager, same checkpoint and dtype, greedy) and the check is
-exact equality of the generated token ids. Streaming trades speed for footprint: the per-layer
-Python stepping over an external cache is already slower than a fused forward, and the host->device
-copy adds more (0.5 tok/s for the streamed 8 B here), so it is a debugging/inspection path, not a
-serving path. Streamed-vs-resident bitwise equality is proven on tiny fixtures for all families
-(`tests/test_residency.py`) and on the resident-fitting real model above.
-
-Three transport options, all off by default, change only when and which bytes cross the bus:
-`pin_host=True` pins the host weights for asynchronous copies (CUDA only); `prefetch=True` (needs
-`pin_host`) copies the predicted next block on a side CUDA stream while the current one computes
-(modules under 4 MiB are copied inline); `host_embedding=True` gathers embedding rows in host
-memory instead of streaming the whole table. The decoder and Qwen adapters take all three, Mamba
-takes `pin_host`. The `residency` contract field records `prefetch` and `host_embedding` only
-when on. Measured by the maintainers on a Qwen3-8B bf16 streamed decode: 0.685 tok/s without
-`prefetch`, 1.058 with it, 1.072 with `host_embedding` as well; logits identical to pageable
-streaming.
+### Diffusion (FLUX)
 
 Diffusion adapters step the native FLUX transformer one projection / joint block / single block /
-readout at a time with the native flow Euler update and VAE. A transformer that does not fit the
-card runs **block-streamed**: weights stay in host memory and one native block is copied to the
-device at a time. Rows below were measured bf16, 512×512, 4 steps on an RTX 4080 (16 GB); "exact"
-means every per-step latent digest is equal. Reports and thumbnails are in
-[`experiments/diffusion_family_validation/results/`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/diffusion_family_validation/results/README.md)
-in saturn-lab.
+readout at a time with the native flow Euler update and VAE. Rows below were measured by the
+maintainers, bf16, 512×512, 4 steps on an RTX 4080 (16 GB); "exact" means every per-step latent
+digest is equal.
 
 | Family | Adapter | Real-weight checkpoint | Stepped = native | Streamed = resident | Fresh-process replay | Streamed peak VRAM |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -166,143 +438,70 @@ in saturn-lab.
 | FLUX.1-dev | `Flux1Adapter` | tiny fixture only | tiny-fixture parity | — | — | no real checkpoint available |
 | FLUX.2 Klein 9B-KV | — | refused with a reason | — | — | — | reference-KV trajectory ABI |
 
-Text-only, batch one; no reference images, CFG, or LoRA. See [FLUX diffusion families](docs/diffusion-families.md).
+Text-only, batch one; no reference images, CFG, or LoRA. See
+[FLUX diffusion families](docs/diffusion-families.md).
 
-## Run offline examples
+### Block-streamed residency
 
-```bash
-python examples/ar_debug.py
-python examples/debugger_replay.py
-python examples/software_debugger.py
-python examples/debugging_repair.py
-python examples/diffusion_debug.py
-python examples/causal_panel.py
-python examples/measured_program.py
-python examples/dependency_reuse.py
-python examples/reversible_training.py
-python examples/structural_rewind.py
-python examples/instrument_trial.py
-saturn-pub debug --family ar
-```
+Every language-model adapter and both FLUX adapters accept `residency="streamed"`: frozen weights
+stay in host memory and one native block at a time is copied to the GPU, so a model larger than
+the card can be stepped and debugged. Streamed output equals resident output bitwise on the same
+device wherever the model fits resident. Measured by the maintainers on an RTX 4080 (16 GB), a
+Qwen3-8B bf16 decode peaks at 1.21 GB streamed and reproduces the 16-token greedy decode exactly.
+It is slow (0.5 tok/s for the streamed 8 B) and meant for debugging, not serving. Details, the
+measured table and the transport options (`pin_host`, `prefetch`, `host_embedding`):
+[docs/block-streamed-residency.md](docs/block-streamed-residency.md).
 
-The tiny examples demonstrate mechanics on random native models and supplied synthetic tasks.
-They do not demonstrate pretrained semantic capabilities. AR and diffusion share the session
-grammar; their adapters own different physical state. Images and receipts go to `outputs/`.
+### circuit-tracer on gemma-2-2b
 
-`debugger_replay.py` records a readable layer-by-layer debugger walkthrough, compares two
-futures, commits and restores, and verifies both futures from a saved cut in a fresh process.
-Read `outputs/debugger-replay/walkthrough.md` after running it. The random diffusion images
-are 8×8 mechanics fixtures; use the pretrained recipe for meaningful generated images.
-
-`software_debugger.py` is the broad no-download proof: a parameter-free graph machine exposes
-typed execution points and ports, fires branch-local watches at retained cuts, patches one live
-memory cell while preserving the rest, compares native/candidate consumers, compiles measured
-replay, emits a cut/receipt-linked causal path, deduplicates state pages, and restores a
-data-bearing ReplayBundle into a fresh store. `structural_rewind.py` separately snapshots and
-reopens graph/rules/memory/cursor futures through an empty-model, optimizer-free training boundary.
-
-`debugging_repair.py` follows an early deletion through a supplied redundant-writer neural
-circuit, observes native repair, suppresses that repair, measures collateral, and replays both
-suffixes in fresh processes. [Symbols and causal paths](docs/debug-symbols-paths.md) explains
-qualified symbols, operation backtraces, temporal schedules, and recovery-window comparisons.
-
-`instrument_trial.py` arbitrates the same distributed-store ablation on the supplied
-redundant-writer circuit under two declared readings: a naive single-site patching reading
-inverts against the native consumer, and a consumer-gated reading agrees. See
-[the trial guide](docs/trial.md).
-
-## Research tools
-
-[Hands-on notebooks](notebooks/README.md) show GDB-style model stepping, boundary
-breakpoints, state inspection, intervention, rewind, and fresh-process replay.
-[Runtime and memory scope](docs/runtime-memory-scope.md) maps what is included and what
-remains outside this release.
-
-The experiment recipes that used to live in `experiments/` (the complete FLUX.2
-[writer experiment](https://github.com/JHollenb/saturn-lab/blob/main/experiments/flux2_writer/README.md), family validation, block
-residency, the circuit-tracer flagship and more) are in the
-[saturn-lab research repository](https://github.com/JHollenb/saturn-lab/blob/main/experiments/README.md), with their measured reference
-results. They are research code built on this package, not part of it.
-
-| Tool | Purpose |
-| --- | --- |
-| Session, Frame, Act, StateCut, Receipt | Native execution, declared changes, branches, custody |
-| Local debugger | Step, inspect, read, capture, fork, intervene, continue, compare, restore |
-| Observer and WatchEvent | Branch-local change/threshold/nonfinite watches with retained safe-point cuts |
-| CausalPath and PortObservation | Model/parent/clock-validated route and effect evidence graph |
-| SymbolBinding and SymbolTable | Context/clock-qualified read-only debug symbols and sealed sidecars |
-| Trajectory and PathSchedule | Bounded temporal assays, first recorded divergence, observable recovery |
-| FLUX.2 Klein and FLUX.1 adapters | Step native joint/single blocks resident or block-streamed, write text/image carriers, replay saved suffixes |
-| Model loader | `adapters.load()` dispatches decoder, Mamba-1, and Qwen checkpoints by `model_type`; `residency="streamed"` steps a model larger than the device one native block at a time |
-| SAELens / TransformerLens interop | Find a feature with their hooks, intervene on Saturn's aligned carrier, replay the receipt |
-| circuit-tracer interop (`saturn_pub.interop.circuit_tracer`) | Take an attribution graph, re-run each feature edge (and whole-group ablate / −2× steer) as a native intervention on the real weights at the transcoder's write carrier, label native-necessity and compare it to circuit-tracer's own predicted drop (agree / invert) under a frozen rule, report error nodes as uncovered, seal an offline-re-derivable verdict table |
-| Investigation | Same-parent causal panels with per-arm evidence and errors |
-| Instrument Trial (`saturn_pub.trial`) | Arbitrate a standard-instrument reading (patching/probe/cosine/SAE) against native continuation into an agree/invert/inconclusive row with a frozen decision rule |
-| Program | Replay measured interventions within explicit recipient/context support |
-| ReplayBundle | Seal a measured program, local cut graph, receipts, environment and adapter provenance |
-| DependencyGraph | Declared dirty closure and exact instance-local reuse |
-| TrainingTransaction | Inspect candidate updates; promote or restore the registered closure |
-| Shared tensor store (`saturn_pub.shared_store`) | Immutable tensor files shared by hardlink across stores on one filesystem; the pool is `set_shared_store(root)` if set, else `MDB_SHARED_TENSOR_STORE`, else the nearest `.mdb-storage.json` |
-| Metadata-delta route (`saturn_pub.route`) | Payload-free catalog of candidate deltas: select by tag before hydrating any bytes, resolve the chosen delta through a caller-owned content-verified resolver (deduplicated, byte-accounted), then apply, replay vs native, and roll back exactly |
-
-The circuit-tracer interop is exercised as a flagship on real `google/gemma-2-2b` weights with
-the Gemma Scope transcoders, against a panel preregistered before the run (56 candidates / 7 task
-families; admission = native greedy top-1 equals the target; `top_k = 20`; thresholds frozen).
-**50 of 56 prompts admitted**. Steering the graph's top-20 features to −2× flips the native top-1
-on **45 of 50** prompts, and zero-ablating them flips **15 of 50** (every multi-hop prompt); a
-matched-random set of 20 features flips 20 and 5. On **1000 single-feature edges** native effects
-agree with circuit-tracer's own predicted drop **84.6 % of the time (95 % CI 82.4–86.8 %)** with
-a single inversion; agreement is near-total on direct-recall families and lowest on compositional
-ones (multi-hop 58.1 %, translation 68.6 %). Where the graph's group predictions miss, they
-mostly *under*-predict the real model, worst on multi-hop prompts; circuit-tracer's unconstrained
-intervention mode is the most accurate and its direct-effects mode the least. Transcoder **error
-nodes** carry 11–19 % of node influence the feature circuit never exposes. A first published run
-mis-dosed the native interventions (an activation-indexing bug, now fixed and regression-tested)
-and its group conclusions were withdrawn; see the correction note in the experiment. Limits: single-GPU, greedy, batch-one, fp32
-native vs bf16 replacement; agreement is measured against circuit-tracer's *own* predicted drop,
-not ground-truth causal necessity. Every number and CI is in the
-[circuit-tracer experiment](https://github.com/JHollenb/saturn-lab/blob/main/experiments/circuit_tracer/README.md) (saturn-lab); the adapter's
-block-streamed path reproduces the resident forward **bitwise** on these weights (max logit Δ 0.0,
-2.4 GB vs 10.6 GB peak VRAM).
-
-Investigation and Program are small public mechanisms,
-not copies of the entire private research workbench. The native downstream consumer remains
-the behavioral authority. A failed exploratory score does not erase a measured trend.
+The circuit-tracer integration was run by the maintainers on real `google/gemma-2-2b` weights
+with the Gemma Scope transcoders, against a panel preregistered before the run (56 candidates /
+7 task families; admission = native greedy top-1 equals the target; `top_k = 20`; thresholds
+frozen). **50 of 56 prompts admitted**. Steering the graph's top-20 features to −2× flips the
+native top-1 on **45 of 50** prompts, and zero-ablating them flips **15 of 50** (every multi-hop
+prompt); a matched-random set of 20 features flips 20 and 5. On **1000 single-feature edges**
+native effects agree with circuit-tracer's own predicted drop **84.6 % of the time (95 % CI
+82.4–86.8 %)** with a single inversion; agreement is near-total on direct-recall families and
+lowest on compositional ones (multi-hop 58.1 %, translation 68.6 %). Where the graph's group
+predictions miss, they mostly *under*-predict the real model, worst on multi-hop prompts;
+circuit-tracer's unconstrained intervention mode is the most accurate and its direct-effects mode
+the least. Transcoder **error nodes** carry 11–19 % of node influence the feature circuit never
+exposes. A first run mis-dosed the native interventions (an activation-indexing bug, now fixed
+and regression-tested) and its group conclusions were withdrawn. Limits: single-GPU, greedy,
+batch-one, fp32 native vs bf16 replacement; agreement is measured against circuit-tracer's *own*
+predicted drop, not ground-truth causal necessity. The adapter's block-streamed path reproduces
+the resident forward **bitwise** on these weights (max logit Δ 0.0, 2.4 GB vs 10.6 GB peak VRAM).
+The research repository with the per-edge results is not published.
 
 ## Guides
 
-Start with the [documentation index](docs/README.md) to choose a package and workflow.
+Start with the [documentation index](docs/README.md).
 
-### MDB
+mdb:
 
-- [Engine README: `mdb engine` REPL, `mdb serve` and web viewer, state-cell edits, measured numbers](packages/mdb/README.md)
-- [Installation](packages/mdb/docs/INSTALL.md)
-- The lane-era tool (the `mdb-lanes` plug-in behind `mdb lanes VERB`), its usage guides,
-  qualification records and the mdb experiments live in the
-  [saturn-lab research repository](https://github.com/JHollenb/saturn-lab/blob/main/README.md).
-- [Repository layout and independent builds](docs/monorepo.md)
+- [mdb README](packages/mdb/README.md): every verb, ports, addresses, predictions, known limits
+- [Installation and extras](packages/mdb/docs/INSTALL.md), [configuration](packages/mdb/docs/CONFIG.md),
+  [releases](packages/mdb/docs/RELEASING.md)
+- [Branches, pools, holds and checkpoints](packages/mdb/docs/BRANCHES-POOLS-HOLDS.md),
+  [records](packages/mdb/docs/RECORDS.md), [interop](packages/mdb/docs/INTEROP.md),
+  [performance](packages/mdb/docs/PERFORMANCE.md)
+- [A real model on CPU](packages/mdb/docs/REAL-MODEL-CPU.md) and [examples](packages/mdb/examples/README.md)
 
-### Saturn toolkit
+Saturn:
 
-Start with [when and how to use each capability](docs/usage.md), then choose a
-[runnable example](examples/README.md) or [notebook](notebooks/README.md).
-
-- [Architecture and scope](docs/architecture.md)
-- [Debugger](docs/debugging.md)
-- [Symbols, provenance, and debugging repair](docs/debug-symbols-paths.md)
-- [Experiments and programs](docs/experiments.md)
-- [Reversible training](docs/training.md)
-- [Write an adapter](docs/adapters.md)
-- [SAELens and TransformerLens interop](docs/interop.md)
-- [circuit-tracer: arbitrate attribution-graph edges against the native consumer](docs/circuit-tracer.md)
-- [FLUX diffusion families and block-streamed residency](docs/diffusion-families.md)
-- [Pretrained model recipes](docs/pretrained.md)
-- [Build a writer, debug its futures, and replay](docs/writer-demo.md)
-- [Instrument Trial: arbitrate a reading against the native consumer](docs/trial.md)
-- [Capabilities and numerical contracts](docs/capabilities.md)
-- [The metadata-delta route: select a delta before hydrating, apply, roll back](docs/route.md)
-- [Release validation](docs/validation.md)
-- [Extraction provenance](PROVENANCE.md)
+- [When to use each capability](docs/usage.md), [examples](examples/README.md),
+  [notebooks](notebooks/README.md)
+- [Architecture and scope](docs/architecture.md), [capabilities and numerical contracts](docs/capabilities.md),
+  [runtime and memory scope](docs/runtime-memory-scope.md)
+- [Debugger](docs/debugging.md), [symbols, provenance and debugging repair](docs/debug-symbols-paths.md)
+- [Experiments and programs](docs/experiments.md), [reversible training](docs/training.md)
+- [Write an adapter](docs/adapters.md), [pretrained model recipes](docs/pretrained.md),
+  [FLUX diffusion families](docs/diffusion-families.md), [block-streamed residency](docs/block-streamed-residency.md)
+- [SAELens and TransformerLens](docs/interop.md), [circuit-tracer](docs/circuit-tracer.md),
+  [Instrument Trial](docs/trial.md), [metadata-delta route](docs/route.md),
+  [writer demonstration](docs/writer-demo.md)
+- [Repository layout and independent builds](docs/monorepo.md), [release validation](docs/validation.md),
+  [extraction provenance](PROVENANCE.md)
 
 ## Development
 
@@ -312,6 +511,8 @@ ruff check .
 python -m build
 ```
 
-Before changing code, read [CONTRIBUTING.md](CONTRIBUTING.md): layout and what ships, setup, versioning and releases, testing and bit-identity rules, adding a model family, and where to file bugs and feature requests.
+mdb has its own test suite under `packages/mdb` ([mdb installation](packages/mdb/docs/INSTALL.md#tests-and-building)).
+Before changing code, read [CONTRIBUTING.md](CONTRIBUTING.md): layout, setup, versioning and
+releases, testing and bit-identity rules, adding a model family, and where to file issues.
 
-Apache 2.0. Model weights and upstream libraries retain their own licenses.
+Apache 2.0. Model weights and upstream libraries keep their own licenses.
