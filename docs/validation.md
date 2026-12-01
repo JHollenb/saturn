@@ -142,6 +142,13 @@ the VRAM guardrail) and were left to the tiny-fixture suite. Measured rows are i
 saturn-lab `experiments/family_validation/results.json`. These runs do not establish cross-device or
 cross-kernel byte equality or any semantic capability.
 
+Llama-3.2-1B (llama, `llama3`-scaled RoPE) was validated afterwards with the same protocol in one
+CUDA run (RTX 4080, torch 2.13.0+cu130, transformers 5.13.1). The weights came from the ungated
+mirror `unsloth/Llama-3.2-1B` at revision `9535bd9b1d1dea6acafbdc4813b728796aeb28da`. Results:
+fp32 max abs logit delta 1.1444091796875e-5, 16/16 greedy exact, fresh-process replay of a
+mid-layer cut exact. The bf16 variant gave a delta of 0.15625 and 16/16 greedy exact. mdb's port
+selfcheck passed in fp32 and bf16 in the same job.
+
 ## FLUX diffusion families and block-streamed residency
 
 The FLUX.1 adapter, Klein-9B support, and block-streamed residency were validated on

@@ -4,6 +4,18 @@ All notable changes to `mdb-runtime` (packages/mdb). The version number is set b
 
 ## [Unreleased]
 
+### Added
+
+- Llama checkpoints with `rope_type: "llama3"` (Llama-3.x). Port stepping needed no change
+  because RoPE runs inside the native attention, and `attach` accepts them once saturn-pub's
+  adapter does. The analysis code that rebuilds RoPE now handles them too:
+  `finite.rope_inv_freq` (and `rope_matrix`, `rope_rotate`, `rope_relative`, `rope_score_pairs`)
+  take `llama3=` parameters and apply transformers' `_compute_llama3_parameters` rule in float64.
+  `explain` uses that rule for `qr`/`kr`, and the forecast row model reads the model's `inv_freq`
+  buffer as before. Other scaled RoPE types are still refused (`attach`, `explain`, `forecast`).
+  Measured on the developers' GPU: Llama-3.2-1B selfcheck passed in fp32 and bf16 (README,
+  Measured on a real model).
+
 ## [0.3.1] — 2026-11-30
 
 Features and fixes on top of 0.3.0. Two changes under "Changed (breaking)": one op-result key

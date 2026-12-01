@@ -407,7 +407,7 @@ validation of the circuit-tracer run described [below](#circuit-tracer-on-gemma-
 | --- | --- | --- | --- | --- |
 | gpt2 | Decoder | gpt2 — macOS arm64 CPU (1.8e-4) | 16/16 greedy exact, fresh-process replay exact | learned absolute positions; gelu_new; eager |
 | gpt_neox (Pythia) | Decoder | pythia-70m/160m/410m (1.6e-5 / 1.7e-6 / 3.8e-6) | 16/16 greedy exact, replay exact | MHA, parallel residual, partial rotary; untied |
-| llama | Decoder | SmolLM2-360M (2.2e-5) | 16/16 greedy exact, replay exact | `pretraining_tp==1`; default RoPE |
+| llama | Decoder | SmolLM2-360M (2.2e-5); Llama-3.2-1B (1.1444e-5; bf16 0.15625) | 16/16 greedy exact, replay exact; Llama-3.2-1B bf16 16/16 greedy exact | `pretraining_tp==1`; default or `llama3`-scaled RoPE (other scaled types refused) |
 | qwen2 | Qwen / Decoder | Qwen2.5-0.5B (1.8e-5) | 16/16 greedy exact, replay exact | full attention only, no sliding window |
 | qwen3 | Decoder | Qwen3-0.6B (1.4e-5) | 16/16 greedy exact, replay exact | attention qk-norm required |
 | mamba (Mamba-1) | Mamba | mamba-130m/370m-hf (1.0e-4 / 9.4e-5) | 16/16 greedy exact, replay exact; single-token zero-state step bit-exact | no attention/positions; numeric (not bit-exact) parity |
@@ -422,6 +422,18 @@ supplementary pythia job; gpt2 was measured on macOS arm64 CPU because it was no
 machine, and gemma-2-2b fp32 on CPU in the circuit-tracer run. phi, gemma, mixtral, and mistral have
 no usable cached checkpoint (mistral only as a 7B that exceeds the VRAM budget), so they are
 exercised by the tiny-fixture suite only.
+
+Llama-3.2-1B (`rope_type: llama3`, factor 32) was measured later, in one job on the same RTX 4080
+host: torch 2.13.0+cu130, transformers 5.13.1, eager attention, `tf32` off. The weights came from
+the ungated mirror `unsloth/Llama-3.2-1B` at revision `9535bd9b1d1dea6acafbdc4813b728796aeb28da`
+(`model.safetensors` sha256 `68a2e4be76fa709455a60272fba8e512c02d81c46e6c671cc9449e374fd6809a`,
+checked in the job). On an 11-token prompt the fp32 max abs logit Δ was 1.1444091796875e-5, the
+16-token greedy decode matched native, and a mid-layer cut replayed exactly in a fresh
+interpreter. The checkpoint dtype, bf16 on CUDA, gave a Δ of 0.15625 and the 16-token greedy
+decode also matched native. The model's `inv_freq` buffer equals transformers'
+`_compute_llama3_parameters` bitwise, and the scaling moves 17 of its 32 frequencies. In the same
+job mdb's port selfcheck passed in fp32 and in bf16: 288 stop probes, 0 mismatches, observed
+stepping byte-identical to plain stepping.
 
 ### Diffusion (FLUX)
 

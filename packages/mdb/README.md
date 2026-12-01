@@ -471,7 +471,7 @@ In roughly the order you meet them.
 
 One line per port, in native execution order, generated from the port program
 (`mdb.engine.ports.program_for`); `info ports` and `list` print the same. The tables here are kept by hand. The Proofs
-column names the identities each operator relies on ([docs/PROOF-IDS.md](docs/PROOF-IDS.md)). On Qwen3, `qr` and `kr` take `qn` and `kn`. Llama and Mistral have the Qwen2 list (`info program` on `tiny:llama`: `h a q k v qr kr s p A o r n g sg u f m h_out`); a projection without bias contributes no bias term, and a config outside a family's premises (a non-silu activation, Llama `mlp_bias`) is refused by `attach`, `trace` and `program_for`. The families come from one table, `mdb.engine.ports.FAMILIES`.
+column names the identities each operator relies on ([docs/PROOF-IDS.md](docs/PROOF-IDS.md)). On Qwen3, `qr` and `kr` take `qn` and `kn`. Llama and Mistral have the Qwen2 list (`info program` on `tiny:llama`: `h a q k v qr kr s p A o r n g sg u f m h_out`); a projection without bias contributes no bias term, and a config outside a family's premises (a non-silu activation, Llama `mlp_bias`) is refused by `attach`, `trace` and `program_for`. The families come from one table, `mdb.engine.ports.FAMILIES`. RoPE runs inside the native attention. Llama accepts default and `llama3`-scaled RoPE (Llama-3.x); the other families accept default RoPE only, and other scaled types are refused at `attach`. `explain` and `forecast` model the llama3 frequencies too.
 | Port | Read at | Operator | Proofs |
 |---|---|---|---|
 | `h` | decoder layer input | h = layer input (residual stream) | P01 |
@@ -1369,8 +1369,13 @@ emulated chains vs 6.95 s without at `L0.h` and 2.43 s vs 2.40 s at `logits`; `r
 6.39 s vs 6.12 s (within the run-to-run spread of about 0.5 s).
 
 Other models: SmolLM2-360M (Llama family), bf16 CUDA: the selfcheck passed with 576 stop probes
-and 0 mismatches, port step 3.0 ms, stepped against the full forward max |dlogit| 0.28. A real
-Mistral checkpoint was not run.
+and 0 mismatches, port step 3.0 ms, stepped against the full forward max |dlogit| 0.28.
+Llama-3.2-1B (Llama family with `llama3`-scaled RoPE; torch 2.13.0+cu130, transformers 5.13.1):
+the selfcheck passed in fp32 and in bf16, each with 288 stop probes and 0 mismatches; port step
+1.5 ms (fp32) and 1.6 ms (bf16). Stepped against the full forward, max |dlogit| was 1.3e-5 in fp32 and 0.125 in bf16. On
+the qr/kr ports of layers 0, 8 and 15, the fp32 `explain` remainder (float64 identity with the
+llama3 frequencies vs native) was at most 3.2e-7 relative. A real Mistral checkpoint was not
+run.
 
 The stepped run is bitwise equal to Hugging Face's incremental program (prefill plus one token).
 Against one full forward over the whole prompt the largest logit difference is 0.25.
@@ -1389,7 +1394,7 @@ in the 0.2.0 section; later releases add none).
 - `attach` needs eager attention, one sequence (batch 1) and frozen weights in eval mode;
   `trace` has none of these limits but cannot step or edit. Port programs exist for Qwen2,
   Qwen3, Llama and Mistral (`mdb.engine.ports.FAMILIES`); not gemma or gemma2. Real models run so
-  far: Qwen2.5-1.5B, SmolLM2-360M (Llama) and, in the examples, Qwen3-0.6B/1.7B-Base and
+  far: Qwen2.5-1.5B, SmolLM2-360M and Llama-3.2-1B (Llama) and, in the examples, Qwen3-0.6B/1.7B-Base and
   Qwen2.5-0.5B. A real Mistral checkpoint has not been run.
 - A checkpoint is bound to its numeric scope (thread count, determinism flag, matmul
   precision, CUDA reduced-precision reduction flags); restoring under another scope is refused.

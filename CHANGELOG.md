@@ -39,6 +39,11 @@ fingerprints, the `saturn_pub_citation` key) are unchanged in the moved code.
 
 ## [Unreleased]
 
+- Added: the llama adapter accepts `rope_type: "llama3"` (Llama-3.x scaled RoPE). The native
+  `rotary_emb` already builds that `inv_freq`, so the stepped rotation is the native one. Every
+  other scaled type (linear, dynamic, yarn, longrope, ...) and `llama3` on any other family are
+  still refused under the same named rule. The refusal message now names the `rope_type`.
+  Measured on real weights: Llama-3.2-1B row in the README's supported-models table.
 - Fixed: `saturn-pub` debugger `info steps` failed unpacking `_cut_state` (it returns three
   values since `0126b10f`).
 - Docs: the README's gemma2 real-weight row cited 3.8e-5, which no result file holds; it now

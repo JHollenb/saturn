@@ -69,7 +69,8 @@ same state grammar, surface manifest, execution/numerical contract, frozen-model
 `validate`/`write` rules, layer/operation granularity, and `generate`/`native_logits`. Each family
 declares its module paths and position style (absolute learned embeddings for gpt2, rotary
 otherwise), and a fail-closed config validator that refuses an out-of-rule checkpoint by naming the
-rule (for example gpt2 requires `gelu_new` and head-dim scaling; llama requires `pretraining_tp==1`;
+rule (for example gpt2 requires `gelu_new` and head-dim scaling; llama requires `pretraining_tp==1`
+and default or `llama3`-scaled RoPE, every other family default RoPE;
 gpt_neox and phi require untied embeddings; qwen3 requires attention qk-norm; mixtral requires a
 valid routed-expert count; gemma-1 requires `gelu_pytorch_tanh` and biasless projections). Eager
 attention is required and single-token decode runs `attention_mask=None` over an external
