@@ -1,21 +1,27 @@
 [project]
 name = "model-debugger"
-version = "0.3.2.dev0"
+version = "0.4.0"
 description = "A gdb-style debugger for language models: step native decoder layers port by port, edit, checkpoint, rewind, and capture ports passively."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
-dependencies = ["model-runtime>=0.4.4,<0.5", "tomli>=2; python_version < '3.11'"]
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["model-runtime>=0.5.0,<0.6", "tomli>=2; python_version < '3.11'"]
+
+[project.urls]
+Homepage = "https://github.com/JHollenb/saturn"
+Repository = "https://github.com/JHollenb/saturn"
+Issues = "https://github.com/JHollenb/saturn/issues"
+Changelog = "https://github.com/JHollenb/saturn/blob/main/packages/mdb/CHANGELOG.md"
 
 [project.optional-dependencies]
 saelens = ["sae-lens>=6,<7"]
 discovery = ["torch==2.13.0", "numpy>=2.0", "safetensors>=0.5"]
-mrun = ["mrun-pub @ git+https://github.com/JHollenb/mrun-pub.git@3a8ec7ef6f2678a889c0b1415cbf32efca8b8561"]
 autoregressive = ["torch==2.13.0", "numpy>=2.0", "safetensors>=0.5", "transformers==5.14.1", "accelerate==1.14.0"]
 transformerlens = ["model-debugger[autoregressive]", "transformer-lens==4.2.0"]
 interop = ["transformer-lens==4.4.0", "nnsight==0.8.2"]
-diffusion = ["mrun-pub @ git+https://github.com/JHollenb/mrun-pub.git@3a8ec7ef6f2678a889c0b1415cbf32efca8b8561", "torch==2.13.0", "numpy>=2.0", "safetensors>=0.5", "transformers==5.14.1", "accelerate==1.14.0", "diffusers==0.39.0", "pillow>=10.0"]
-all = ["mrun-pub @ git+https://github.com/JHollenb/mrun-pub.git@3a8ec7ef6f2678a889c0b1415cbf32efca8b8561", "torch==2.13.0", "numpy>=2.0", "safetensors>=0.5", "transformers==5.14.1", "accelerate==1.14.0", "diffusers==0.39.0", "pillow>=10.0"]
+diffusion = ["torch==2.13.0", "numpy>=2.0", "safetensors>=0.5", "transformers==5.14.1", "accelerate==1.14.0", "diffusers==0.39.0", "pillow>=10.0"]
+all = ["torch==2.13.0", "numpy>=2.0", "safetensors>=0.5", "transformers==5.14.1", "accelerate==1.14.0", "diffusers==0.39.0", "pillow>=10.0"]
 dev = ["pytest>=8.0", "ruff>=0.5", "hatchling>=1.25", "tomli>=2; python_version < '3.11'"]
 s3 = ["boto3>=1.28"]
 serve = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7", "websockets>=12", "numpy>=2.0"]
@@ -24,7 +30,7 @@ serve = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7", "websockets>=12", "
 mdb = "mdb.cli:main"
 
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
@@ -45,12 +51,13 @@ include = [
   "web/**",
   "README.md",
   "CHANGELOG.md",
+  "LICENSE",
+  "NOTICE",
   "pyproject.toml",
 ]
 exclude = ["web/node_modules/**", "web/dist/**", "**/__pycache__/**"]
-
-[tool.hatch.metadata]
-allow-direct-references = true
+# The built web app is gitignored; list it so that the sdist (and a wheel built from it) carries it.
+artifacts = ["src/mdb/serve/static/**"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -62,3 +69,7 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["F", "I"]
+
+[tool.uv]
+# transformer-lens is pinned differently by these two extras; uv must not install them together.
+conflicts = [[{ extra = "interop" }, { extra = "transformerlens" }]]
