@@ -1000,6 +1000,56 @@ def test_selfcheck_model_path_goes_through_load_local(tmp_path, monkeypatch):
     assert report["labels"]["generated"] == "supplied" and report["labels"]["prompt_tokens"] == "supplied"
 
 
+@pytest.mark.parametrize("dtype", ["bf16", "fp32"])
+def test_selfcheck_passes_on_llama3_scaled_rope(tmp_path, monkeypatch, dtype):
+    """Port stepping on a llama3-RoPE llama (Llama-3.x config shape): observed stepping is
+    byte-identical to plain stepping, every probe/rewind check holds, and the stepped logits
+    agree with the native full forward to round-off."""
+    from transformers import LlamaConfig, LlamaForCausalLM
+
+    from mdb.engine.models import cast_weights
+
+    rope = {"rope_type": "llama3", "rope_theta": 10000.0, "factor": 8.0, "low_freq_factor": 1.0,
+            "high_freq_factor": 4.0, "original_max_position_embeddings": 64}
+    torch.manual_seed(0)
+    config = LlamaConfig(vocab_size=64, hidden_size=32, intermediate_size=64, num_hidden_layers=2,
+                         num_attention_heads=4, num_key_value_heads=2, head_dim=8,
+                         max_position_embeddings=128, rope_parameters=rope,
+                         attn_implementation="eager")
+    model = cast_weights(LlamaForCausalLM(config).eval(), DTYPES[dtype])
+    scaled = model.model.rotary_emb.inv_freq
+    assert scaled.dtype == torch.float32 and abs(float(scaled[-1]) - 1e-3 / 8) < 1e-10  # scaled
+    monkeypatch.setattr(selfcheck, "load_local", lambda path, *, dtype, device: model)
+    (tmp_path / "config.json").write_text("{}")
+    (tmp_path / "model.safetensors").write_bytes(b"")
+    code, report = _selfcheck(tmp_path, "--model", str(tmp_path), "--dtype", dtype,
+                              "--token-ids", "1,2,3,4,5,6", "--tokens", "3")
+    assert code == 0 and report["passed"] is True
+    # one row at a time vs the full prompt: different matmul shapes, round-off apart
+    diff = report["exactness"]["stepped_vs_hf_full_forward_max_abs_logit_diff"]
+    assert diff <= {"bf16": 5e-2, "fp32": 1e-5}[dtype]
+
+
+@pytest.mark.parametrize("rope", [
+    {"rope_type": "linear", "factor": 2.0},
+    {"rope_type": "dynamic", "factor": 2.0},
+    {"rope_type": "yarn", "factor": 2.0, "original_max_position_embeddings": 64},
+])
+def test_attach_refuses_scaled_rope_other_than_llama3(rope):
+    from transformers import LlamaConfig, LlamaForCausalLM
+
+    from mdb.core.errors import Refused
+    from mdb.ops.debugger import attach
+
+    config = LlamaConfig(vocab_size=64, hidden_size=32, intermediate_size=64, num_hidden_layers=2,
+                         num_attention_heads=4, num_key_value_heads=2, head_dim=8,
+                         max_position_embeddings=128,
+                         rope_parameters={"rope_theta": 10000.0, **rope},
+                         attn_implementation="eager")
+    with pytest.raises(Refused, match=f"RoPE only \\(rope_type '{rope['rope_type']}'\\)"):
+        attach(LlamaForCausalLM(config).eval())
+
+
 # --- round 3 -----------------------------------------------------------------------------------
 
 

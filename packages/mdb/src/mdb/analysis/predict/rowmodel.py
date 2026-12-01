@@ -14,6 +14,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from ..numerics.accumulation import PREMISE_FAILS, accumulation
+from ..numerics.finite import rope_inv_freq
 from ..numerics.labels import f64
 from .consumers import Refusal
 
@@ -466,7 +467,8 @@ class RowModel:
         return value, (prop + rel * ((gain * rho * rows).abs() + prop)).reshape(shape)
 
     def _rope(self, x: Any, bx: Any) -> tuple[Any, Any]:
-        """Default RoPE at the row's position on ``(heads, d_h)`` (half-split pairs)."""
+        """RoPE at the row's position on ``(heads, d_h)`` (half-split pairs), at the inverse
+        frequencies the model runs with (default or llama3-scaled; ``_inv_freq``)."""
         torch = _torch()
         refusal = _rope_refusal(self.config)
         if refusal is not None:
@@ -505,14 +507,13 @@ class RowModel:
         """The RoPE inverse frequencies the model runs with: float64 of its float32
         ``rotary_emb.inv_freq`` buffer (the buffer, not ``theta^(-2i/d)`` recomputed in
         float64, which differs from it by the buffer's float32 rounding); the formula only for a
-        model without the buffer."""
+        model without the buffer (llama3 scaling included, ``finite.rope_inv_freq``)."""
         buffer = getattr(self._rotary(), "inv_freq", None)
         if buffer is not None:
             return f64(buffer)
-        torch = _torch()
         rope = getattr(self.config, "rope_parameters", None) or {}
         theta = float(rope.get("rope_theta", getattr(self.config, "rope_theta", 10000.0)))
-        return theta ** (-2.0 * torch.arange(width // 2, dtype=torch.float64) / width)
+        return rope_inv_freq(theta, width, llama3=_llama3_rope(self.config))
 
     def _kappa(self, tensor: Any) -> Any:
         groups = self.heads // self.kv_heads
@@ -783,15 +784,28 @@ def _readout_refusal(config: Any) -> str | None:
     return None
 
 
-def _rope_refusal(config: Any) -> str | None:
-    """Non-default RoPE (type, scaling, partial rotary width) is not what ``rope_rotate`` models."""
+def _rope_sources(config: Any) -> list[Mapping]:
     params = getattr(config, "rope_parameters", None)
     scaling = getattr(config, "rope_scaling", None)
-    sources = [x for x in (params, scaling) if isinstance(x, Mapping)]
+    return [x for x in (params, scaling) if isinstance(x, Mapping)]
+
+
+def _llama3_rope(config: Any) -> Mapping | None:
+    """The llama3 frequency-scaling parameters of ``config`` (None for any other RoPE)."""
+    for source in _rope_sources(config):
+        if source.get("rope_type", source.get("type")) == "llama3":
+            return source
+    return None
+
+
+def _rope_refusal(config: Any) -> str | None:
+    """RoPE ``rope_rotate`` does not model: a type other than default and llama3 (static
+    frequencies, no cos/sin scaling), or a partial rotary width."""
+    sources = _rope_sources(config)
     for source in sources:
         kind = source.get("rope_type", source.get("type"))
-        if kind not in (None, "default"):
-            return f"rope type {kind!r} is not modelled (default unscaled RoPE only)"
+        if kind not in (None, "default", "llama3"):
+            return f"rope type {kind!r} is not modelled (default or llama3 RoPE only)"
     factors = [source.get("partial_rotary_factor") for source in sources]
     factors.append(getattr(config, "partial_rotary_factor", None))
     for factor in factors:

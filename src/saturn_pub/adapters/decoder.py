@@ -244,9 +244,16 @@ def _validate_phi(config: Any) -> None:
         raise ValueError("Phi head_dim must equal hidden_size / num_attention_heads")
 
 
-def _reject_scaled_rope(config: Any) -> None:
-    if _rope_type(config) != "default":
-        raise ValueError("this adapter certifies default (unscaled) RoPE only")
+def _reject_scaled_rope(config: Any, *, llama3: bool = False) -> None:
+    """Default RoPE only; ``llama3`` also admits Llama-3.1 frequency scaling. The adapter runs
+    the backbone's native ``rotary_emb``, which builds its ``inv_freq`` buffer once with
+    transformers' own rule for the type (llama3: ``_compute_llama3_parameters``, static, no cos/sin
+    scaling), so the stepped rotation is the native one. Every other type (linear, dynamic, yarn,
+    longrope, ...) is refused."""
+    kind = _rope_type(config)
+    if kind != "default" and not (llama3 and kind == "llama3"):
+        allowed = "default (unscaled) or llama3-scaled" if llama3 else "default (unscaled)"
+        raise ValueError(f"this adapter certifies {allowed} RoPE only (rope_type {kind!r})")
     factor = _partial_rotary_factor(config)
     if factor is not None and factor != 1.0:
         raise ValueError("partial rotary dimensions require a distinct semantic variant")
@@ -254,7 +261,7 @@ def _reject_scaled_rope(config: Any) -> None:
 
 def _validate_llama(config: Any) -> None:
     _reject_common(config)
-    _reject_scaled_rope(config)
+    _reject_scaled_rope(config, llama3=True)
     tp = getattr(config, "pretraining_tp", 1)
     if tp not in (None, 1):
         raise ValueError("llama pretraining_tp must be 1; partitioned arithmetic is not registered")

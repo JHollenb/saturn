@@ -36,8 +36,9 @@ ONE_SOURCE = [3, 17, 40, 29, 11, 8, 21]
 SUMMARY: dict = {}
 
 
-def tiny(family, dtype, seed=5):
-    """Random 3-layer GQA model (4 query heads, 2 KV groups) with non-trivial gains and biases."""
+def tiny(family, dtype, seed=5, **config):
+    """Random 3-layer GQA model (4 query heads, 2 KV groups) with non-trivial gains and biases.
+    ``config`` overrides the shared config fields (e.g. ``rope_parameters``)."""
     from transformers import (
         LlamaConfig,
         LlamaForCausalLM,
@@ -53,6 +54,7 @@ def tiny(family, dtype, seed=5):
     common = dict(vocab_size=48, hidden_size=32, intermediate_size=64, num_hidden_layers=3,
                   num_attention_heads=4, num_key_value_heads=2, max_position_embeddings=64,
                   attn_implementation="eager")
+    common.update(config)
     if family == "qwen2":
         model = Qwen2ForCausalLM(Qwen2Config(**common))
     elif family == "llama":  # no q/k/v/o or MLP biases: the absent bias is a zero term
@@ -359,6 +361,57 @@ def test_p04_rope_rotation_relative_and_score_pairs(bundle):
                                           scaling=attn.scaling,
                                           native=base.ports[index]["s"][0, head, 0])
             exact(case, res)
+
+
+# Llama-3.1 frequency scaling at head_dim 8 (theta 10000, wavelengths 6.3, 63, 628, 6283): an
+# original context of 64 puts the cut-offs at wavelength 16 and 64, so the four frequencies hit all
+# three branches of the rule (kept, smoothed, divided by the factor).
+LLAMA3_ROPE = {"rope_type": "llama3", "rope_theta": 10000.0, "factor": 8.0,
+               "low_freq_factor": 1.0, "high_freq_factor": 4.0,
+               "original_max_position_embeddings": 64}
+
+
+def tiny_llama3(dtype, seed=5):
+    return tiny("llama", dtype, seed, rope_parameters=dict(LLAMA3_ROPE),
+                max_position_embeddings=128)
+
+
+def test_p04_llama3_rope_inv_freq_is_the_native_rule():
+    from transformers.modeling_rope_utils import _compute_llama3_parameters
+
+    model = tiny_llama3("fp32")
+    buffer = model.model.rotary_emb.inv_freq
+    native, attention_factor = _compute_llama3_parameters(model.config)
+    assert attention_factor == 1.0 and torch.equal(buffer, native)
+    ours = finite.rope_inv_freq(10000.0, 8, llama3=LLAMA3_ROPE)
+    plain = finite.rope_inv_freq(10000.0, 8)
+    # float64 of the same rule: equal to the float32 buffer up to its rounding
+    torch.testing.assert_close(ours, buffer.double(), rtol=2 ** -23, atol=0)
+    assert ours[0] == plain[0] and plain[1] / 8 < ours[1] < plain[1]
+    torch.testing.assert_close(ours[2:], plain[2:] / 8, rtol=1e-15, atol=0)
+
+
+@pytest.mark.parametrize("dtype", ["bf16", "fp32"])
+def test_p04_llama3_rope_rotate_against_native_qr_and_kr(dtype):
+    case = f"llama3-{dtype}"
+    adapter = DecoderAdapter(tiny_llama3(dtype), granularity="operation")
+    base = capture_row(adapter, PROMPT)
+    d_h, t = adapter.head_dim, base.position
+    rope = adapter.model.config.rope_parameters
+    for index in range(3):
+        ports = base.ports[index]
+        qbar = finite.f64(ports["q"]).reshape(adapter.num_heads, d_h)
+        kbar = finite.f64(ports["k"]).reshape(adapter.num_kv_heads, d_h)
+        for label, x, nat in (("rope_rotate_q", qbar, ports["qr"][0, :, 0]),
+                              ("rope_rotate_k", kbar, ports["kr"][0, :, t])):
+            rot = record(case, finite.rope_rotate(x, t, 10000.0, native=nat, llama3=rope), label)
+            assert rot.eta_rel <= ETA_REL[dtype], (label, index, rot.eta_rel)
+            assert "llama3-scaled RoPE" in rot.assumptions[0]
+            # the scaling is load-bearing: default frequencies miss the native rotation
+            plain = finite.rope_rotate(x, t, 10000.0, native=nat)
+            assert plain.eta_rel > 2 * ETA_REL[dtype], (label, index, plain.eta_rel)
+    for j in (0, 3, 6):
+        exact(case, finite.rope_relative(t, j, 10000.0, d_h, llama3=rope), tol=1e-12)
 
 
 def test_p05_contrasts_anchor_and_query_invariance(bundle):

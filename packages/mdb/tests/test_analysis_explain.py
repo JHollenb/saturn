@@ -23,6 +23,7 @@ from test_analysis_finite import (  # noqa: E402
     STATE,
     is_labelled,
     tiny,
+    tiny_llama3,
     unlabelled_numbers,
 )
 
@@ -758,6 +759,20 @@ def test_explain_rope_rotate_against_native_qr_and_kr(bundle):
             assert info["against"] == "native"
             assert info["eta_rel"]["value"] <= ETA_REL[dtype]
             assert torch.isfinite(info["result"].eta).all()
+
+
+@pytest.mark.parametrize("dtype", ["bf16", "fp32"])
+def test_explain_rope_rotate_under_llama3_rope(dtype):
+    """llama3-scaled RoPE is modelled: qr/kr resolve against native with the scaled
+    frequencies (the default ones would leave an eta far above the dtype's)."""
+    adapter = DecoderAdapter(tiny_llama3(dtype), granularity="operation")
+    base = capture.capture_row(adapter, PROMPT)
+    for layer in range(adapter.layers):
+        for port in ("qr", "kr"):
+            info = explain.explain_port(base, layer, port)
+            assert info["state"] == "resolved" and info["function"] == "rope_rotate", info
+            assert info["eta_rel"]["value"] <= ETA_REL[dtype]
+            note(f"llama3-{dtype}", f"P04 explain {port} eta_rel", info["eta_rel"]["value"])
 
 
 # --------------------------------------------------------------------------- public engine API

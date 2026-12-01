@@ -237,6 +237,73 @@ def test_refuses_llama_pretraining_tp():
         DecoderAdapter(model)
 
 
+# Llama-3.1 frequency scaling at the tiny head_dim 8 (theta 10000, wavelengths 6.3, 63, 628,
+# 6283): with an original context of 64 the cut-offs are wavelength 16 (high) and 64 (low), so the
+# four frequencies hit all three branches of the rule (kept, smoothed, divided by the factor).
+LLAMA3_ROPE = {
+    "rope_type": "llama3",
+    "rope_theta": 10000.0,
+    "factor": 8.0,
+    "low_freq_factor": 1.0,
+    "high_freq_factor": 4.0,
+    "original_max_position_embeddings": 64,
+}
+
+
+def _llama3_pair():
+    """A tiny llama with llama3 RoPE and the same weights under default RoPE."""
+    torch.manual_seed(3)
+    scaled = _model("llama", rope_parameters=dict(LLAMA3_ROPE)).eval()
+    with torch.no_grad():  # init-scale weights barely use position; make attention sharp
+        for name, param in scaled.named_parameters():
+            if not name.endswith("norm.weight"):
+                param.normal_(0.0, 0.3)
+    plain = _model("llama").eval()
+    plain.load_state_dict(scaled.state_dict())  # inv_freq is a non-persistent buffer
+    return scaled, plain
+
+
+def test_llama3_rope_changes_the_tiny_frequencies():
+    scaled, plain = _llama3_pair()
+    new = scaled.model.rotary_emb.inv_freq
+    old = plain.model.rotary_emb.inv_freq
+    assert new.dtype == old.dtype == torch.float32
+    assert new[0] == old[0]  # wavelength 6.3 < 16: kept
+    assert old[1] / 8 < new[1] < old[1]  # wavelength 63 in [16, 64]: smoothed
+    torch.testing.assert_close(new[2:], old[2:] / 8, rtol=0, atol=0)  # wavelength > 64: / factor
+
+
+def test_llama3_rope_stepped_and_greedy_match_native():
+    scaled, plain = _llama3_pair()
+    native = DecoderAdapter(plain).native_logits(PROMPT)
+    for granularity in ("layer", "operation"):
+        adapter = DecoderAdapter(scaled, granularity=granularity)
+        session = adapter.session(PROMPT)
+        while session.read("tokens").shape[1] == len(PROMPT):
+            session.continue_()
+        expected = adapter.native_logits(PROMPT)
+        torch.testing.assert_close(session.read("logits"), expected, **TOL)
+        # the scaled frequencies are load-bearing: default RoPE on the same weights differs
+        assert float((expected - native).abs().max()) > 1e-3
+        session = adapter.session(PROMPT)
+        adapter.generate(session, tokens=8)
+        expected_tokens = _native_greedy(scaled, PROMPT, 8)
+        assert session.read("tokens")[0].tolist() == expected_tokens
+        assert _native_greedy(plain, PROMPT, 8) != expected_tokens
+
+
+def test_refuses_other_scaled_rope():
+    for rope in ({"rope_type": "linear", "factor": 2.0}, {"rope_type": "dynamic", "factor": 2.0},
+                 {"rope_type": "yarn", "factor": 4.0, "original_max_position_embeddings": 64}):
+        model = _model("llama", rope_parameters={"rope_theta": 10000.0, **rope})
+        with pytest.raises(ValueError, match="certifies default .*RoPE only"):
+            DecoderAdapter(model)
+    # llama3 scaling is admitted for llama only
+    model = _model("qwen2", rope_parameters=dict(LLAMA3_ROPE))
+    with pytest.raises(ValueError, match="certifies default \\(unscaled\\) RoPE only"):
+        DecoderAdapter(model)
+
+
 def test_refuses_gpt_neox_tied_embeddings():
     model = _model("gpt_neox", tie_word_embeddings=True)
     with pytest.raises(ValueError, match="untied"):

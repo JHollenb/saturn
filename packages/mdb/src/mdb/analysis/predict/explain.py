@@ -20,7 +20,7 @@ from ..numerics import finite
 from ..numerics.labels import BOUND, EXACT, LOCAL, MEASURED, SUPPLIED, f64, f64_at, num
 from .capture import _BOUNDARY_EDIT_PORTS, RowCapture, _as_capture, _info, _program
 from .rounding import _head_bound, _stream_rounding_bound, _ulp
-from .rowmodel import _readout_refusal, _rope_refusal
+from .rowmodel import _llama3_rope, _readout_refusal, _rope_refusal
 
 
 def _vec(x: Any) -> Any:
@@ -595,10 +595,11 @@ def explain_port(source: Any, layer: int, port: str) -> dict[str, Any]:
     ``read_info``), ``edit`` (``by``, ``ops``, ``kind``), ``edit_delta_max_abs`` (``measured``: the
     edit's displacement from the identity, never a remainder) and, when the pre-edit original is
     held, ``original.eta_max_abs`` (the native remainder of the original). ``under_edits`` lists the
-    edits that fired before the value in program order. ``qr``/``kr`` under a RoPE the identity
-    does not model (non-default type or scaling, partial rotary width) return ``state: "refused"``
-    with the reason instead of a large ``eta``. ``schema``, ``state``, ``reason``, ``against``,
-    ``value_kind``, ``under_edits`` are always present.
+    edits that fired before the value in program order. ``qr``/``kr`` under llama3 RoPE use its
+    scaled frequencies; under a RoPE the identity does not model (a type other than default and
+    llama3, partial rotary width) they return ``state: "refused"`` with the reason instead of a
+    large ``eta``. ``schema``, ``state``, ``reason``, ``against``, ``value_kind``,
+    ``under_edits`` are always present.
     """
     from mdb.engine.ports import program_for
 
@@ -653,13 +654,13 @@ def explain_port(source: Any, layer: int, port: str) -> dict[str, Any]:
     elif port == "qr":
         producers = (q_src,)
         qbar = f64(ports[producers[0]]).reshape(heads, d_h)
-        res = finite.rope_rotate(qbar, t, _theta(adapter.model.config),
-                                 native=native[0, :, 0, :])
+        res = finite.rope_rotate(qbar, t, _theta(adapter.model.config), native=native[0, :, 0, :],
+                                 llama3=_llama3_rope(adapter.model.config))
     elif port == "kr":
         producers = (k_src,)
         kbar = f64(ports[producers[0]]).reshape(kv_heads, d_h)
-        res = finite.rope_rotate(kbar, t, _theta(adapter.model.config),
-                                 native=native[0, :, t, :])
+        res = finite.rope_rotate(kbar, t, _theta(adapter.model.config), native=native[0, :, t, :],
+                                 llama3=_llama3_rope(adapter.model.config))
         notes.append("pending row only; cached rows' pre-RoPE keys are not captured")
     elif port == "s":
         keys = ports["kr"][0][kappa]

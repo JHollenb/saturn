@@ -509,6 +509,21 @@ def test_a_chain_longer_than_the_record_cap_is_stored_by_pointer_with_a_project(
     assert other_result["native"] == result["native"]
 
 
+@pytest.mark.parametrize("dtype", ["bf16", "fp32"])
+def test_llama3_rope_forecasts_are_confirmed(dtype):
+    """A llama3-scaled RoPE model is modelled (its buffer holds the scaled frequencies): the
+    sealed qr/kr forecasts and the next score are confirmed against native."""
+    from test_analysis_finite import tiny_llama3
+
+    from mdb.ops.debugger import attach
+
+    run = attach(tiny_llama3(dtype)).run(PROMPT)
+    ids = [forecast.seal(run, target)["id"] for target in ("t3.L1.qr", "t3.L1.kr", "t3.L1.s")]
+    run.until("t3.L1.p")
+    results = verify.verify(run, ids)
+    assert [r["verdict"] for r in results] == ["confirmed"] * 3, results
+
+
 def test_rope_reads_the_model_inv_freq_buffer_not_the_theta_formula():
     """M49: RoPE takes the inverse frequencies from the model's float32 ``rotary_emb.inv_freq``
     buffer. A model whose buffer is not ``theta^(-2i/d)`` (here scaled by 1.5) runs with the

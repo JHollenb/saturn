@@ -20,6 +20,7 @@ the proof index (docs/PROOF-IDS.md). Torch is imported inside functions only, so
 from __future__ import annotations
 
 import itertools
+import math
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -435,18 +436,38 @@ def head_route_average_drop(probs: Any, values: Any, out_weight: Any,
                           sum(terms.values()), reference=write(p) - write(pbar))
 
 
-def rope_inv_freq(theta_base: float, head_dim: int) -> Any:
-    """``theta_a = Theta^(-2a/d_h)``, ``a = 0..d_h/2-1`` (chapter 03 "Position pairs")."""
+def rope_inv_freq(theta_base: float, head_dim: int, *, llama3: Mapping | None = None) -> Any:
+    """``theta_a = Theta^(-2a/d_h)``, ``a = 0..d_h/2-1`` (chapter 03 "Position pairs").
+
+    ``llama3``: the Llama-3.1 frequency scaling parameters (``factor``, ``low_freq_factor``,
+    ``high_freq_factor``, ``original_max_position_embeddings``; a config's ``rope_parameters``),
+    applied by transformers' ``_compute_llama3_parameters`` rule, same operations in the same
+    order, in float64: wavelength ``2 pi / theta_a``; above ``L / low`` divide by ``factor``;
+    between ``L / high`` and ``L / low`` interpolate ``(1 - s) theta_a / factor + s theta_a`` with
+    ``s = (L / wavelength - low) / (high - low)``; below ``L / high`` keep.
+    """
     torch = _torch()
     a = torch.arange(head_dim // 2, dtype=torch.float64)
-    return float(theta_base) ** (-2.0 * a / head_dim)
+    inv = float(theta_base) ** (-2.0 * a / head_dim)
+    if llama3 is None:
+        return inv
+    factor = float(llama3["factor"])
+    low, high = float(llama3["low_freq_factor"]), float(llama3["high_freq_factor"])
+    old = float(llama3["original_max_position_embeddings"])
+    wavelen = 2 * math.pi / inv
+    scaled = torch.where(wavelen > old / low, inv / factor, inv)
+    smooth = (old / wavelen - low) / (high - low)
+    smoothed = (1 - smooth) * scaled / factor + smooth * scaled
+    medium = ~(wavelen < old / high) * ~(wavelen > old / low)
+    return torch.where(medium, smoothed, scaled)
 
 
-def rope_matrix(position: float, theta_base: float, head_dim: int) -> Any:
+def rope_matrix(position: float, theta_base: float, head_dim: int, *,
+                llama3: Mapping | None = None) -> Any:
     """``R_t`` of the half-split pairing ``(a, a + d_h/2)`` as a ``(d_h, d_h)`` matrix."""
     torch = _torch()
     half = head_dim // 2
-    angle = position * rope_inv_freq(theta_base, head_dim)
+    angle = position * rope_inv_freq(theta_base, head_dim, llama3=llama3)
     cos, sin = torch.cos(angle), torch.sin(angle)
     r = torch.zeros(head_dim, head_dim, dtype=torch.float64)
     idx = torch.arange(half)
@@ -457,36 +478,42 @@ def rope_matrix(position: float, theta_base: float, head_dim: int) -> Any:
     return r
 
 
-def rope_rotate(x: Any, position: int, theta_base: float, *, native: Any = None) -> IdentityResult:
+def rope_rotate(x: Any, position: int, theta_base: float, *, native: Any = None,
+                llama3: Mapping | None = None) -> IdentityResult:
     """P04 rotary position (positional pair expansion). Chapter 03 "Position pairs" (A).
 
     ``(R_t x)_a = x_a cos(t theta_a) - x_{a+d_h/2} sin(t theta_a)``,
     ``(R_t x)_{a+d_h/2} = x_a sin(t theta_a) + x_{a+d_h/2} cos(t theta_a)``. Ports: ``qr`` from
     ``q`` (Qwen2) or ``qn`` (Qwen3) at the receiver position; the pending row of ``kr`` from
-    ``k``/``kn``. Assumes default unscaled RoPE with full rotary width.
+    ``k``/``kn``. Assumes default RoPE (or, given ``llama3``, its scaled frequencies; see
+    ``rope_inv_freq``) with full rotary width.
     """
     torch = _torch()
     x = f64(x)
     half = x.shape[-1] // 2
-    angle = position * rope_inv_freq(theta_base, x.shape[-1])
+    angle = position * rope_inv_freq(theta_base, x.shape[-1], llama3=llama3)
     cos, sin = torch.cos(angle), torch.sin(angle)
     first, second = x[..., :half], x[..., half:]
     total = torch.cat((first * cos - second * sin, first * sin + second * cos), dim=-1)
     value, dtype, scale = _native(native)
+    kind = "default RoPE" if llama3 is None else "llama3-scaled RoPE"
     return IdentityResult("P04", "rope_rotate", "A", EXACT, {}, total, native=value,
                           native_dtype=dtype, native_scale=scale,
-                          assumptions=("default RoPE, full rotary width, half-split pairs",))
+                          assumptions=(f"{kind}, full rotary width, half-split pairs",))
 
 
-def rope_relative(t: int, j: int, theta_base: float, head_dim: int) -> IdentityResult:
+def rope_relative(t: int, j: int, theta_base: float, head_dim: int, *,
+                  llama3: Mapping | None = None) -> IdentityResult:
     """P04 relative rotation. Chapter 03 "Position pairs" (A): ``R_t^T R_j = R_{j-t}``."""
-    total = rope_matrix(t, theta_base, head_dim).T @ rope_matrix(j, theta_base, head_dim)
+    total = (rope_matrix(t, theta_base, head_dim, llama3=llama3).T
+             @ rope_matrix(j, theta_base, head_dim, llama3=llama3))
     return IdentityResult("P04", "rope_relative", "A", EXACT, {}, total,
-                          reference=rope_matrix(j - t, theta_base, head_dim))
+                          reference=rope_matrix(j - t, theta_base, head_dim, llama3=llama3))
 
 
 def rope_score_pairs(qbar: Any, kbar: Any, t: int, positions: Sequence[int], theta_base: float,
-                     *, scaling: float = 1.0, native: Any = None) -> IdentityResult:
+                     *, scaling: float = 1.0, native: Any = None,
+                     llama3: Mapping | None = None) -> IdentityResult:
     """P04 score in cos/sin form. Chapter 03 "Position pairs" (A).
 
     ``qbar_t^T R_{j-t} kbar_j = sum_a [C_a cos(delta theta_a) + S_a sin(delta theta_a)]``,
@@ -503,13 +530,13 @@ def rope_score_pairs(qbar: Any, kbar: Any, t: int, positions: Sequence[int], the
     c = qx * kx + qy * ky
     s = qy * kx - qx * ky
     delta = torch.tensor([j - t for j in positions], dtype=torch.float64)
-    angle = delta[:, None] * rope_inv_freq(theta_base, q.shape[-1])[None, :]
+    angle = delta[:, None] * rope_inv_freq(theta_base, q.shape[-1], llama3=llama3)[None, :]
     terms = {
         "cos": scaling * (c * torch.cos(angle)).sum(-1),
         "sin": scaling * (s * torch.sin(angle)).sum(-1),
     }
-    qt = rope_matrix(t, theta_base, q.shape[-1]) @ q
-    kj = torch.stack([rope_matrix(j, theta_base, q.shape[-1]) @ k[i]
+    qt = rope_matrix(t, theta_base, q.shape[-1], llama3=llama3) @ q
+    kj = torch.stack([rope_matrix(j, theta_base, q.shape[-1], llama3=llama3) @ k[i]
                       for i, j in enumerate(positions)])
     value, dtype, scale = _native(native)
     return IdentityResult("P04", "rope_score_pairs", "A", EXACT, terms, sum(terms.values()),
@@ -1560,7 +1587,7 @@ _CATALOGUE: tuple[tuple[str, str, str, tuple[dict[str, Any], ...]], ...] = (
         _entry(gqa_kappa, "A", (), EXACT, "03 Affine reads"),
         _entry(head_route_average_drop, "A", ("p", "values", "o"), EXACT, "03 Affine reads"),
         _entry(rope_rotate, "A", ("q", "qn", "qr", "k", "kn", "kr"), EXACT,
-               "03 Position pairs", ("default RoPE",)),
+               "03 Position pairs", ("default or llama3-scaled RoPE",)),
         _entry(rope_relative, "A", (), EXACT, "03 Position pairs"),
         _entry(rope_score_pairs, "A", ("q", "qn", "k", "kn", "s"), EXACT, "03 Position pairs"),
     )),
