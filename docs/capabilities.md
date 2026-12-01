@@ -1,8 +1,7 @@
 # Capability and numerical boundaries
 
 These are the `saturn_pub` package's contracts. MDB has its own
-[usage and capability boundaries](https://github.com/JHollenb/saturn-lab/blob/main/docs/USAGE.md) and
-[qualification record](https://github.com/JHollenb/saturn-lab/blob/main/docs/QUALIFICATION.md); see the
+usage and capability boundaries and qualification record (in the research repository, which is not published); see the
 [MDB overview](../packages/mdb/README.md) to choose between the packages. The boundaries of the current port-level
 engine (supported families, `circuit test` disabled, known limits) are the "Known limits" section
 of the [package README](../packages/mdb/README.md).

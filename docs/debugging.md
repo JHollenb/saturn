@@ -2,8 +2,8 @@
 
 This is the `saturn_pub` debugger. The separate `mdb` package provides
 [durable model debugging](../packages/mdb/README.md), with its own
-[debugger and memory guide](https://github.com/JHollenb/saturn-lab/blob/main/docs/USAGE.md#debugger-symbols-and-circuits)
-(the lane-era tool). For a gdb-style debugger that stops inside each decoder layer at named
+debugger and memory guide
+(the lane-era tool, documented in the research repository, which is not published). For a gdb-style debugger that stops inside each decoder layer at named
 ports, with checkpoints, edits, `whatif`, `forecast` and `verify`, see the engine in the
 [package README](../packages/mdb/README.md) (`mdb engine`, `mdb serve`).
 

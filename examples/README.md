@@ -24,7 +24,7 @@ Run scripts from the checkout root. Results go to ignored `outputs/` directories
 Example: `pip install -e '.[ar,train]'`, then `python examples/reversible_training.py`.
 The tiny examples use random native CPU models; token IDs and tiny images have no learned
 semantic meaning. The FLUX scripts require CUDA and checkpoints plus their declared CLI
-arguments. Use the saturn-lab [one-command experiment](https://github.com/JHollenb/saturn-lab/blob/main/experiments/flux2_writer/README.md) for
+arguments. The saturn-lab one-command experiment (not published) covers
 the complete pretrained writer construction, feedback, rollback, and replay workflow.
 
 For cell-by-cell debugging, see the [notebooks](../notebooks/README.md).

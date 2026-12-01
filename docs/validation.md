@@ -58,7 +58,7 @@ the three-to-five apple development result. Dose four regressed and the controll
 restored dose two exactly. Four branches replayed exactly in a fresh interpreter.
 The outer wrapper failed its inherited archive-size limit after the scientific checks;
 a collection-only run recovered the existing evidence without model reruns.
-The [public reference](https://github.com/JHollenb/saturn-lab/blob/main/experiments/flux2_writer/reference-result.json) preserves this scope.
+The reference result (`experiments/flux2_writer/reference-result.json` in the research repository, which is not published) preserves this scope.
 
 All three notebooks executed successfully on CPU: AR debugging with fresh-process replay,
 diffusion branching and durable load, and shared KV memory/phase mechanics. The separate

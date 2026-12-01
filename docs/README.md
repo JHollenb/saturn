@@ -21,7 +21,7 @@ Changing the code: [CONTRIBUTING.md](../CONTRIBUTING.md) (repository rules: vers
 - [Releases: tags, release branches and installing a release](../packages/mdb/docs/RELEASING.md)
 - The lane-era tool (the `mdb-lanes` plug-in), its usage, backend, symbol-table and
   qualification guides, the native-circuit design notes and the mdb experiments moved to the
-  [saturn-lab research repository](https://github.com/JHollenb/saturn-lab/blob/main/README.md) (`docs/`, `experiments/`, `results/`).
+  saturn-lab research repository (`docs/`, `experiments/`, `results/`), which is not published.
 
 The detailed MDB guides live with its package so its source distribution retains
 its documentation. The links above are the repository-wide entry points.

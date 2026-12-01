@@ -10,7 +10,7 @@ inconclusive — using saturn-pub's own Session / fork / compare / Receipt.
 Importing the module never imports torch. The offline verifier that re-derives the shipped
 Instrument Trial case verdicts from a hash-pinned receipt bundle (`verify_bundle`, formerly
 `saturn-pub-trial-verify`) moved with its bundle to the
-[saturn-lab research repository](https://github.com/JHollenb/saturn-lab/blob/main/docs/trial-verify.md) (`saturn_lab.trial`).
+saturn-lab research repository (`saturn_lab.trial`), which is not published.
 
 ## Arbitrate your own reading
 

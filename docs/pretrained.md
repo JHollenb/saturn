@@ -219,4 +219,4 @@ The full transformer does not fit a 16 GB card resident; block streaming is requ
 CUDA is required for the real checkpoints. Measured on an RTX 4080 (16 GB): encoding through
 accelerate sequential offload still peaked at 4.8 GB (Klein-9B) and 5.6 GB (schnell), so both encode
 on CPU; the streamed 4-step trajectory then peaked at 1.07 GB and 0.81 GB of VRAM with 22–26 GB of
-host RSS. See [measured results](https://github.com/JHollenb/saturn-lab/blob/main/experiments/diffusion_family_validation/results/README.md).
+host RSS. The measured results are in the saturn-lab research repository, which is not published.

@@ -7,7 +7,7 @@ Sections 0.4.3 and earlier were reconstructed from `git log -- pyproject.toml sr
 ## [Next breaking release] — research split to saturn-lab
 
 Version number to be set by the owner. Research code moved out of this repository into
-[saturn-lab](https://github.com/JHollenb/saturn-lab) (a research repository, not a supported library) after `682dd16`; everything
+saturn-lab (a research repository, not a supported library) after `682dd16`; everything
 below is still in this repository's history at that commit. Serialized identities (schema names,
 fingerprints, the `saturn_pub_citation` key) are unchanged in the moved code.
 

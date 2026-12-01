@@ -71,7 +71,7 @@ bitwise-identical streamed-vs-resident trajectory on Klein-4B. Replay hydrates a
 512×512, 4 steps, seed 611; "exact" means every per-step latent digest (or the replayed final
 digest) is equal. Klein-9B and schnell encode the prompt on CPU because their text encoders
 peaked at 4.8 / 5.6 GB even through sequential offload. Full reports, source revisions
-and thumbnails are in [saturn-lab](https://github.com/JHollenb/saturn-lab/blob/main/experiments/diffusion_family_validation/results/README.md).
+and thumbnails are in the saturn-lab research repository, which is not published.
 
 Same-program replay is an exactness claim about mechanics; image quality, prompt adherence, and
 portability across kernels, dtypes, and devices are not claimed and need their own evidence.

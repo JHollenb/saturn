@@ -167,11 +167,11 @@ Recorded after `682dd16`.
 ### Changed (breaking)
 
 - The `mdb-lanes` plug-in (`packages/mdb-lanes`, import `mdb_lanes`) and the internal
-  `packages/mdb-experiments` tree moved to the [saturn-lab](https://github.com/JHollenb/saturn-lab) research repository. The
+  `packages/mdb-experiments` tree moved to the saturn-lab research repository. The
   engine is unchanged: `mdb lanes VERB` and the lane exports (`mdb.BenchSession`, `mdb.Project`,
   `mdb.StateGraph`, `mdb.ModelRunner`, ...) still resolve through the `mdb.lanes` /
   `mdb.lanes.exports` entry points once the plug-in is installed from saturn-lab
-  (`pip install 'mdb-lanes @ git+https://github.com/JHollenb/saturn-lab.git#subdirectory=packages/mdb-lanes'`). Without it they
+  (`pip install 'mdb-lanes @ git+<saturn-lab URL>#subdirectory=packages/mdb-lanes'`). Without it they
   fail as before, and the message now names saturn-lab.
 - `examples/01-07`: the maintainers' scheduler wrappers (`run.sh`, `run_on_gpuhost.sh`) and
   validation logs (`validation-job-<id>.log`) moved to saturn-lab

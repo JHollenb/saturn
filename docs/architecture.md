@@ -119,6 +119,6 @@ ports, state cells, forecasts, prompt sets, web viewer; layers `core`, `engine`,
 `ops`, `repl`, `serve`, importing only downward and no lane module) is described in the
 [package README](../packages/mdb/README.md). The lane-era plug-in (durable BenchSession history,
 managed execution-state pages, branch ownership, mrun worker integration) and its
-[qualification records](https://github.com/JHollenb/saturn-lab/blob/main/docs/QUALIFICATION.md)
-live in the saturn-lab research repository. Sharing a repository does not merge the executors or
+qualification records
+live in the saturn-lab research repository, which is not published. Sharing a repository does not merge the executors or
 make their serialized cuts interchangeable.

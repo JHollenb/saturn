@@ -23,4 +23,4 @@ cell acts as an inspectable stop without blocking the notebook on terminal input
 
 These are mechanics demonstrations on random models or supplied circuits, not pretrained capability
 results. See [public scope](../docs/runtime-memory-scope.md) and the
-[pretrained writer experiment](https://github.com/JHollenb/saturn-lab/blob/main/experiments/flux2_writer/README.md) (saturn-lab).
+pretrained writer experiment (saturn-lab, not published).

@@ -7,7 +7,7 @@ MDB may depend on and import the public `saturn_pub` package through declared
 package requirements. The dependency direction is `mdb -> saturn_pub`; the
 Saturn-pub core remains independent of MDB. MDB declares `saturn-pub>=0.4.4,<0.5`
 and retains its existing state and numerical contracts. The new public-session
-adapter delegates execution to Saturn-pub; see [public-session projects](https://github.com/JHollenb/saturn-lab/blob/main/docs/SATURN-PUB-PROJECTS.md).
+adapter delegates execution to Saturn-pub; see the public-session projects document in the saturn-lab research repository (not published).
 The [documentation index](README.md) covers both packages; start with the
 [MDB overview](../packages/mdb/README.md) or [Saturn capability guide](usage.md).
 
@@ -87,7 +87,7 @@ for their recorded sources; relocation does not certify a new model/backend lane
 After `682dd16` the research trees (`packages/mdb-lanes`, `packages/mdb-experiments`, the root
 `experiments/`) and the research subpackages of `saturn_pub` (`evidence`, `certificate`,
 `experimental`, the Instrument Trial bundle verifier) moved to the separate
-[saturn-lab](https://github.com/JHollenb/saturn-lab) repository; they remain in this repository's
+saturn-lab repository (not published); they remain in this repository's
 history at that commit.
 
 Maintainer extraction tools (now in saturn-lab `tools/`) that consume the private Saturn research

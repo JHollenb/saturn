@@ -107,13 +107,10 @@ skipped without them. To test an installed wheel, install it into a fresh enviro
 
 The commands of the older `mdb` tool (`mdb debug`, `mdb doctor`, `mdb help`, `mdb capabilities`,
 `mdb verify`, ...) are not part of this package. They come from the separate `mdb-lanes`
-plug-in (`packages/mdb-lanes` in the [saturn-lab](https://github.com/JHollenb/saturn-lab) research repository), which registers
+plug-in (`packages/mdb-lanes` in the saturn-lab research repository, which is not published), which registers
 them through the `mdb.lanes` entry-point group:
 
-```sh
-pip install 'mdb-lanes @ git+https://github.com/JHollenb/saturn-lab.git#subdirectory=packages/mdb-lanes'
-mdb lanes                 # lists its verbs; `mdb lanes VERB` runs one
-```
+The plug-in is not published, so there is no install command for it. Once it is installed, `mdb lanes` lists its verbs and `mdb lanes VERB` runs one.
 
 Without the plug-in, `mdb lanes` prints "mdb lanes has no commands: the mdb-lanes plug-in is not
 installed" and exits with status 2; a bare `mdb debug` exits 2 with "mdb lanes cannot run

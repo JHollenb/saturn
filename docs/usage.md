@@ -29,7 +29,7 @@ are not automatically enabled in every Session.
 | Reuse unchanged declared computation | DependencyGraph | Content/version cache checks; final consumer always executes | `python examples/dependency_reuse.py` |
 | Evaluate short reversible training futures | TrainingTransaction | Registered closure snapshots, isolated evaluation, restore on rejection or interval errors | `python examples/reversible_training.py` |
 | Rewind a parameter-free structural future | TrainingStateBoundary with `optimizer=None` | Graph/rules/memory/cursor plus empty-model RNG/mode closure | `python examples/structural_rewind.py` |
-| Build and debug a pretrained writer end to end | FLUX.2 writer experiment (saturn-lab) | Three-stage construction, native feedback, rollback, fresh-process replay verification | [`experiments/flux2_writer`](https://github.com/JHollenb/saturn-lab/blob/main/experiments/flux2_writer/README.md) |
+| Build and debug a pretrained writer end to end | FLUX.2 writer experiment (saturn-lab) | Three-stage construction, native feedback, rollback, fresh-process replay verification | `experiments/flux2_writer` (not published) |
 | Integrate another numerical program | Implement Adapter | Session lifecycle once the adapter declares/validates its state | `python examples/custom_adapter.py`, [adapter guide](adapters.md) |
 | Choose which measured delta to apply before paying for its bytes | Metadata-delta route (`saturn_pub.route`) | Tensor-free tag selection, content-verified deduplicated resolver, apply/compare/exact-rollback receipt | `python examples/metadata_delta_route.py`, [route guide](route.md) |
 
