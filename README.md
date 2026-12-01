@@ -98,6 +98,40 @@ an extra (PyPI does not accept Git dependencies); the debugger itself does not n
 PyPI carries the built web viewer; in a checkout it is not checked in and must be built with npm
 before `mdb serve` can show it. Details: [mdb installation](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/INSTALL.md).
 
+## Quick start
+
+Both steps run on a laptop CPU with random tiny models. Nothing is downloaded beyond the pip
+packages, and the numbers mean nothing; they show the mechanics.
+
+```bash
+pip install "model-debugger[autoregressive]"    # installs mdb and Saturn (model-runtime)
+```
+
+1. Debug interactively with mdb. Start a session on four token ids, run to the attention weights
+   of layer 1, print them, checkpoint, step on, and rewind:
+
+   ```
+   $ mdb engine tiny:qwen2 --tokens "1 5 9 3"
+   (mdb) until L1.p
+   (mdb) print top=2
+   (mdb) checkpoint pre
+   (mdb) step
+   (mdb) restart pre
+   (mdb) quit
+   ```
+
+   A longer session with its output is in the [mdb example](#mdb-example) below, and the
+   command list is in the [mdb README](https://github.com/JHollenb/saturn/blob/main/packages/mdb/README.md#verbs).
+
+2. Script the same kind of experiment with Saturn. Save the [Saturn example](#saturn-example)
+   below as `demo.py` and run `python demo.py`: it stops a tiny Qwen2 after layer 0, snapshots
+   the state, zeroes the hidden state on one branch, runs both branches forward with the model's
+   own code, and compares them.
+
+To use a real model, pass a checkpoint directory or the name of a model already in your local
+Hugging Face cache: `mdb engine <model> "your prompt"`, or `saturn.adapters.load(<path>)` in
+Python. The families that work are listed under [Supported models](#supported-models-saturn).
+
 ## Saturn features
 
 Each item names the code that implements it. Paths are under `src/saturn/`.
