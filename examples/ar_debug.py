@@ -3,9 +3,9 @@
 import json
 from pathlib import Path
 
-from saturn_pub import Act
-from saturn_pub.adapters.qwen import QwenAdapter
-from saturn_pub.store import LocalStore
+from saturn import Act
+from saturn.adapters.qwen import QwenAdapter
+from saturn.store import LocalStore
 
 adapter = QwenAdapter.tiny()
 session = adapter.session([5, 7, 11])

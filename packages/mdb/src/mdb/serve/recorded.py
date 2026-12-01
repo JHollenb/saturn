@@ -11,7 +11,7 @@ import sqlite3
 import threading
 from pathlib import Path
 
-from saturn_pub.values import digest
+from saturn.values import digest
 
 from ..core import address as addresses
 from . import _legacy, blobs

@@ -4,12 +4,12 @@ import sys
 
 import pytest
 
-from saturn_pub import Act, Adapter, Session, StateCut
-from saturn_pub.cli import Debugger
-from saturn_pub.dependencies import Cell, DependencyGraph
-from saturn_pub.investigation import Arm, Investigation
-from saturn_pub.program import Instruction, Program
-from saturn_pub.store import LocalStore
+from saturn import Act, Adapter, Session, StateCut
+from saturn.cli import Debugger
+from saturn.dependencies import Cell, DependencyGraph
+from saturn.investigation import Arm, Investigation
+from saturn.program import Instruction, Program
+from saturn.store import LocalStore
 
 
 class Counter(Adapter):
@@ -102,7 +102,7 @@ def test_store_fresh_process_and_metadata_tamper(tmp_path):
     store = LocalStore(tmp_path)
     identifier = store.save(session.capture())
     code = (
-        "from saturn_pub.store import LocalStore; import sys; "
+        "from saturn.store import LocalStore; import sys; "
         "s=LocalStore(sys.argv[1]); c=s.load(sys.argv[2]); "
         "assert c.payload['value']==3; assert 'torch' not in sys.modules"
     )

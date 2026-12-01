@@ -1,7 +1,7 @@
 import pytest
 
-from saturn_pub.adapters.qwen import QwenAdapter
-from saturn_pub.cli import Debugger
+from saturn.adapters.qwen import QwenAdapter
+from saturn.cli import Debugger
 
 
 def test_breakpoint_continue_and_exact_rewind():

@@ -12,10 +12,10 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from saturn_pub import core, values  # noqa: E402
-from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
-from saturn_pub.core import Session, StateCut  # noqa: E402
-from saturn_pub.values import describe, digest  # noqa: E402
+from saturn import core, values  # noqa: E402
+from saturn.adapters.decoder import DecoderAdapter  # noqa: E402
+from saturn.core import Session, StateCut  # noqa: E402
+from saturn.values import describe, digest  # noqa: E402
 
 
 @pytest.fixture

@@ -18,8 +18,8 @@ import types
 import pytest
 import torch
 
-from saturn_pub.adapters.decoder import DecoderAdapter
-from saturn_pub.interop.circuit_tracer import (
+from saturn.adapters.decoder import DecoderAdapter
+from saturn.interop.circuit_tracer import (
     SyntheticAttributionGraph,
     build_synthetic_graph,
     default_edge_rule,
@@ -227,7 +227,7 @@ def test_clt_out_of_range_write_reported_uncovered(adapter):
 
 _FRESH = """
 import sys
-from saturn_pub.interop.circuit_tracer import verify_edge_bundle
+from saturn.interop.circuit_tracer import verify_edge_bundle
 result = verify_edge_bundle(sys.argv[1])
 assert "torch" not in sys.modules, "offline re-derivation must not import torch"
 assert result["ok"], result

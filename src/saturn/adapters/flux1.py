@@ -9,7 +9,7 @@ CLIP pooled vector (``pooled_projections``). ``schnell`` has no guidance embeddi
 guidance-distilled variants (``dev``) gate a guidance embedding on
 ``transformer.config.guidance_embeds``. Weights may execute resident on the device or, via
 adapter-owned block-streamed residency, from host memory one native module at a time — see
-:mod:`saturn_pub.adapters._residency`.
+:mod:`saturn.adapters._residency`.
 """
 
 from __future__ import annotations

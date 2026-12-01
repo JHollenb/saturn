@@ -11,8 +11,8 @@ from typing import Any
 
 import torch
 
-from saturn_pub import Adapter, ExecutionPoint, Session, SlotSpec, SurfaceManifest, TransitionSpec
-from saturn_pub.values import describe, digest
+from saturn import Adapter, ExecutionPoint, Session, SlotSpec, SurfaceManifest, TransitionSpec
+from saturn.values import describe, digest
 
 
 class RepairCircuit(Adapter):

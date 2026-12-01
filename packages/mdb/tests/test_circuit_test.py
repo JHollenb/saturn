@@ -366,7 +366,7 @@ def test_a_paged_circuit_tests_without_a_size_refusal():
 def test_layer_call_counting_keeps_the_cache_by_reference(tiny, monkeypatch):
     """The hooks that count layer calls are mdb's own: every layer transition of the test fills
     the native cache by reference (``_foreign_hooks`` False), not by copy."""
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     checked = []
     foreign = DecoderAdapter._foreign_hooks

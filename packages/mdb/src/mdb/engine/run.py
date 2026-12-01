@@ -32,8 +32,8 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 import torch
-from saturn_pub.core import InPlaceWrite, Session, StateCut, held_bytes
-from saturn_pub.values import clone, digest
+from saturn.core import InPlaceWrite, Session, StateCut, held_bytes
+from saturn.values import clone, digest
 
 from .edits import CELL_BOUNDARY, CellEdit, is_cell
 from .ports import PortController, PortEdit, check_deterministic, program_for, tensor_digest
@@ -156,7 +156,7 @@ class Run:
     """Port-level debugger cursor over ``DecoderAdapter(granularity="operation")``.
 
     Memory: a trail mark's cut shares every tensor its transition did not replace with the
-    previous mark (``saturn_pub`` ``shares_state``) and holds a grown K/V layer as its appended
+    previous mark (``saturn`` ``shares_state``) and holds a grown K/V layer as its appended
     rows, so a mark costs about what its transition wrote (one layer's new K/V row, the hidden
     carrier, the logits). ``held_bytes()`` measures it. Edit tensors no edit, checkpoint or
     ``hold`` names any more are dropped; the session keeps its last ``_RECEIPTS`` receipts.
@@ -202,10 +202,10 @@ class Run:
         root_transitions: int = 0,
         prefill: int | None = None,
     ):
-        from saturn_pub.adapters.decoder import DecoderAdapter
+        from saturn.adapters.decoder import DecoderAdapter
 
         if not isinstance(adapter, DecoderAdapter):
-            raise ValueError("Run requires a saturn_pub DecoderAdapter")
+            raise ValueError("Run requires a saturn DecoderAdapter")
         if adapter.granularity != "operation":
             raise ValueError("Run requires DecoderAdapter(granularity='operation')")
         if adapter.execution.get("residency", "resident") != "resident":

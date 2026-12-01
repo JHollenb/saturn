@@ -14,8 +14,8 @@ import sys
 import pytest
 import torch
 
-from saturn_pub.adapters.decoder import DecoderAdapter
-from saturn_pub.interop.circuit_tracer import (
+from saturn.adapters.decoder import DecoderAdapter
+from saturn.interop.circuit_tracer import (
     build_synthetic_graph,
     classify_graph_vs_native,
     default_edge_rule,
@@ -168,7 +168,7 @@ def test_carrier_ablation_matches_hf_forward_hook(adapter):
     direction = mats[layer][feature]
     session = adapter.session(PROMPT)
     session.continue_(1 + (layer + 1))
-    from saturn_pub import Act
+    from saturn import Act
 
     candidate = session.fork(session.capture())
     candidate.apply(Act.add("hidden", direction.reshape(1, 1, -1), dose=-activation))
@@ -193,7 +193,7 @@ def test_carrier_ablation_matches_hf_forward_hook(adapter):
 
 _FRESH = """
 import sys, json
-from saturn_pub.interop.circuit_tracer import verify_edge_bundle
+from saturn.interop.circuit_tracer import verify_edge_bundle
 result = verify_edge_bundle(sys.argv[1])
 assert "torch" not in sys.modules, "offline re-derivation must not import torch"
 assert result["ok"], result
@@ -391,7 +391,7 @@ def test_import_is_torch_free():
         [
             sys.executable,
             "-c",
-            "import sys; import saturn_pub.interop.circuit_tracer as m; "
+            "import sys; import saturn.interop.circuit_tracer as m; "
             "assert 'torch' not in sys.modules; assert 'circuit_tracer' not in sys.modules; "
             "print('OK')",
         ],

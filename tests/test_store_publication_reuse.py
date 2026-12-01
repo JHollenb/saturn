@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from saturn_pub import store
+from saturn import store
 
 
 def test_identical_existing_artifact_skips_tempfile_and_fsync(tmp_path, monkeypatch):

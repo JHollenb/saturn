@@ -13,7 +13,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
+from saturn.adapters.decoder import DecoderAdapter  # noqa: E402
 from test_analysis_finite import (  # noqa: E402
     AUTHORITY,
     CASES,

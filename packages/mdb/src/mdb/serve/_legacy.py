@@ -1,7 +1,7 @@
 """The one place ``mdb serve`` reads a recorded project: thin calls into ``mdb.core.project_read``.
 
 Historically this module wrapped the flat ``mdb.project`` lane modules; it now wraps the engine
-reader (standard library + ``saturn_pub`` + ``mdb.core``) and keeps its function names, so views
+reader (standard library + ``saturn`` + ``mdb.core``) and keeps its function names, so views
 and tests that patch these names are unchanged. Every function is a read; none writes to the
 project or creates a table.
 
@@ -78,7 +78,7 @@ def session_graph(project, sid, refuse=None):
 
 
 def store_root(project):
-    """The saturn_pub LocalStore directory (read by ``serve.blobs``)."""
+    """The saturn LocalStore directory (read by ``serve.blobs``)."""
     return project.store.root
 
 

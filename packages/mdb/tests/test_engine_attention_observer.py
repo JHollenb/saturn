@@ -4,7 +4,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from saturn_pub.adapters.qwen import QwenAdapter  # noqa: E402
+from saturn.adapters.qwen import QwenAdapter  # noqa: E402
 from transformers.models.qwen2 import modeling_qwen2  # noqa: E402
 
 from mdb.engine.attention_observer import AttentionObserver  # noqa: E402

@@ -12,7 +12,7 @@ kept in. For a 16-bit model that is float32 only when the backend keeps them in 
   the model dtype: ``u = 2^-8`` (bf16) or ``2^-11`` (fp16). ``gamma_n`` then exists only for
   ``n u < 1`` (n < 256 terms in bf16); a longer sum has no bound and the bound is refused.
   Unless the run's scope holds a measurement (``numeric_scope["accumulation"]``, made when the
-  adapter was built by ``saturn_pub.numerics.measure_accumulation``: native linear stages
+  adapter was built by ``saturn.numerics.measure_accumulation``: native linear stages
   recomputed at batch 1 and compared with float32-accumulate-then-round). When it supports
   fp32-then-round the premise is that, ``u = 2^-24``, labelled measured, and ``gamma`` widens by
   the measured deviation (``max_deviation_milli``/1000, in ``eps x sum|terms|``) where it is not zero. When it does not

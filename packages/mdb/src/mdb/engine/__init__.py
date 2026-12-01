@@ -1,4 +1,4 @@
-"""Port-level stepping of native Hugging Face decoder layers over a saturn_pub Session.
+"""Port-level stepping of native Hugging Face decoder layers over a saturn Session.
 
 Importing ``mdb`` never imports this package; importing it loads torch.
 """

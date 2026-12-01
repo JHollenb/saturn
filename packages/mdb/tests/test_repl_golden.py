@@ -353,7 +353,7 @@ def test_the_tokens_line_carries_a_provenance_qualifier():
 
 def test_an_interrupt_between_the_session_and_the_cursor_is_rolled_back(monkeypatch):
     """G1 at the shell: Ctrl-C right after the native transition; the next command is correct."""
-    from saturn_pub.core import Session
+    from saturn.core import Session
 
     shell, out = _shell()
     shell.execute("until L0.a")

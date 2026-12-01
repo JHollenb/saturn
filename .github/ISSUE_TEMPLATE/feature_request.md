@@ -15,7 +15,7 @@ A command, verb, flag or Python call you would like, with an example.
 
 **Package**
 
-`mdb-runtime` / `saturn-pub` / not sure
+`model-debugger` / `model-runtime` / not sure
 
 **Does it change a result?**
 

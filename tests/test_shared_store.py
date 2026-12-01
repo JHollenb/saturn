@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from saturn_pub.shared_store import (
+from saturn.shared_store import (
     SharedStore,
     configure,
     configured_store,
@@ -104,8 +104,8 @@ def test_configured_scope_and_environment(tmp_path, monkeypatch):
 
 def test_native_statecut_identity_and_legacy_loading_across_shared_stores(tmp_path):
     torch = pytest.importorskip("torch")
-    from saturn_pub import StateCut
-    from saturn_pub.store import LocalStore
+    from saturn import StateCut
+    from saturn.store import LocalStore
 
     configure(tmp_path / "runs", tmp_path / "pool")
     cut = StateCut(

@@ -1,6 +1,6 @@
 """A minimal JSON-only custom machine. No torch installation is required."""
 
-from saturn_pub import Act, Adapter, Session
+from saturn import Act, Adapter, Session
 
 
 class Counter(Adapter):

@@ -644,7 +644,7 @@ def test_a_masked_edit_labels_an_untouched_selection_measured_with_the_marker(de
 
 def test_an_interrupt_in_a_motion_leaves_the_ops_session_in_step(debugger, monkeypatch):
     """G1 through the ops layer: finish interrupted after the native session moved."""
-    from saturn_pub.core import Session
+    from saturn.core import Session
 
     ctx = _ctx(debugger)
     dispatch(ctx, "until", {"target": "L0.a"})

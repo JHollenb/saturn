@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 import torch
 
-import saturn_pub.training._checkpoint as checkpoint_controller
-from saturn_pub.training._checkpoint import (
+import saturn.training._checkpoint as checkpoint_controller
+from saturn.training._checkpoint import (
     DecisionReceiptError,
     DeterministicCheckpointController,
     EvaluationMutationError,

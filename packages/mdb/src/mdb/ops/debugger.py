@@ -32,7 +32,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 from typing import Any
 
-from saturn_pub.values import digest
+from saturn.values import digest
 
 from mdb.core import index
 from mdb.core import recipe as recipes
@@ -56,7 +56,7 @@ from .context import Context
 
 
 class Debugger:
-    """One attached model: its saturn_pub operation-granularity adapter and tokenizer, and with
+    """One attached model: its saturn operation-granularity adapter and tokenizer, and with
     a project, the durable session (``project``, ``session_id``). ``live`` is the run this
     debugger made or restarted last (the resolver's ``live`` tier reads its port cache)."""
 
@@ -855,7 +855,7 @@ def attach(
             f"{len(training)} sub-module(s) are in training mode (dropout), e.g. "
             f"{training[0]!r}; call model.eval() first (attach never changes your model)"
         )
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     from mdb.core import settings
 

@@ -1,6 +1,6 @@
 """Read recorded tensors with numpy only (no torch), verifying every digest on the way.
 
-Two sources in a project store (saturn_pub ``LocalStore`` layout):
+Two sources in a project store (saturn ``LocalStore`` layout):
 
 * ``tensors/<ref>.safetensors``: single tensors by content address (``put_tensor``). Parsed
   here with the same checks as ``LocalStore._read_tensor`` (file sha256 = ref, payload sha256 =
@@ -212,7 +212,7 @@ def _navigate(encoded, described, item, slot):
 
 def _slot_page(root: Path, cut: str, slot: str):
     """``(page_id, page)`` of a retained slot after checking the cut manifest and page digests."""
-    from saturn_pub.values import digest
+    from saturn.values import digest
 
     cut = _hex(cut, "cut id")
     metadata = _json_file(root / "cuts" / f"{cut}.json", "cut")

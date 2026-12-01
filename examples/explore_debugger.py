@@ -15,7 +15,7 @@ from pathlib import Path
 
 import torch
 
-from saturn_pub import (
+from saturn import (
     Act,
     Adapter,
     ExecutionPoint,
@@ -24,12 +24,12 @@ from saturn_pub import (
     SurfaceManifest,
     TransitionSpec,
 )
-from saturn_pub.adapters.diffusion import DiffusionAdapter
-from saturn_pub.adapters.qwen import QwenAdapter
-from saturn_pub.paths import PathSchedule, TimedAct, Trajectory, compare_trajectories
-from saturn_pub.store import LocalStore
-from saturn_pub.symbols import backtrace
-from saturn_pub.values import describe
+from saturn.adapters.diffusion import DiffusionAdapter
+from saturn.adapters.qwen import QwenAdapter
+from saturn.paths import PathSchedule, TimedAct, Trajectory, compare_trajectories
+from saturn.store import LocalStore
+from saturn.symbols import backtrace
+from saturn.values import describe
 
 
 def qwen_probe(seed, output):
@@ -256,8 +256,8 @@ def main():
         str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in [
             Path(__file__).resolve(),
-            *sorted((root / "src/saturn_pub").glob("*.py")),
-            *sorted((root / "src/saturn_pub/adapters").glob("*.py")),
+            *sorted((root / "src/saturn").glob("*.py")),
+            *sorted((root / "src/saturn/adapters").glob("*.py")),
         ]
     }
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")

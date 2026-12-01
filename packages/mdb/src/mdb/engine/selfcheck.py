@@ -265,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
         {"model.dtype": args.dtype, "model.device": args.device},
         flags={"model.dtype": "--dtype", "model.device": "--device"}))
     dtype, device = config.get("model.dtype"), config.get("model.device")
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     started = time.perf_counter()
     if args.tiny:

@@ -54,7 +54,7 @@ from typing import Any
 
 import torch
 
-from saturn_pub.core import own_hook
+from saturn.core import own_hook
 
 from mdb.core.errors import BadArgs, Refused
 from mdb.core.pointers import RecordError, check_bounded, seal_digest

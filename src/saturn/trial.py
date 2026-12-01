@@ -3,7 +3,7 @@
 :func:`arbitrate` takes a verdict a standard instrument already declared (activation
 patching, a linear/dictionary probe, a cosine readout, an SAE ablation, or any external
 reader) and lets the *unchanged native consumer* decide the verdict-grade question, using
-saturn-pub's own Session / fork / compare / Receipt. It returns a :class:`TrialRow` whose
+Saturn's own Session / fork / compare / Receipt. It returns a :class:`TrialRow` whose
 verdict is ``agree``, ``invert`` or ``inconclusive`` and which records the frozen
 :class:`DecisionRule` that produced it. No model framework is imported at module load.
 
@@ -15,7 +15,7 @@ a ``source`` seam so a reading produced by an external tool (the circuit-tracer
 The offline Instrument Trial bundle verifier (``verify_bundle``, ``saturn-pub-trial-verify``)
 and its receipt bundle moved to saturn-lab (``saturn_lab.trial``).
 
-See :mod:`saturn_pub` docs ``docs/trial.md`` and the seven measurement traps in
+See :mod:`saturn` docs ``docs/trial.md`` and the seven measurement traps in
 :data:`TRAPS`.
 """
 
@@ -305,7 +305,7 @@ def arbitrate(
     """Let the native consumer arbitrate a standard-instrument ``reading``.
 
     The ``candidate`` is the intervention the instrument's claim is about (an
-    :class:`~saturn_pub.Act`, a sequence of Acts applied then run ``steps``, or a driver
+    :class:`~saturn.Act`, a sequence of Acts applied then run ``steps``, or a driver
     callable that drives a freshly forked branch to the consumer-observable end). A
     matching unmodified ``native`` arm and an optional ``sham`` control are run from the
     same parent. ``effect`` is a consumer-closure evaluator; it receives the finished

@@ -12,10 +12,10 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from saturn_pub import core  # noqa: E402
-from saturn_pub.adapters.decoder import DecoderAdapter, _tensor_guards  # noqa: E402
-from saturn_pub.core import Act, InPlaceWrite, Session, held_bytes  # noqa: E402
-from saturn_pub.values import (  # noqa: E402
+from saturn import core  # noqa: E402
+from saturn.adapters.decoder import DecoderAdapter, _tensor_guards  # noqa: E402
+from saturn.core import Act, InPlaceWrite, Session, held_bytes  # noqa: E402
+from saturn.values import (  # noqa: E402
     TENSOR_FACTS,
     canonical,
     describe,
@@ -69,7 +69,7 @@ def test_inference_tensors_are_never_remembered():
 def test_layer_transition_hashes_only_the_grown_layer(adapter, monkeypatch):
     session = adapter.session(TOKENS)
     session.continue_()  # embed
-    from saturn_pub import values
+    from saturn import values
 
     hashed = []
     real_tensor = values._describe_tensor

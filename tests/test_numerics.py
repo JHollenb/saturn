@@ -3,9 +3,9 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
-from saturn_pub.core import Session  # noqa: E402
-from saturn_pub.numerics import live_numeric_environment  # noqa: E402
+from saturn.adapters.decoder import DecoderAdapter  # noqa: E402
+from saturn.core import Session  # noqa: E402
+from saturn.numerics import live_numeric_environment  # noqa: E402
 
 
 @pytest.mark.parametrize("flag", ["bf16", "fp16"])

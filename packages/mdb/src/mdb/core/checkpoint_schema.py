@@ -12,7 +12,7 @@ reader validates a checkpoint record or document without torch.
 
 Both are closed at the top level and where the engine writes a literal of fixed keys; mappings
 whose keys belong to another layer (model identity, execution contract, lineage, custody, the
-procedure, edit manifests and receipts, saturn_pub's execution point and surface) are open
+procedure, edit manifests and receipts, saturn's execution point and surface) are open
 objects. ``docs/CHECKPOINT-SCHEMA.md`` describes every field and the hydrate path.
 
 The self-contained file (``mdb-checkpoint-file-v2``) is a ``torch.save`` of

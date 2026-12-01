@@ -15,7 +15,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-import saturn_pub  # noqa: E402
+import saturn  # noqa: E402
 
 import mdb  # noqa: E402
 from mdb.core import index as I  # noqa: E402
@@ -147,7 +147,7 @@ def test_both_resolve_bitwise_in_a_fresh_process_from_the_project_directory(case
         values.append(value)
     root = Path(case["root"])
     (root / "pointers.json").write_text(json.dumps(pointers))
-    paths = [str(Path(module.__file__).parents[1]) for module in (saturn_pub, mdb)]
+    paths = [str(Path(module.__file__).parents[1]) for module in (saturn, mdb)]
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(paths)}
     payload = json.dumps({"family": case["family"], "dtype": case["dtype"],
                           "scope": case["dbg"].adapter.execution["numeric_scope"]})

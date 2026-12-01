@@ -11,8 +11,8 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from saturn_pub.core import Act
-from saturn_pub.route import DeltaCard, MetadataDeltaRoute, RouteError, apply_delta
+from saturn.core import Act
+from saturn.route import DeltaCard, MetadataDeltaRoute, RouteError, apply_delta
 
 
 def _store_resolver(card: DeltaCard, value) -> tuple[dict, list]:
@@ -27,7 +27,7 @@ def _store_resolver(card: DeltaCard, value) -> tuple[dict, list]:
 
 
 def test_decoder_measured_delta_applies_to_heldout_parent_and_rolls_back_exactly() -> None:
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     torch.manual_seed(0)
     adapter = DecoderAdapter.tiny("qwen2")
@@ -89,7 +89,7 @@ def test_decoder_measured_delta_applies_to_heldout_parent_and_rolls_back_exactly
 
 
 def test_hydration_content_verification_rejects_wrong_bytes() -> None:
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     torch.manual_seed(1)
     adapter = DecoderAdapter.tiny("qwen2")
@@ -113,7 +113,7 @@ def test_flux_block_delta_applies_and_rolls_back_exactly() -> None:
     pytest.importorskip("diffusers")
     from diffusers import FlowMatchEulerDiscreteScheduler
 
-    from saturn_pub.adapters.flux2 import Flux2KleinAdapter
+    from saturn.adapters.flux2 import Flux2KleinAdapter
 
     def make_inputs(seed: int) -> dict:
         generator = torch.Generator().manual_seed(seed)

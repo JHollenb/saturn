@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import torch
-from saturn_pub.core import PortStop, own_hook
+from saturn.core import PortStop, own_hook
 
 ATTN = "attn"
 MLP = "mlp"
@@ -877,7 +877,7 @@ class PortController:
     iterable of names); the stop port is always captured. ``layers`` (optional) is the model's
     layer count: a layer at or beyond it is refused at construction (and always at install).
 
-    Per-transition lifecycle used by ``saturn_pub.Session``: ``begin()`` clears what the previous
+    Per-transition lifecycle used by ``saturn.Session``: ``begin()`` clears what the previous
     transition recorded, ``manifest()`` then lists exactly the edits whose hooks fired during the
     transition's native call (a probe or a transition that did not install the controller
     contributes nothing), and raises if an edit staged for the layer that ran did not fire.
@@ -955,7 +955,7 @@ class PortController:
         self._layer_index = layer
         self._local = threading.local()  # per-thread depth of entries into the pending layer
 
-    # --- protocol used by saturn_pub ----------------------------------------------------
+    # --- protocol used by saturn ----------------------------------------------------
 
     def begin(self) -> None:
         """Start of one transition (probe or commit): forget what an earlier one recorded."""

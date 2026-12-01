@@ -2,11 +2,11 @@ import json
 
 import pytest
 
-from saturn_pub.core import Act, Adapter, Session, StateCut
-from saturn_pub.investigation import Arm, Investigation
-from saturn_pub.program import GenericJSONAdapter, Instruction, Program, ReplayBundle
-from saturn_pub.store import LocalStore
-from saturn_pub.values import canonical, describe, digest, legacy_describe_v1
+from saturn.core import Act, Adapter, Session, StateCut
+from saturn.investigation import Arm, Investigation
+from saturn.program import GenericJSONAdapter, Instruction, Program, ReplayBundle
+from saturn.store import LocalStore
+from saturn.values import canonical, describe, digest, legacy_describe_v1
 
 
 def _cut(payload, *, parent=None):

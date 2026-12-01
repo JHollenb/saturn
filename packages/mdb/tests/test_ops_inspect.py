@@ -185,7 +185,7 @@ INJECT = [
 @pytest.mark.parametrize("case", INJECT, ids=lambda c: c[0])
 def test_inject_an_interrupt_at_each_native_call_and_the_session_is_unchanged(debugger, case,
                                                                               monkeypatch):
-    from saturn_pub.core import Session
+    from saturn.core import Session
 
     from mdb.analysis.predict.plan import state_digest
 

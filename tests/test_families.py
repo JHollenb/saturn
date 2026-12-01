@@ -11,11 +11,11 @@ import sys
 import pytest
 import torch
 
-from saturn_pub import Act
-from saturn_pub.adapters import load, supported_families
-from saturn_pub.adapters.decoder import SUPPORTED_FAMILIES, DecoderAdapter
-from saturn_pub.adapters.mamba import MambaAdapter
-from saturn_pub.store import LocalStore
+from saturn import Act
+from saturn.adapters import load, supported_families
+from saturn.adapters.decoder import SUPPORTED_FAMILIES, DecoderAdapter
+from saturn.adapters.mamba import MambaAdapter
+from saturn.store import LocalStore
 
 PROMPT = [5, 7, 11, 3]
 # Tiny fp32 native kernels agree with the full forward to a few ulps; name the envelope.
@@ -135,10 +135,10 @@ def test_mamba_fork_isolation_and_replay():
 _FRESH = """
 import json, sys, torch
 torch.set_num_threads(1)
-from saturn_pub import Session
-from saturn_pub.store import LocalStore
-from saturn_pub.adapters.decoder import DecoderAdapter
-from saturn_pub.adapters.mamba import MambaAdapter
+from saturn import Session
+from saturn.store import LocalStore
+from saturn.adapters.decoder import DecoderAdapter
+from saturn.adapters.mamba import MambaAdapter
 root, manifest = sys.argv[1], json.loads(sys.argv[2])
 store = LocalStore(root)
 for family, entry in manifest.items():
@@ -205,7 +205,7 @@ def test_load_dispatches_by_model_type():
 
 
 def _model(family, **overrides):
-    from saturn_pub.adapters.decoder import families
+    from saturn.adapters.decoder import families
 
     spec = families()[family]
     config = spec.config_cls(**{**dict(spec.tiny_config), **overrides})

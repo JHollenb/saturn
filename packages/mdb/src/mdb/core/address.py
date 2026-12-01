@@ -46,7 +46,7 @@ no pattern selector                         any selector matches
 debugger stop here": it ignores selectors on both sides (a breakpoint ``L20.p[h5]`` fires at the
 stop ``t21.L20.p``). Global ports accept only their own selectors (``GLOBAL_SELECTORS``).
 
-State-slot mapping (``to_state_address``) for the saturn_pub decoder adapter
+State-slot mapping (``to_state_address``) for the saturn decoder adapter
 (``adapters/decoder.py``; slots tokens, keys, values, hidden, logits, sampled_token). ``L`` is the
 model's layer count (``layers=``, required for ``h``/``h_out``); layers are ``0..L-1``:
 
@@ -124,7 +124,7 @@ class AddressError(ValueError):
 
 
 class NoStateSlot(ValueError):
-    """The address names a port occurrence (or form) with no saturn_pub state slot."""
+    """The address names a port occurrence (or form) with no saturn state slot."""
 
 
 # --------------------------------------------------------------------------- value types
@@ -1097,7 +1097,7 @@ def state_canonical(address, *, layers) -> Address:
     return replace(key, origin=None, program=None)
 
 
-# --------------------------------------------------------------------------- saturn_pub mapping
+# --------------------------------------------------------------------------- saturn mapping
 
 def _need_layers(layers, what):
     if layers is None:
@@ -1198,7 +1198,7 @@ def _limits(limits, layers):
 
 def to_state_address(address, *, point=None, state_schema=None, granularity="layer", layers=None,
                      limits=None):
-    """The saturn_pub ``StateAddress`` holding this address's value (table in the docstring).
+    """The saturn ``StateAddress`` holding this address's value (table in the docstring).
 
     ``point`` (an ``ExecutionPoint``) is required for every port occurrence: an address whose
     clock was not checked and bound could read a different element (``t3.L0.h`` is not
@@ -1216,7 +1216,7 @@ def to_state_address(address, *, point=None, state_schema=None, granularity="lay
     ``first_step`` they are refused rather than guessed. Otherwise nothing is range-checked
     without ``limits``.
     """
-    from saturn_pub.contracts import StateAddress
+    from saturn.contracts import StateAddress
 
     address = coerce(address)
     limits, layers = _limits(limits, layers)

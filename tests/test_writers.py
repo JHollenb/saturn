@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 import torch
 
-from saturn_pub import StateCut
-from saturn_pub.writers import fit_low_rank_writer, save_low_rank_writer
+from saturn import StateCut
+from saturn.writers import fit_low_rank_writer, save_low_rank_writer
 
 
 def cut(value, model):

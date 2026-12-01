@@ -453,7 +453,7 @@ def f32(data):
 
 @needs_fixture
 def test_reduce_matches_numpy_on_stored_blobs(store_copy):
-    from saturn_pub.store import LocalStore
+    from saturn.store import LocalStore
 
     store = LocalStore(store_copy / "store")
     rng = np.random.default_rng(0)
@@ -914,7 +914,7 @@ def test_topk_equals_the_full_stable_sort_on_ties_and_nan():
 # =========================================================================== S4 no 500s, headers
 
 def _store(root):
-    from saturn_pub.store import LocalStore
+    from saturn.store import LocalStore
 
     return LocalStore(Path(root) / "store")
 
@@ -1750,7 +1750,7 @@ def _deep():
 
 def _hostile_cases(arm, cmp_):
     """Every case of the audit's table, as ``name -> (extra rows, body of the row requested)``."""
-    from saturn_pub.values import digest
+    from saturn.values import digest
 
     bad_arm = _with(arm, mask={"a": 1})
     str_arm = _with(arm, mask="zz")
@@ -1818,7 +1818,7 @@ class Hostile:
         self.cases = _hostile_cases(self.arm, self.cmp)
 
     def insert(self, rows):
-        from saturn_pub.values import digest
+        from saturn.values import digest
 
         db = sqlite3.connect(self.root / "project.sqlite")
         ids = []

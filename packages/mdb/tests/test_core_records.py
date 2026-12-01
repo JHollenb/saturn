@@ -300,7 +300,7 @@ def test_num_pointer_is_validated():
 
 
 def test_legacy_circuit_record_is_checked_by_saturn_digest():
-    from saturn_pub.values import digest
+    from saturn.values import digest
 
     body = {"schema": "mdb-circuit-investigation-v1", "session_id": "s1", "kind": "focus",
             "model_identity": "model-x", "execution": {}, "node_id": "n1"}
@@ -492,7 +492,7 @@ def test_nan_and_inf_are_refused_everywhere():
 
 
 def test_legacy_circuit_records_are_exempt_and_unchanged():
-    from saturn_pub.values import digest
+    from saturn.values import digest
 
     body = {"schema": "mdb-circuit-investigation-v1", "session_id": "s1", "kind": "inspection",
             "model_identity": "m", "execution": {}, "score": 0.5, "rows": [1, 2, {"kl": 3.5}],

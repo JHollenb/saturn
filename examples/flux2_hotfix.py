@@ -16,16 +16,16 @@ import torch
 from diffusers import Flux2KleinPipeline
 from diffusers.pipelines.flux2.pipeline_flux2_klein import compute_empirical_mu, retrieve_timesteps
 
-from saturn_pub import Act
-from saturn_pub.adapters.flux2 import Flux2KleinAdapter
-from saturn_pub.store import LocalStore
-from saturn_pub.training import (
+from saturn import Act
+from saturn.adapters.flux2 import Flux2KleinAdapter
+from saturn.store import LocalStore
+from saturn.training import (
     EvaluationScores,
     PromotionObjective,
     PromotionPolicy,
     TrainingTransaction,
 )
-from saturn_pub.values import describe
+from saturn.values import describe
 
 
 class Writer(torch.nn.Module):
@@ -316,7 +316,7 @@ def main():
     adapter = Flux2KleinAdapter.from_pipeline(pipe)
     if args.replay:
         parent = store.load(args.replay, device="cuda")
-        from saturn_pub import Session
+        from saturn import Session
 
         session = Session(adapter, parent.payload, parent=parent.parent)
         session.restore(parent)

@@ -16,9 +16,9 @@ import json
 
 import torch
 
-from saturn_pub import Act
-from saturn_pub.adapters.decoder import DecoderAdapter
-from saturn_pub.route import DeltaCard, MetadataDeltaRoute, apply_delta
+from saturn import Act
+from saturn.adapters.decoder import DecoderAdapter
+from saturn.route import DeltaCard, MetadataDeltaRoute, apply_delta
 
 torch.manual_seed(0)
 adapter = DecoderAdapter.tiny("qwen2")

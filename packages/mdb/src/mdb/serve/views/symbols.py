@@ -1,7 +1,7 @@
 """Symbol table view: bindings joined with lifecycles and the attention reads they record."""
 from __future__ import annotations
 
-from saturn_pub.values import digest
+from saturn.values import digest
 
 from .. import _legacy
 from ..schema import (

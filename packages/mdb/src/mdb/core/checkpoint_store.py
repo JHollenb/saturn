@@ -1,7 +1,7 @@
 """Where checkpoint bytes live: a local project, a directory or an S3-compatible bucket.
 
 A checkpoint (``mdb.engine.checkpoint``) is a sealed ``checkpoint-state`` record plus blobs: its
-document and every tensor part, each a saturn_pub tensor blob addressed by the sha256 of its
+document and every tensor part, each a saturn tensor blob addressed by the sha256 of its
 bytes. A store holds both under one layout::
 
     <root>/tensors/<sha256>.safetensors   the blob bytes, exactly as a project store holds them
@@ -9,7 +9,7 @@ bytes. A store holds both under one layout::
 
 Backends: ``ProjectStore`` (a project's own store and record index), ``DirectoryStore`` (a
 plain directory, ``file:///path``) and ``S3Store`` (``s3://bucket/prefix``; boto3, the
-``mdb-runtime[s3]`` extra; MinIO through ``endpoint``). Credentials come from the environment
+``model-debugger[s3]`` extra; MinIO through ``endpoint``). Credentials come from the environment
 only (boto3's chain: ``AWS_ACCESS_KEY_ID``, ``AWS_SECRET_ACCESS_KEY``); a store's ``uri`` names
 no credential and is what a record says.
 
@@ -155,7 +155,7 @@ class DirectoryStore(Store):
 
 class S3Store(Store):
     """An S3-compatible bucket (MinIO: give ``endpoint``, else ``AWS_ENDPOINT_URL``). Needs
-    boto3 (``pip install 'mdb-runtime[s3]'``)."""
+    boto3 (``pip install 'model-debugger[s3]'``)."""
 
     def __init__(self, uri: str, *, endpoint: str | None = None, client: Any = None):
         parsed = urlparse(uri)
@@ -177,7 +177,7 @@ class S3Store(Store):
                 from botocore.config import Config
             except ImportError as error:
                 raise ImportError("an s3:// checkpoint store needs boto3: pip install "
-                                  "'mdb-runtime[s3]'") from error
+                                  "'model-debugger[s3]'") from error
             self._client = boto3.client(
                 "s3", endpoint_url=self.endpoint,
                 region_name=os.environ.get("AWS_DEFAULT_REGION") or "us-east-1",
@@ -244,7 +244,7 @@ class ProjectStore(Store):
         return data
 
     def put(self, sha: str, data: bytes) -> None:
-        from saturn_pub.store import _publish
+        from saturn.store import _publish
 
         if hashlib.sha256(data).hexdigest() != sha:
             raise ValueError(f"blob bytes differ from their sha256 {sha}")

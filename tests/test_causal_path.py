@@ -1,7 +1,7 @@
 import pytest
 
-from saturn_pub import Adapter, Session
-from saturn_pub.causal import CausalPath, PortObservation
+from saturn import Adapter, Session
+from saturn.causal import CausalPath, PortObservation
 
 
 class Counter(Adapter):

@@ -450,7 +450,7 @@ def load_terms(summary: Mapping[str, Any], *, store: Any = None, run: Any = None
 
 
 def _layer_module(adapter: Any, layer: int) -> Any:
-    """Decoder layer ``layer`` of a saturn_pub ``DecoderAdapter`` (its public backbone/spec)."""
+    """Decoder layer ``layer`` of a saturn ``DecoderAdapter`` (its public backbone/spec)."""
     return getattr(adapter.backbone, adapter.spec.layers)[layer]
 
 
@@ -465,7 +465,7 @@ def consumer_gradient(session: Any, token: int, contrast: int) -> tuple[float, A
     family with a port program (``engine.ports.FAMILIES``), one pending token, batch one, only.
     """
     import torch
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     from mdb.engine.ports import PROGRAMS
 

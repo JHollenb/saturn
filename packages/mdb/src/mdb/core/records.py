@@ -992,8 +992,8 @@ def same_content(a, b):
 
 
 def verify_legacy(body, identifier):
-    """Check an ``mdb-circuit-investigation-v1`` body against its id (saturn_pub digest)."""
-    from saturn_pub.values import digest
+    """Check an ``mdb-circuit-investigation-v1`` body against its id (saturn digest)."""
+    from saturn.values import digest
 
     if not isinstance(body, Mapping) or body.get("schema") not in LEGACY_SCHEMAS:
         raise RecordError("not a legacy circuit-investigation record")

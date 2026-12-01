@@ -7,9 +7,9 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
-from saturn_pub.core import InPlaceWrite, Session, StateCut, held_bytes  # noqa: E402
-from saturn_pub.values import describe  # noqa: E402
+from saturn.adapters.decoder import DecoderAdapter  # noqa: E402
+from saturn.core import InPlaceWrite, Session, StateCut, held_bytes  # noqa: E402
+from saturn.values import describe  # noqa: E402
 
 TOKENS = [3, 1, 4, 1, 5]
 
@@ -80,10 +80,10 @@ def test_an_in_place_write_is_refused_and_poisons_the_session():
 
 
 def test_cut_blocks_round_trip_shares_chunks_and_keeps_the_fingerprint(adapter):
-    """The public block API (``cut_blocks`` / ``StateCut.from_blocks``, saturn-pub 0.4.3): a cut
+    """The public block API (``cut_blocks`` / ``StateCut.from_blocks``, Saturn 0.4.3): a cut
     rebuilt from the blocks of another is that cut (same fingerprint), holds the same chunk
     objects (no copy), hydrates bitwise, and a changed block or parent gives another cut."""
-    from saturn_pub.core import Blocks, cut_blocks
+    from saturn.core import Blocks, cut_blocks
 
     _, cuts = _cuts(adapter, adapter.layers + 3)
     rebuilt = []

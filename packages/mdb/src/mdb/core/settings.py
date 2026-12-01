@@ -628,23 +628,23 @@ def resolve(cli: dict[str, Any] | None = None, *, flags: dict[str, str] | None =
 # --------------------------------------------------------------------------- the process's
 
 _ACTIVE: list[Settings] = []
-_STORE_SET: list[bool] = []   # this module named the saturn_pub shared store
+_STORE_SET: list[bool] = []   # this module named the saturn shared store
 
 
 def _apply_store(root: str | None) -> None:
-    """Hand ``storage.shared_tensor_store`` to saturn_pub (``set_shared_store``); with no
+    """Hand ``storage.shared_tensor_store`` to saturn (``set_shared_store``); with no
     store, clear one this module set before (the environment and ``.mdb-storage.json`` then
-    apply as saturn_pub reads them)."""
+    apply as saturn reads them)."""
     if root is None and not _STORE_SET:
         return
-    from saturn_pub import shared_store
+    from saturn import shared_store
 
     setter = getattr(shared_store, "set_shared_store", None)
     if setter is None:
         if root is None:
             return
-        raise ConfigError("storage.shared_tensor_store needs a saturn-pub with "
-                          "shared_store.set_shared_store (install saturn-pub from the same "
+        raise ConfigError("storage.shared_tensor_store needs a model-runtime with "
+                          "shared_store.set_shared_store (install model-runtime from the same "
                           "checkout as mdb)")
     try:
         setter(root)
@@ -702,7 +702,7 @@ def reset() -> None:
 
 
 def legacy_storage_file(start: str | Path) -> Path | None:
-    """The nearest ``.mdb-storage.json`` above ``start`` (still read by saturn_pub; the
+    """The nearest ``.mdb-storage.json`` above ``start`` (still read by saturn; the
     ``[storage]`` section replaces it)."""
     path = Path(start).expanduser().resolve()
     for directory in (path, *path.parents):

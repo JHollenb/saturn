@@ -23,7 +23,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-import saturn_pub  # noqa: E402
+import saturn  # noqa: E402
 
 import mdb  # noqa: E402
 from mdb.analysis.measure.branches import edit  # noqa: E402
@@ -302,7 +302,7 @@ def test_every_verb_in_a_fresh_process(dbg, case, saved, tmp_path):
     pdbg = attach(tiny_model(*case), project=project)
     info = pdbg.checkpoint(_source(pdbg, "p"), "cut")
     source = battery(dbg, lambda name: _source(dbg, name))
-    paths = [str(Path(m.__file__).parents[1]) for m in (saturn_pub, mdb)]
+    paths = [str(Path(m.__file__).parents[1]) for m in (saturn, mdb)]
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(paths)}
     payload = json.dumps({"case": list(case), "path": str(path), "project": str(project),
                           "record": info["state"], "tests": str(Path(__file__).parent),

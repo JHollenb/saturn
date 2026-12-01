@@ -23,7 +23,7 @@ Pointer kinds and their fields:
 * ``run``: ``run_id``, optional ``plan_sha256`` and ``plan`` (a file pointer).
 * ``occurrence``: ``address`` (canonical address JSON), ``program``, ``recipe``, ``event``,
   ``cut``, ``value {shape, dtype, sha256}``, optional ``authority``.
-* ``tensor``: ``ref`` (the blob id in a saturn_pub ``LocalStore``), ``sha256`` (of the raw
+* ``tensor``: ``ref`` (the blob id in a saturn ``LocalStore``), ``sha256`` (of the raw
   little-endian payload, ``tensor_digest``), ``shape``, ``dtype``. ``resolve_tensor`` reads it
   from a ``LocalStore``, checking both digests.
 """
@@ -416,7 +416,7 @@ TENSOR_FIELDS = ("kind", "ref", "sha256", "shape", "dtype")
 
 
 def tensor_pointer(ref, *, sha256, shape, dtype):
-    """Point at one tensor blob of a saturn_pub ``LocalStore`` (``put_tensor``'s result).
+    """Point at one tensor blob of a saturn ``LocalStore`` (``put_tensor``'s result).
 
     ``ref`` is the blob id (sha256 of the stored file), ``sha256`` the payload digest, so the
     pointer is checked twice on resolve: the store checks the file, the resolver the payload.

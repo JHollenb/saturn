@@ -6,9 +6,9 @@ pytest.importorskip("diffusers")
 
 from diffusers import FlowMatchEulerDiscreteScheduler
 
-from saturn_pub import Act
-from saturn_pub.adapters.flux1 import Flux1Adapter
-from saturn_pub.store import LocalStore
+from saturn import Act
+from saturn.adapters.flux1 import Flux1Adapter
+from saturn.store import LocalStore
 
 
 def fixture(dtype=torch.float32, *, guidance=False, residency="resident", device=None, seed=5):
@@ -112,7 +112,7 @@ def test_fresh_process_replay_is_exact(tmp_path):
     # A fresh adapter/store (new-process stand-in) hydrates the cut and continues.
     fresh_adapter, _, _ = fixture()
     reloaded = LocalStore(tmp_path).load(digest)
-    from saturn_pub import Session
+    from saturn import Session
 
     resumed = Session(fresh_adapter, reloaded.payload, parent=reloaded.parent)
     resumed.restore(reloaded)

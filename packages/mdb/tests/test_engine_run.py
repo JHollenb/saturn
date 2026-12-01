@@ -9,8 +9,8 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-import saturn_pub  # noqa: E402
-from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
+import saturn  # noqa: E402
+from saturn.adapters.decoder import DecoderAdapter  # noqa: E402
 from test_engine_ports import PROMPT, build_model, head_dim  # noqa: E402,F401
 
 import mdb  # noqa: E402
@@ -443,7 +443,7 @@ def test_train_mode_refused_at_probe(mode):
 _CHILD = """
 import json, sys
 sys.path.insert(0, sys.argv[2])
-from saturn_pub.adapters.decoder import DecoderAdapter
+from saturn.adapters.decoder import DecoderAdapter
 from mdb.engine import Run
 from mdb.engine.ports import tensor_digest
 from test_engine_ports import build_model
@@ -474,7 +474,7 @@ def test_t3_restore_in_a_fresh_process(case, adapter, mode):
     run.set("L1.u", 0.125, "add")
     checkpoint = json.loads(json.dumps(run.checkpoint("child")))
     expected = [run.where] + [list(item) for item in _walk(run, 7)]
-    paths = [str(Path(module.__file__).parents[1]) for module in (saturn_pub, mdb)]
+    paths = [str(Path(module.__file__).parents[1]) for module in (saturn, mdb)]
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(paths)}
     payload = json.dumps(
         {
@@ -1305,7 +1305,7 @@ def test_row_captures_hold_only_ports_at_or_before_the_cursor_in_both_modes(adap
 
 # --- round 3, part 2: interrupted moves (G1), committed masks (G2), two edits (G4) -------------
 
-from saturn_pub.core import Session  # noqa: E402
+from saturn.core import Session  # noqa: E402
 
 
 class _Boom(BaseException):

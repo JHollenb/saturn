@@ -19,9 +19,9 @@ pytest.importorskip("transformer_lens")
 
 import torch  # noqa: E402
 
-from saturn_pub import Session  # noqa: E402
-from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
-from saturn_pub.store import LocalStore  # noqa: E402
+from saturn import Session  # noqa: E402
+from saturn.adapters.decoder import DecoderAdapter  # noqa: E402
+from saturn.store import LocalStore  # noqa: E402
 
 _EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "interop_saelens.py"
 _spec = importlib.util.spec_from_file_location("interop_saelens", _EXAMPLE)

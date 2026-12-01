@@ -14,10 +14,10 @@ import torch
 from diffusers import Flux2KleinPipeline
 from flux2_hotfix import count_red, place_for_blocks
 
-from saturn_pub.adapters.flux2 import Flux2KleinAdapter
-from saturn_pub.store import LocalStore
-from saturn_pub.values import describe
-from saturn_pub.writers import fit_low_rank_writer, save_low_rank_writer
+from saturn.adapters.flux2 import Flux2KleinAdapter
+from saturn.store import LocalStore
+from saturn.values import describe
+from saturn.writers import fit_low_rank_writer, save_low_rank_writer
 
 
 @torch.inference_mode()

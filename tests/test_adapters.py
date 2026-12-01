@@ -5,10 +5,10 @@ import pytest
 import torch
 from diffusers import DDIMScheduler
 
-from saturn_pub import Act
-from saturn_pub.adapters.diffusion import DiffusionAdapter
-from saturn_pub.adapters.qwen import QwenAdapter
-from saturn_pub.store import LocalStore
+from saturn import Act
+from saturn.adapters.diffusion import DiffusionAdapter
+from saturn.adapters.qwen import QwenAdapter
+from saturn.store import LocalStore
 
 
 @pytest.fixture
@@ -60,8 +60,8 @@ def test_qwen_durable_layer_cut_and_blob_corruption(qwen, tmp_path):
     session.restore(restored)
     code = (
         "import torch, sys; torch.set_num_threads(1); "
-        "from saturn_pub.adapters.qwen import QwenAdapter; "
-        "from saturn_pub import Session; from saturn_pub.store import LocalStore; "
+        "from saturn.adapters.qwen import QwenAdapter; "
+        "from saturn import Session; from saturn.store import LocalStore; "
         "a=QwenAdapter.tiny(); c=LocalStore(sys.argv[1]).load(sys.argv[2]); "
         "s=Session(a,c.payload); s.restore(c); a.generate(s); "
         "assert int(s.read('tokens')[0,-1])==56"

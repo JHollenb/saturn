@@ -2,7 +2,7 @@
 
 ``load`` is a small dispatcher that selects a native adapter by ``model_type``:
 
-    from saturn_pub.adapters import load
+    from saturn.adapters import load
     adapter = load("EleutherAI/pythia-70m")
 
 Autoregressive decoder families (gpt2, gpt_neox, phi, llama, mistral, mixtral, gemma, qwen2,

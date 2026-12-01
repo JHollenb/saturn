@@ -8,7 +8,7 @@ from pathlib import Path
 
 import torch
 
-from saturn_pub.training import TrainingStateBoundary
+from saturn.training import TrainingStateBoundary
 
 
 def main() -> None:

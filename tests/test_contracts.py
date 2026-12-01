@@ -1,6 +1,6 @@
 import pytest
 
-from saturn_pub import (
+from saturn import (
     Act,
     Adapter,
     ExecutionPoint,
@@ -112,7 +112,7 @@ def test_closure_refuses_missing_or_extra_state():
 
 
 def test_external_closure_durable_reopen(tmp_path):
-    from saturn_pub.store import LocalStore
+    from saturn.store import LocalStore
 
     session = make_session()
     session.continue_(2)

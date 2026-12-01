@@ -110,7 +110,7 @@ def dump_v1(run: Any, path: str | Path, *, row: int | None = None,
                      "measured"),
         "custody": custody("mdb-stepped"),
     }
-    from saturn_pub.values import digest
+    from saturn.values import digest
 
     from mdb.core.pointers import seal_digest
 
@@ -155,7 +155,7 @@ class CoreFile:
     def session(self, adapter: Any) -> Any:
         """A ``Session`` of ``adapter`` at the split, the stored K/V moved once to the adapter's
         device and dtype."""
-        from saturn_pub.core import Session
+        from saturn.core import Session
 
         self._check(adapter)
         device, dtype = adapter.device, adapter.dtype

@@ -27,7 +27,7 @@ def _run(blocked: str, *argv: str) -> subprocess.CompletedProcess:
 def test_engine_without_torch_names_the_extra():
     done = _run("torch", "engine", "--tiny", "qwen2", "--tokens", "1 5 9")
     assert done.returncode == 2
-    assert "needs torch" in done.stderr and "mdb-runtime[autoregressive]" in done.stderr
+    assert "needs torch" in done.stderr and "model-debugger[autoregressive]" in done.stderr
     assert "Traceback" not in done.stderr
 
 

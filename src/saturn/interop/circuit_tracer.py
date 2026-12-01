@@ -6,16 +6,16 @@ transcoder *error* nodes) influence a target logit. A graph edge is a candidate,
 verdict. This module takes such a graph, turns each selected feature into a native
 intervention on the **real** model weights at the residual-stream point the transcoder
 writes to, runs the native continuation, and lets the unchanged native consumer decide
-whether the edge *survives* or *collapses* -- using saturn-pub's :mod:`saturn_pub.trial`
-seam (``Reading.from_external`` + the frozen :class:`~saturn_pub.trial.DecisionRule`).
+whether the edge *survives* or *collapses* -- using Saturn's :mod:`saturn.trial`
+seam (``Reading.from_external`` + the frozen :class:`~saturn.trial.DecisionRule`).
 
 Operators (both use the real weights and a native greedy continuation):
 
-* ``carrier`` -- the saturn-pub transaction path. For a feature whose transcoder writes at
+* ``carrier`` -- the Saturn transaction path. For a feature whose transcoder writes at
   one layer (a per-layer transcoder) and whose node sits at the **last** prompt position,
-  step a :class:`~saturn_pub.Session` to that write boundary, subtract the feature's
-  decoder contribution with an :class:`~saturn_pub.Act`, and arbitrate it with
-  :func:`saturn_pub.trial.arbitrate`. This yields a sealed :class:`~saturn_pub.Receipt` and
+  step a :class:`~saturn.Session` to that write boundary, subtract the feature's
+  decoder contribution with an :class:`~saturn.Act`, and arbitrate it with
+  :func:`saturn.trial.arbitrate`. This yields a sealed :class:`~saturn.Receipt` and
   a cut that replays in a fresh process.
 * ``residual_hook`` -- a position-general native re-test. For a feature at any position,
   add its decoder contribution to the real model's residual stream at each write layer with
@@ -668,7 +668,7 @@ def native_edge_test(
     """Turn each selected attribution edge into a native verdict on the real model.
 
     ``graph`` is a circuit-tracer ``Graph`` (or an object exposing the same fields; see
-    :func:`build_synthetic_graph`). ``adapter`` is a saturn-pub decoder adapter wrapping the
+    :func:`build_synthetic_graph`). ``adapter`` is a Saturn decoder adapter wrapping the
     **real** model the graph was computed against. ``decoder_writes(layer, feature)`` returns
     the transcoder's residual-space write directions for a feature, one ``(write_layer,
     direction)`` pair per layer it writes to (one pair for a per-layer transcoder).
@@ -984,7 +984,7 @@ def verify_edge_bundle(bundle: str | Path) -> dict[str, Any]:
 
     Checks ``edge_verdicts.json`` against its ``manifest.json`` SHA-256, rebuilds the frozen
     :class:`DecisionRule`, and re-grades each covered edge from its sealed
-    ``native_logit_delta`` with :func:`saturn_pub.trial.grade`, confirming it reproduces the
+    ``native_logit_delta`` with :func:`saturn.trial.grade`, confirming it reproduces the
     sealed verdict. Uncovered rows (error nodes, out-of-range writes) must stay uncovered.
     Stdlib only; needs no GPU, model, or ``circuit_tracer``.
     """

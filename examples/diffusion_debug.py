@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from saturn_pub import Act
-from saturn_pub.adapters.diffusion import DiffusionAdapter
-from saturn_pub.store import LocalStore
+from saturn import Act
+from saturn.adapters.diffusion import DiffusionAdapter
+from saturn.store import LocalStore
 
 adapter = DiffusionAdapter.tiny()
 session = adapter.session(steps=4)

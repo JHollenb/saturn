@@ -14,13 +14,13 @@ from pathlib import Path
 import torch
 from software_machine import GraphMachine
 
-from saturn_pub import Act
-from saturn_pub.causal import CausalPath, PortObservation
-from saturn_pub.cli import Debugger
-from saturn_pub.investigation import Arm, Investigation
-from saturn_pub.program import Instruction, Program, ReplayBundle
-from saturn_pub.store import LocalStore
-from saturn_pub.values import describe, digest
+from saturn import Act
+from saturn.causal import CausalPath, PortObservation
+from saturn.cli import Debugger
+from saturn.investigation import Arm, Investigation
+from saturn.program import Instruction, Program, ReplayBundle
+from saturn.store import LocalStore
+from saturn.values import describe, digest
 
 
 def record(kind, port, value, session, receipt, parent, cut):

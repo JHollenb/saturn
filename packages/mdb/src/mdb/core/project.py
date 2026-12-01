@@ -1,4 +1,4 @@
-"""The engine's own durable project: a schema-3 ``project.sqlite`` plus a saturn_pub ``store/``.
+"""The engine's own durable project: a schema-3 ``project.sqlite`` plus a saturn ``store/``.
 
 The directory is the one the lane ``mdb_lanes.project.Project`` writes and
 ``mdb.core.project_read.ProjectReader`` (``mdb serve``) reads: the same seven schema-3 tables,
@@ -26,8 +26,8 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from saturn_pub.store import LocalStore
-from saturn_pub.values import canonical
+from saturn.store import LocalStore
+from saturn.values import canonical
 
 SCHEMA_VERSION = 3
 DATABASE = "project.sqlite"

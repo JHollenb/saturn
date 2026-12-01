@@ -49,7 +49,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from saturn_pub.values import digest
+from saturn.values import digest
 
 from . import index
 from .errors import Refused

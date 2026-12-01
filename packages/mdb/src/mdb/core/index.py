@@ -4,7 +4,7 @@ Functions take a project, duck-typed: ``mdb.core.project.Project`` (the engine's
 ``mdb_lanes.project.Project`` or ``mdb.core.project_read.ProjectReader``. What is used is
 ``read_only``, ``session(sid)``, ``store`` and a connection: the public ``db()`` of the engine
 project, else the ``_db()`` the two other classes offer (the one duck-typed fallback, so this
-module imports neither class nor a framework). Row text is ``saturn_pub.values.canonical``.
+module imports neither class nor a framework). Row text is ``saturn.values.canonical``.
 
 The index is purely additive to a schema-3 project (``user_version`` stays 3, so every other
 checkout opens the same directory)::
@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import json
 
-from saturn_pub.values import canonical
+from saturn.values import canonical
 
 from .pointers import RecordError, _sha
 from .records import (

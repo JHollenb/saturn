@@ -7,7 +7,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
+from saturn.adapters.decoder import DecoderAdapter  # noqa: E402
 from test_engine_ports import PROMPT, build_model  # noqa: E402
 
 from mdb.analysis.measure.sweep import Cell, cell_sweep  # noqa: E402

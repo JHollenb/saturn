@@ -12,9 +12,9 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
-from saturn_pub.core import InPlaceWrite, Session  # noqa: E402
-from saturn_pub.values import describe  # noqa: E402
+from saturn.adapters.decoder import DecoderAdapter  # noqa: E402
+from saturn.core import InPlaceWrite, Session  # noqa: E402
+from saturn.values import describe  # noqa: E402
 from test_engine_ports import PROMPT, build_model  # noqa: E402
 
 from mdb.engine import Run  # noqa: E402
@@ -65,7 +65,7 @@ def test_consecutive_marks_share_unchanged_layers(adapter):
               if before._payload["keys"][index] is after._payload["keys"][index]]
     assert shared == list(range(1, adapter.layers))  # every layer but the one that ran
     pair = before.nbytes() + after.nbytes()
-    from saturn_pub.core import held_bytes
+    from saturn.core import held_bytes
 
     assert held_bytes(before, after) < pair  # the union counts the shared storage once
 

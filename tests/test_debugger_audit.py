@@ -2,11 +2,11 @@ from dataclasses import replace
 
 import pytest
 
-from saturn_pub import Act, Adapter, Session, StateAddress
-from saturn_pub.cli import Debugger
-from saturn_pub.observers import ObservationError, Observer
-from saturn_pub.paths import PathExecutionError, PathSchedule, TimedAct, Trajectory
-from saturn_pub.symbols import SymbolBinding, SymbolTable, backtrace
+from saturn import Act, Adapter, Session, StateAddress
+from saturn.cli import Debugger
+from saturn.observers import ObservationError, Observer
+from saturn.paths import PathExecutionError, PathSchedule, TimedAct, Trajectory
+from saturn.symbols import SymbolBinding, SymbolTable, backtrace
 
 
 class Value(Adapter):
@@ -93,7 +93,7 @@ def test_backtrace_batch_does_not_attribute_earlier_points_to_final_cut():
 
 
 def test_macro_token_backtrace_expands_micro_receipts():
-    from saturn_pub.adapters.qwen import QwenAdapter
+    from saturn.adapters.qwen import QwenAdapter
 
     session = QwenAdapter.tiny(granularity="operation").session([5, 7, 11])
     macro = session.step(granularity="token")

@@ -6,7 +6,7 @@ import sys
 import numpy as np
 import pytest
 
-from saturn_pub.store import LocalStore
+from saturn.store import LocalStore
 
 ARRAYS = {
     "float32": np.arange(12, dtype=np.float32).reshape(3, 4) / 7,
@@ -45,7 +45,7 @@ def test_numpy_round_trip(tmp_path, name):
 def test_numpy_tensors_need_no_torch(tmp_path):
     code = (
         "import sys, numpy as np\n"
-        "from saturn_pub.store import LocalStore\n"
+        "from saturn.store import LocalStore\n"
         f"s = LocalStore({str(tmp_path)!r})\n"
         "r = s.put_tensor(np.arange(6, dtype=np.int64).reshape(2, 3))\n"
         "assert (s.get_tensor(r['ref']) == np.arange(6).reshape(2, 3)).all()\n"
@@ -113,7 +113,7 @@ def test_refuses_unsupported_values(tmp_path):
 
 def test_bfloat16_torch_round_trip(tmp_path):
     torch = pytest.importorskip("torch")
-    from saturn_pub.values import describe
+    from saturn.values import describe
 
     store = LocalStore(tmp_path)
     value = (torch.arange(24, dtype=torch.float32).reshape(2, 3, 4) / 3).to(torch.bfloat16)
@@ -217,7 +217,7 @@ def test_lazy_negation_and_conjugation_views_are_materialised(tmp_path):
     stored = store.put_tensor(lazy)
     assert store.get_tensor(stored["ref"]).tolist() == (-base).tolist()
     assert stored == store.put_tensor(-base)  # same bytes, same address
-    from saturn_pub.values import describe
+    from saturn.values import describe
 
     assert stored["sha256"] == describe((-base).contiguous())["sha256"]
     assert store.put_tensor(base.conj()) == store.put_tensor(base)  # a no-op on real dtypes
@@ -278,7 +278,7 @@ def test_c9_a_failed_put_removes_nothing(tmp_path, monkeypatch):
     stale.write_bytes(b"x")
     ancient = time.time() - 2 * 3600
     os.utime(stale, (ancient, ancient))
-    import saturn_pub.store as module
+    import saturn.store as module
 
     monkeypatch.setattr(module, "_publish", lambda *a, **k: (_ for _ in ()).throw(OSError("no")))
     with pytest.raises(OSError):
@@ -401,7 +401,7 @@ def test_c9_a_corrupt_blob_hard_linked_into_a_shared_pool_is_refused_naming_the_
     import os
     import stat
 
-    from saturn_pub.shared_store import configure
+    from saturn.shared_store import configure
 
     pool_root = tmp_path / "pool"
     configure(tmp_path / "runs", pool_root)

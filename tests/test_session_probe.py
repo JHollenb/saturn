@@ -2,7 +2,7 @@ from contextlib import contextmanager
 
 import pytest
 
-from saturn_pub import Adapter, PortStop, Session
+from saturn import Adapter, PortStop, Session
 
 HISTORICAL_TRANSITION_KEYS = {
     "before",
@@ -141,7 +141,7 @@ class LayerProbe:
 
 def test_decoder_probe_leaves_state_and_cache_untouched():
     torch = pytest.importorskip("torch")
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     adapter = DecoderAdapter.tiny("qwen2", granularity="operation")
     session = adapter.session([1, 2, 3, 4])
@@ -164,7 +164,7 @@ def test_decoder_probe_leaves_state_and_cache_untouched():
 
 
 def test_decoder_receipts_byte_identical_with_inert_controller():
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     adapter = DecoderAdapter.tiny("qwen3", granularity="operation")
     plain, observed = adapter.session([5, 6]), adapter.session([5, 6])
@@ -237,7 +237,7 @@ def test_refusing_manifest_fails_the_transition_without_a_receipt():
 
 
 def test_decoder_probe_of_an_unaddressed_layer_calls_probe_check():
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     class Strict(LayerProbe):
         def probe_check(self):
@@ -345,7 +345,7 @@ def test_end_call_runs_after_the_last_transition_and_can_refuse():
 
 
 def test_decoder_ports_ahead_names_the_layer_of_each_coming_transition():
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     adapter = DecoderAdapter.tiny("qwen2", granularity="operation")
     layers = adapter.layers

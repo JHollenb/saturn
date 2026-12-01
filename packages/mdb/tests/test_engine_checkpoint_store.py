@@ -15,7 +15,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-import saturn_pub  # noqa: E402
+import saturn  # noqa: E402
 
 import mdb  # noqa: E402
 from mdb.analysis.measure.branches import edit  # noqa: E402
@@ -208,7 +208,7 @@ print(json.dumps({"where": run.where, "exact": run.core["exact"], "arms": T._arm
 
 
 def _child(dbg, record, env):
-    paths = [str(Path(m.__file__).parents[1]) for m in (saturn_pub, mdb)]
+    paths = [str(Path(m.__file__).parents[1]) for m in (saturn, mdb)]
     env = {**os.environ, **env,
            "PYTHONPATH": os.pathsep.join([*paths, os.environ.get("PYTHONPATH", "")])}
     payload = json.dumps({"record": record["id"], "tests": str(Path(__file__).parent),

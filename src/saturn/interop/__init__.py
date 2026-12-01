@@ -3,7 +3,7 @@
 Saturn does not reimplement these tools; it works next to them. The SAELens /
 TransformerLens division of labor lives in ``examples/interop_saelens.py`` and
 ``docs/interop.md``. The flagship integration with Anthropic / Decode Research's
-``circuit-tracer`` lives in :mod:`saturn_pub.interop.circuit_tracer`: it arbitrates each
+``circuit-tracer`` lives in :mod:`saturn.interop.circuit_tracer`: it arbitrates each
 attribution-graph edge against the native consumer. Importing this package does not import
 torch or ``circuit_tracer``; both load on demand.
 """

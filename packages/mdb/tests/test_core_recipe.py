@@ -7,8 +7,8 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from saturn_pub.store import LocalStore  # noqa: E402
-from saturn_pub.values import digest  # noqa: E402
+from saturn.store import LocalStore  # noqa: E402
+from saturn.values import digest  # noqa: E402
 
 from mdb.core import index as I  # noqa: E402
 from mdb.core import recipe as recipes  # noqa: E402

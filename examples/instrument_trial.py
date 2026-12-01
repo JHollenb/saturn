@@ -20,8 +20,8 @@ from pathlib import Path
 
 from repair_circuit import RepairCircuit
 
-from saturn_pub import Act
-from saturn_pub.trial import DecisionRule, Reading, arbitrate, traps
+from saturn import Act
+from saturn.trial import DecisionRule, Reading, arbitrate, traps
 
 
 def consumer_effect(branches):

@@ -400,7 +400,7 @@ class _Calls:
         self.handles: list[Any] = []
 
     def __enter__(self) -> _Calls:
-        from saturn_pub.core import own_hook
+        from saturn.core import own_hook
 
         @own_hook
         def pre(*_):

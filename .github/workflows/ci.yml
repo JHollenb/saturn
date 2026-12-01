@@ -28,7 +28,7 @@ jobs:
       - run: python examples/diffusion_debug.py
       - run: python examples/causal_panel.py
       - run: python examples/reversible_training.py
-      - run: saturn-pub debug --family ar --script examples/debug_commands.txt
+      - run: saturn debug --family ar --script examples/debug_commands.txt
   mdb-mechanics:
     runs-on: ubuntu-latest
     strategy:

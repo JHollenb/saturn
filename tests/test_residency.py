@@ -15,12 +15,12 @@ import sys
 import pytest
 import torch
 
-from saturn_pub import Act, Session
-from saturn_pub.adapters._residency import BlockResidency
-from saturn_pub.adapters.decoder import SUPPORTED_FAMILIES, DecoderAdapter
-from saturn_pub.adapters.mamba import MambaAdapter
-from saturn_pub.adapters.qwen import QwenAdapter
-from saturn_pub.store import LocalStore
+from saturn import Act, Session
+from saturn.adapters._residency import BlockResidency
+from saturn.adapters.decoder import SUPPORTED_FAMILIES, DecoderAdapter
+from saturn.adapters.mamba import MambaAdapter
+from saturn.adapters.qwen import QwenAdapter
+from saturn.store import LocalStore
 
 PROMPT = [5, 7, 11, 3, 9, 2]
 # Families plus the dedicated Qwen adapter, tagged so a fixture can dispatch the constructor.
@@ -82,7 +82,7 @@ def test_streamed_prefill_cache_resident_and_bitwise(tag):
 
 @pytest.mark.parametrize("tag", ALL_ADAPTERS)
 def test_streamed_and_resident_states_are_bitwise_identical(tag):
-    from saturn_pub.values import describe
+    from saturn.values import describe
 
     resident, streamed = _pair(tag)
     res_session, str_session = resident.session(PROMPT), streamed.session(PROMPT)
@@ -150,11 +150,11 @@ def test_streamed_cut_is_incompatible_with_resident_adapter(tmp_path):
 _FRESH = """
 import json, sys, torch
 torch.set_num_threads(1)
-from saturn_pub import Session
-from saturn_pub.store import LocalStore
-from saturn_pub.adapters.decoder import DecoderAdapter
-from saturn_pub.adapters.mamba import MambaAdapter
-from saturn_pub.adapters.qwen import QwenAdapter
+from saturn import Session
+from saturn.store import LocalStore
+from saturn.adapters.decoder import DecoderAdapter
+from saturn.adapters.mamba import MambaAdapter
+from saturn.adapters.qwen import QwenAdapter
 root, manifest = sys.argv[1], json.loads(sys.argv[2])
 store = LocalStore(root)
 for tag, entry in manifest.items():
@@ -221,7 +221,7 @@ def test_causal_mask_kwargs_is_transformers_version_robust():
     major: 5.x takes ``inputs_embeds`` and no ``cache_position``; 4.x takes ``input_embeds`` plus
     a required ``cache_position``. The real-weight Gemma-2 run surfaced the 4.x breakage (the
     local suite runs on 5.x), so this pins the version branch offline."""
-    from saturn_pub.adapters.decoder import _causal_mask_kwargs
+    from saturn.adapters.decoder import _causal_mask_kwargs
 
     def tf5(config, inputs_embeds, attention_mask, past_key_values, position_ids=None):
         return "tf5"

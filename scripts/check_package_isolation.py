@@ -71,9 +71,8 @@ def check_installed(wheels: list[Path]) -> None:
             text=True,
             cwd=root,
         )
-        for namespace, sibling in (("saturn_pub", "mdb"), ("mdb", "saturn_pub")):
+        for namespace, sibling in (("saturn", "mdb"), ("mdb", "saturn")):
             blocked = {
-                "saturn",
                 "torch",
                 "transformers",
                 "transformer_lens",
@@ -83,7 +82,7 @@ def check_installed(wheels: list[Path]) -> None:
                 "common",
                 "common_harness",
             }
-            if namespace == "saturn_pub":
+            if namespace == "saturn":
                 blocked.add("mdb")
             code = f"""
 import importlib.abc
@@ -97,8 +96,8 @@ sys.meta_path.insert(0, Guard())
 import {namespace} as package
 assert pathlib.Path(package.__file__).is_relative_to(pathlib.Path(sys.prefix))
 if '{namespace}' == 'mdb':
-    import saturn_pub
-    assert pathlib.Path(saturn_pub.__file__).is_relative_to(pathlib.Path(sys.prefix))
+    import saturn
+    assert pathlib.Path(saturn.__file__).is_relative_to(pathlib.Path(sys.prefix))
     from mdb.core.address import parse
     assert parse('t3.L1.p') is not None
     from mdb.cli import main
@@ -106,7 +105,7 @@ if '{namespace}' == 'mdb':
     assert main(['lanes']) == 2
     assert 'mdb_lanes' not in sys.modules
 else:
-    from saturn_pub import Act, Session, StateCut
+    from saturn import Act, Session, StateCut
 """
             result = subprocess.run(
                 [str(python), "-I", "-c", code],
@@ -126,8 +125,8 @@ def main() -> None:
     parser.add_argument("--mdb-dist", type=Path, default=repository / "packages/mdb/dist")
     args = parser.parse_args()
     wheels = [
-        check_artifacts(args.saturn_dist, "saturn_pub", "mdb"),
-        check_artifacts(args.mdb_dist, "mdb", "saturn_pub"),
+        check_artifacts(args.saturn_dist, "saturn", "mdb"),
+        check_artifacts(args.mdb_dist, "mdb", "saturn"),
     ]
     check_installed(wheels)
 

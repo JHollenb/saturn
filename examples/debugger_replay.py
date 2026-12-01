@@ -10,9 +10,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from saturn_pub.adapters.qwen import QwenAdapter
-from saturn_pub.cli import Debugger
-from saturn_pub.values import describe
+from saturn.adapters.qwen import QwenAdapter
+from saturn.cli import Debugger
+from saturn.values import describe
 
 
 def observation(debugger):

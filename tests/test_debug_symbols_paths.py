@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import pytest
 
-from saturn_pub import (
+from saturn import (
     Act,
     Adapter,
     ExecutionPoint,
@@ -13,16 +13,16 @@ from saturn_pub import (
     SurfaceManifest,
     TransitionSpec,
 )
-from saturn_pub.cli import Debugger
-from saturn_pub.paths import (
+from saturn.cli import Debugger
+from saturn.paths import (
     PathExecutionError,
     PathSchedule,
     TimedAct,
     Trajectory,
     compare_trajectories,
 )
-from saturn_pub.symbols import SymbolBinding, SymbolTable, backtrace
-from saturn_pub.values import describe
+from saturn.symbols import SymbolBinding, SymbolTable, backtrace
+from saturn.values import describe
 
 
 class Repair(Adapter):

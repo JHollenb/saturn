@@ -6,9 +6,9 @@ pytest.importorskip("diffusers")
 
 from diffusers import FlowMatchEulerDiscreteScheduler
 
-from saturn_pub import Act
-from saturn_pub.adapters.flux2 import Flux2KleinAdapter
-from saturn_pub.store import LocalStore
+from saturn import Act
+from saturn.adapters.flux2 import Flux2KleinAdapter
+from saturn.store import LocalStore
 
 
 def fixture(dtype=torch.float32):

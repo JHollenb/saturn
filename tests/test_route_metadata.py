@@ -11,7 +11,7 @@ import json
 
 import pytest
 
-from saturn_pub.route import (
+from saturn.route import (
     DELTA_CARD_SCHEMA,
     METADATA_DELTA_ROUTE_SCHEMA,
     DeltaCard,
@@ -19,7 +19,7 @@ from saturn_pub.route import (
     RouteError,
     main,
 )
-from saturn_pub.values import digest
+from saturn.values import digest
 
 
 def _recipient(fingerprint: str = "a" * 64) -> dict:

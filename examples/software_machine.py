@@ -7,8 +7,8 @@ from typing import Any
 
 import torch
 
-from saturn_pub import Adapter, Session
-from saturn_pub.contracts import ExecutionPoint, SlotSpec, SurfaceManifest
+from saturn import Adapter, Session
+from saturn.contracts import ExecutionPoint, SlotSpec, SurfaceManifest
 
 
 class GraphMachine(Adapter):

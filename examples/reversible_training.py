@@ -9,9 +9,9 @@ from pathlib import Path
 
 import torch
 
-from saturn_pub import Act
-from saturn_pub.adapters.qwen import QwenAdapter
-from saturn_pub.training import (
+from saturn import Act
+from saturn.adapters.qwen import QwenAdapter
+from saturn.training import (
     EvaluationScores,
     ImmutableDirectoryReceiptStore,
     PromotionObjective,

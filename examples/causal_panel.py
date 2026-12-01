@@ -5,10 +5,10 @@ from pathlib import Path
 
 import torch
 
-from saturn_pub import Act
-from saturn_pub.adapters.qwen import QwenAdapter
-from saturn_pub.investigation import Arm, Investigation
-from saturn_pub.program import Instruction, Program
+from saturn import Act
+from saturn.adapters.qwen import QwenAdapter
+from saturn.investigation import Arm, Investigation
+from saturn.program import Instruction, Program
 
 adapter = QwenAdapter.tiny()
 session = adapter.session([5, 7, 11])

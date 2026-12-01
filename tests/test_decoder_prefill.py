@@ -10,7 +10,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
+from saturn.adapters.decoder import DecoderAdapter  # noqa: E402
 
 PROMPT = [1, 5, 9, 3, 7, 2]
 

@@ -126,7 +126,7 @@ def test_column_claims_are_checked():
 
 def test_a_column_over_the_inline_bound_needs_a_store_and_is_a_checked_blob(tmp_path):
     np = pytest.importorskip("numpy")
-    from saturn_pub.store import LocalStore
+    from saturn.store import LocalStore
 
     big = np.arange(R.MAX_NUMS_INLINE + 1, dtype=np.float64) / 3
     with pytest.raises(RecordError, match="pass store="):

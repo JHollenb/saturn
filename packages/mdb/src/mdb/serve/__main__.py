@@ -132,7 +132,7 @@ def main(argv=None):
     try:
         import uvicorn
     except ImportError:
-        print("mdb serve: needs the serve extra (pip install 'mdb-runtime[serve]')",
+        print("mdb serve: needs the serve extra (pip install 'model-debugger[serve]')",
               file=sys.stderr)
         return 2
     from .app import create_app

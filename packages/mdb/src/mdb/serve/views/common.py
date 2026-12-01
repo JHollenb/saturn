@@ -5,7 +5,7 @@ import hashlib
 import json
 from types import SimpleNamespace
 
-from saturn_pub.values import digest
+from saturn.values import digest
 
 from ...core import address as addresses
 from .. import _legacy, blobs
@@ -106,7 +106,7 @@ def address_cell(model, address):
 def location_address(model, location: dict) -> str:
     """Canonical address text of a ``StateAddress`` dict, or ``slot[selector]`` when the
     decoder mapping has no address for it."""
-    from saturn_pub.contracts import StateAddress
+    from saturn.contracts import StateAddress
 
     location = as_dict(location)
     selector = tuple(x for x in as_list(location.get("selector"))

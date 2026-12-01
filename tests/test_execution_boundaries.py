@@ -6,11 +6,11 @@ import torch
 from diffusers import FlowMatchEulerDiscreteScheduler
 from safetensors.torch import save_file
 
-from saturn_pub import Act, Session
-from saturn_pub.adapters.diffusion import DiffusionAdapter
-from saturn_pub.adapters.flux2 import Flux2KleinAdapter
-from saturn_pub.adapters.qwen import QwenAdapter
-from saturn_pub.store import LocalStore
+from saturn import Act, Session
+from saturn.adapters.diffusion import DiffusionAdapter
+from saturn.adapters.flux2 import Flux2KleinAdapter
+from saturn.adapters.qwen import QwenAdapter
+from saturn.store import LocalStore
 
 
 def _flux_fixture(*, granularity="operation"):
@@ -54,9 +54,9 @@ def test_qwen_operation_boundaries_restore_and_native_parity(tmp_path):
     final_identifier = store.save(session.capture())
     code = (
         "import sys, torch; torch.set_num_threads(int(sys.argv[1])); "
-        "from saturn_pub import Session; "
-        "from saturn_pub.adapters.qwen import QwenAdapter; "
-        "from saturn_pub.store import LocalStore; from saturn_pub.values import describe; "
+        "from saturn import Session; "
+        "from saturn.adapters.qwen import QwenAdapter; "
+        "from saturn.store import LocalStore; from saturn.values import describe; "
         "store=LocalStore(sys.argv[2]); expected=store.load(sys.argv[3]); "
         "adapter=QwenAdapter.tiny(granularity='operation'); "
         "cuts=[store.load(value) for value in sys.argv[4:]]; "
@@ -122,11 +122,11 @@ def test_diffusion_operation_boundary_atomicity_and_refusals(tmp_path):
     final_identifier = store.save(completed)
     code = (
         "import sys, torch; torch.set_num_threads(int(sys.argv[1])); "
-        "from saturn_pub import Session; "
+        "from saturn import Session; "
         "from diffusers import DDIMScheduler; "
         "from safetensors.torch import load_file; "
-        "from saturn_pub.adapters.diffusion import DiffusionAdapter; "
-        "from saturn_pub.store import LocalStore; from saturn_pub.values import describe; "
+        "from saturn.adapters.diffusion import DiffusionAdapter; "
+        "from saturn.store import LocalStore; from saturn.values import describe; "
         "store=LocalStore(sys.argv[2]); expected=store.load(sys.argv[3]); "
         "base=DiffusionAdapter.tiny(); base.model.load_state_dict(load_file(sys.argv[4])); "
         "adapter=DiffusionAdapter(base.model, DDIMScheduler(num_train_timesteps=32, "
@@ -198,11 +198,11 @@ def test_flux_operation_readout_and_scheduler_are_distinct_native_steps(tmp_path
     final_identifier = store.save(session.capture())
     code = (
         "import sys, torch; torch.set_num_threads(int(sys.argv[1])); "
-        "from saturn_pub import Session; "
+        "from saturn import Session; "
         "from diffusers import FlowMatchEulerDiscreteScheduler; "
         "from safetensors.torch import load_file; "
-        "from saturn_pub.adapters.flux2 import Flux2KleinAdapter; "
-        "from saturn_pub.store import LocalStore; from saturn_pub.values import describe; "
+        "from saturn.adapters.flux2 import Flux2KleinAdapter; "
+        "from saturn.store import LocalStore; from saturn.values import describe; "
         "store=LocalStore(sys.argv[2]); expected=store.load(sys.argv[3]); "
         "base=Flux2KleinAdapter.tiny(); base.model.load_state_dict(load_file(sys.argv[4])); "
         "adapter=Flux2KleinAdapter(base.model, FlowMatchEulerDiscreteScheduler(), "

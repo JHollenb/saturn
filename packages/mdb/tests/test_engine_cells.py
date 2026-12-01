@@ -16,9 +16,9 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-import saturn_pub  # noqa: E402
-from saturn_pub.adapters.decoder import DecoderAdapter  # noqa: E402
-from saturn_pub.core import Session  # noqa: E402
+import saturn  # noqa: E402
+from saturn.adapters.decoder import DecoderAdapter  # noqa: E402
+from saturn.core import Session  # noqa: E402
 from test_engine_ports import PROMPT, build_model  # noqa: E402
 
 import mdb  # noqa: E402
@@ -268,7 +268,7 @@ def test_durable_checkpoint_after_a_cross_run_cell_edit_restarts_in_a_fresh_proc
     run.set_cell(1, "v", value, rows=[2], kv=[1], origin=pointer)
     run.until(f"t{ROW + 1}.L0.h")
     stored = dbg.checkpoint(run, "after-cell")
-    paths = [str(Path(module.__file__).parents[1]) for module in (saturn_pub, mdb)]
+    paths = [str(Path(module.__file__).parents[1]) for module in (saturn, mdb)]
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(paths)}
     scope = run.checkpoint()["numeric_scope"]
     payload = json.dumps({"family": family, "dtype": dtype, "project": str(tmp_path / "project"),

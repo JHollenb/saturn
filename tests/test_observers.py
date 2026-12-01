@@ -3,9 +3,9 @@ import math
 import pytest
 import torch
 
-from saturn_pub import Act, Adapter, Session
-from saturn_pub.cli import Debugger
-from saturn_pub.observers import Observer
+from saturn import Act, Adapter, Session
+from saturn.cli import Debugger
+from saturn.observers import Observer
 
 
 class Counter(Adapter):

@@ -155,9 +155,9 @@ class _Writer:
         return index
 
     def tensor(self, value: Any) -> int:
-        """The descriptor index of a tensor or ``saturn_pub.core.Blocks`` (one per held
+        """The descriptor index of a tensor or ``saturn.core.Blocks`` (one per held
         tensor: the same chunks give the same index)."""
-        from saturn_pub.core import Blocks
+        from saturn.core import Blocks
 
         if not isinstance(value, Blocks):
             value = Blocks((value,), None, tuple(value.shape), tuple(value.stride()),
@@ -210,7 +210,7 @@ class _Writer:
         return out
 
     def encode(self, value: Any) -> Any:
-        from saturn_pub.core import Blocks
+        from saturn.core import Blocks
 
         if isinstance(value, (torch.Tensor, Blocks)):
             return {"kind": "tensor", "t": self.tensor(value)}
@@ -247,7 +247,7 @@ def _mark_address(run: Any, index: int) -> str:
 
 def _recipe_at(run: Any, index: int) -> dict[str, Any]:
     """``Run.checkpoint()`` of trail mark ``index`` (the cursor's own when it is the last)."""
-    from saturn_pub.values import digest
+    from saturn.values import digest
 
     from .run import CHECKPOINT_SCHEMA
 
@@ -379,7 +379,7 @@ def build(run: Any, *, store: Any = None, name: str | None = None, at: str | Non
     stored = {first, index}
     stored.update(i for i in range(first, index + 1)
                   if run._trail[i].label == "start" or run._trail[i].row == run._trail[index].row)
-    from saturn_pub.core import cut_blocks
+    from saturn.core import cut_blocks
 
     writer = _Writer(store)
     ancestry = [_mark_entry(m, True) for m in [*run._ancestry, *run._trail[:first]]
@@ -441,7 +441,7 @@ def build(run: Any, *, store: Any = None, name: str | None = None, at: str | Non
 
 def _body(run: Any, doc: dict[str, Any], writer: _Writer, facts: dict[str, Any],
           document: dict[str, Any]) -> dict[str, Any]:
-    from saturn_pub.values import digest
+    from saturn.values import digest
 
     from mdb.core.custody import custody
     from mdb.core.kinds import procedure
@@ -487,7 +487,7 @@ def _dtype_name_of(adapter: Any) -> str:
 
 
 def _session_id(run: Any) -> str:
-    from saturn_pub.values import digest
+    from saturn.values import digest
 
     from mdb.core.pointers import seal_digest
 
@@ -672,9 +672,9 @@ class Checkpoint:
         return value
 
     def blocks(self, index: int, device: Any = "cpu") -> Any:
-        """Tensor ``index`` of the document as ``saturn_pub.core.Blocks`` of its parts (on
+        """Tensor ``index`` of the document as ``saturn.core.Blocks`` of its parts (on
         ``device``; cached, so every cut that holds the tensor shares one object)."""
-        from saturn_pub.core import Blocks
+        from saturn.core import Blocks
 
         key = (index, str(device))
         found = self._blocks.get(key)
@@ -746,7 +746,7 @@ class Checkpoint:
 
     def cut(self, adapter: Any, index: int) -> Any:
         """The ``StateCut`` of kept mark ``index`` (exact binding), fingerprint verified."""
-        from saturn_pub.core import StateCut
+        from saturn.core import StateCut
 
         key = (str(adapter.device), index)
         found = self._cuts.get(key)
@@ -853,7 +853,7 @@ class Checkpoint:
         return run
 
     def _exact(self, adapter: Any, lookahead: str) -> Any:
-        from saturn_pub.core import Session
+        from saturn.core import Session
 
         from .run import Run
 
@@ -926,7 +926,7 @@ class Checkpoint:
         return lineage
 
     def _replica(self, adapter: Any, lookahead: str) -> Any:
-        from saturn_pub.core import Session
+        from saturn.core import Session
 
         from .run import Run
 
@@ -1082,7 +1082,7 @@ def _verify_document(record: dict[str, Any], text: str) -> dict[str, Any]:
     if (listed is not None and _unpacked(listed) != shas) or body["tensors"]["count"] != len(
             shas) or body["tensors"]["parts_sha256"] != _sha_text(_canonical(shas)):
         raise ValueError("checkpoint parts differ from the sha256s in its record")
-    from saturn_pub.values import digest
+    from saturn.values import digest
 
     if digest(doc["prompt"]) != body["prompt"]["sha256"] or len(doc["prompt"]) != \
             body["prompt"]["length"]:

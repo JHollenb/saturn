@@ -1,11 +1,15 @@
-"""Allow public Saturn-pub reuse while blocking private workspace packages."""
+"""Allow public Saturn reuse while blocking private workspace packages.
+
+The public runtime's import name is ``saturn`` (from model-runtime 0.5.0), the same top-level name
+as the private research runtime, so the guard can no longer block that one by name; it blocks the
+private workspace harness packages."""
 import importlib.abc
 import sys
 
 
 class NoPrivateRuntime(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.split(".")[0] in {"saturn", "common", "common_harness"}:
+        if fullname.split(".")[0] in {"common", "common_harness"}:
             raise ImportError("MDB runtime attempted private workspace import: " + fullname)
         return None
 

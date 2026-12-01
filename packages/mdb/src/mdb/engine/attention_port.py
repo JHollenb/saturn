@@ -686,7 +686,7 @@ class FluxBackend:
         if index == 0:
             self.step = self.port.begin_forward()
         if index < self.joint:
-            enc = kwargs.get("encoder_hidden_states")  # diffusers and saturn_pub pass it by keyword
+            enc = kwargs.get("encoder_hidden_states")  # diffusers and saturn pass it by keyword
             if enc is not None and enc.shape[1] != self.text_rows:
                 raise ValueError(f"FluxBackend: text_rows={self.text_rows} but block {index} received "
                                  f"{enc.shape[1]} text rows")

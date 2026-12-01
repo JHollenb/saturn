@@ -1,4 +1,4 @@
-"""Offline tests for consumer-gated arbitration (``saturn_pub.trial``).
+"""Offline tests for consumer-gated arbitration (``saturn.trial``).
 
 Tiny, torch-free, and well under 30 s. Arbitration runs against a parameter-free integer
 redundant-writer store that reproduces a distributed-store pattern. The bundle verifier's
@@ -7,8 +7,8 @@ tests moved to saturn-lab with ``verify_bundle``.
 
 import pytest
 
-from saturn_pub import Act, Adapter, Session
-from saturn_pub.trial import (
+from saturn import Act, Adapter, Session
+from saturn.trial import (
     DecisionRule,
     Reading,
     Trap,

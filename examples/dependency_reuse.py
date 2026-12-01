@@ -8,8 +8,8 @@ from pathlib import Path
 
 import torch
 
-from saturn_pub.adapters.qwen import QwenAdapter
-from saturn_pub.dependencies import Cell, DependencyGraph
+from saturn.adapters.qwen import QwenAdapter
+from saturn.dependencies import Cell, DependencyGraph
 
 adapter = QwenAdapter.tiny()
 adapter.model.requires_grad_(False)

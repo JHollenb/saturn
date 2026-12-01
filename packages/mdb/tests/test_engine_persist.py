@@ -13,7 +13,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-import saturn_pub  # noqa: E402
+import saturn  # noqa: E402
 
 import mdb  # noqa: E402
 from mdb.core import index as I  # noqa: E402
@@ -96,7 +96,7 @@ print(json.dumps({"session": dbg.session_id, "trace": trace}))
 def test_a_checkpoint_restarts_in_a_fresh_process_at_the_same_cut(saved):
     dbg = saved["dbg"]
     assert saved["info"]["blobs"] == 3   # the tensor edit, its masked partner and the mask
-    paths = [str(Path(module.__file__).parents[1]) for module in (saturn_pub, mdb)]
+    paths = [str(Path(module.__file__).parents[1]) for module in (saturn, mdb)]
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(paths)}
     payload = json.dumps({"family": saved["family"], "dtype": saved["dtype"],
                           "project": str(saved["root"]),

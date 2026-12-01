@@ -4,8 +4,8 @@
 
 ## Package(s)
 
-- [ ] `saturn-pub` (`src/saturn_pub`)
-- [ ] `mdb-runtime` (`packages/mdb`)
+- [ ] `model-runtime` (`src/saturn`)
+- [ ] `model-debugger` (`packages/mdb`)
 - [ ] Repository tooling (CI, scripts, docs)
 
 ## Tests run

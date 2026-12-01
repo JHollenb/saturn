@@ -36,7 +36,7 @@ def _declare_kinds() -> None:
     from . import kinds  # noqa: F401
     try:
         from . import recipe  # noqa: F401  (``checkpoint``)
-    except ImportError:          # pragma: no cover - saturn_pub missing
+    except ImportError:          # pragma: no cover - saturn missing
         pass
 
 

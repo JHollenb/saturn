@@ -61,7 +61,7 @@ class FakeBlock(torch.nn.Module):
 
 
 class FakeTransformer(torch.nn.Module):
-    """Blocks run in order like diffusers / saturn_pub (joint blocks get encoder_hidden_states)."""
+    """Blocks run in order like diffusers / saturn (joint blocks get encoder_hidden_states)."""
 
     def __init__(self, module, blocks, heads=H, text_rows=T, calls=1):
         super().__init__()

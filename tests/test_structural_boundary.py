@@ -3,8 +3,8 @@ import copy
 import pytest
 import torch
 
-from saturn_pub.training import TrainingStateBoundary
-from saturn_pub.training._checkpoint import TrainingCheckpointError, TrainingStateSnapshot
+from saturn.training import TrainingStateBoundary
+from saturn.training._checkpoint import TrainingCheckpointError, TrainingStateSnapshot
 
 
 def test_parameter_free_structural_cut_cold_restore():

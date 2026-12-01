@@ -252,9 +252,9 @@ def test_environment_values_are_typed(place):
 # ------------------------------------------------------------------ storage
 
 
-def test_storage_setting_is_passed_to_saturn_pub_without_touching_the_environment(place,
+def test_storage_setting_is_passed_to_saturn_without_touching_the_environment(place,
                                                                                     monkeypatch):
-    from saturn_pub.shared_store import configure, configured_store, shared_store_root
+    from saturn.shared_store import configure, configured_store, shared_store_root
 
     pool = place["tmp"] / "pool"
     pool.mkdir()

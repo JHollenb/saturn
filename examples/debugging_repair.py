@@ -15,13 +15,13 @@ from pathlib import Path
 import torch
 from repair_circuit import RepairCircuit
 
-from saturn_pub import Act, Session, StateAddress
-from saturn_pub.causal import CausalPath, PortObservation
-from saturn_pub.cli import Debugger
-from saturn_pub.paths import PathSchedule, TimedAct, Trajectory, compare_trajectories
-from saturn_pub.store import LocalStore
-from saturn_pub.symbols import SymbolBinding, SymbolTable, backtrace
-from saturn_pub.values import describe
+from saturn import Act, Session, StateAddress
+from saturn.causal import CausalPath, PortObservation
+from saturn.cli import Debugger
+from saturn.paths import PathSchedule, TimedAct, Trajectory, compare_trajectories
+from saturn.store import LocalStore
+from saturn.symbols import SymbolBinding, SymbolTable, backtrace
+from saturn.values import describe
 
 
 def evaluate(session):

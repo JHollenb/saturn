@@ -58,7 +58,7 @@ def _missing(error: ModuleNotFoundError) -> int:
     if name not in _FRAMEWORK:
         raise error
     print(f"mdb engine: needs {name}, which is not installed "
-          "(pip install 'mdb-runtime[autoregressive]')", file=sys.stderr)
+          "(pip install 'model-debugger[autoregressive]')", file=sys.stderr)
     return 2
 
 

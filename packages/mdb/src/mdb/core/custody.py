@@ -9,7 +9,7 @@ act inside ``records.seal_record``:
 * ``declare(script=, prereg=, kernel_path=)``: custody for this process. While declared, every
   record sealed gets ``body.custody`` = ``{schema, script, script_sha256, prereg,
   prereg_sha256, libraries, kernel_path, declared_at}`` (files hashed when declared: the
-  bytes that ran, not the bytes at audit time; ``libraries`` = versions of mdb, saturn_pub,
+  bytes that ran, not the bytes at audit time; ``libraries`` = versions of mdb, saturn,
   torch, transformers and every interop library already imported). A record that already carries
   ``custody`` (``Branches``, ``Pool``: they always do) keeps its own. Undeclared, records are
   sealed exactly as before (the REPL goldens and every stored id are unchanged).
@@ -71,7 +71,7 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA = "mdb-custody-v1"
-CORE_LIBRARIES = ("mdb", "saturn_pub", "torch", "transformers")
+CORE_LIBRARIES = ("mdb", "saturn", "torch", "transformers")
 INTEROP_LIBRARIES = ("nnsight", "sae_lens", "transformer_lens", "pyvene", "circuit_tracer",
                      "safetensors", "numpy")
 _LOCK = threading.Lock()

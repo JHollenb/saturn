@@ -1,6 +1,6 @@
-"""Read-only reader of a recorded mdb project (``project.sqlite`` + saturn_pub ``store/``).
+"""Read-only reader of a recorded mdb project (``project.sqlite`` + saturn ``store/``).
 
-Standard library, ``saturn_pub`` and ``mdb.core`` only: no model, no framework, no write. This is
+Standard library, ``saturn`` and ``mdb.core`` only: no model, no framework, no write. This is
 what ``mdb serve`` reads a project through. It opens SQLite strictly read-only and verifies every
 row it returns against its seal and its session binding, the same checks the project writer's own
 readers make, so a served value is never an unverified row.
@@ -49,7 +49,7 @@ from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
 
-from saturn_pub.values import canonical, describe, digest
+from saturn.values import canonical, describe, digest
 
 from . import graph_seal as gs
 from .pointers import _sealed, _sha, check_bounded
@@ -164,7 +164,7 @@ def _ordered(value, keys, nested=None):
 
 
 def _ordered_binding(value):
-    from saturn_pub.symbols import SymbolBinding
+    from saturn.symbols import SymbolBinding
 
     return value if not isinstance(value, dict) else SymbolBinding.from_dict(value).to_dict()
 
@@ -247,7 +247,7 @@ class ProjectReader:
                 "project (sqlite3 project.sqlite 'PRAGMA journal_mode=DELETE').")
         if not (self.root / "project.sqlite").is_file() or not (self.root / "store").is_dir():
             raise ValueError("read-only project requires an existing index and store")
-        from saturn_pub.store import LocalStore
+        from saturn.store import LocalStore
 
         self.store = LocalStore(self.root / "store")
         with self._db() as db:
@@ -325,7 +325,7 @@ class ProjectReader:
 
     def receipts(self, sid):
         """Verified native receipts as dicts (``Receipt.to_dict()``), insertion order."""
-        from saturn_pub.core import Receipt
+        from saturn.core import Receipt
 
         self.session(sid)
         with self._db() as db:
@@ -351,7 +351,7 @@ class ProjectReader:
     # ----------------------------------------------------------------------- symbols and slices
 
     def _symbol(self, sid, identifier, body, identity, execution):
-        from saturn_pub.symbols import SymbolBinding
+        from saturn.symbols import SymbolBinding
 
         value = SymbolBinding.from_dict(json.loads(body)).to_dict()
         if value["fingerprint"] != identifier:
@@ -577,7 +577,7 @@ class ProjectReader:
         return out
 
     def _lifecycle(self, sid, identifier, body_text, joins_text, context):
-        from saturn_pub.symbols import SymbolBinding
+        from saturn.symbols import SymbolBinding
 
         body = json.loads(body_text)
         if not isinstance(body, dict) or body.get("schema") != LIFECYCLE_SCHEMA:

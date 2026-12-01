@@ -1,9 +1,9 @@
 """Metadata-plus-delta route: choose a measured intervention before paying for its bytes.
 
-Saturn-pub already applies a measured intervention to a session and rolls it back
+Saturn already applies a measured intervention to a session and rolls it back
 exactly (:meth:`Session.apply` / :meth:`Session.restore`) and binds an ordered,
 recipient-locked schedule of measured Acts to one parent
-(:mod:`saturn_pub.program`). What it did not have is a *payload-free catalog* of
+(:mod:`saturn.program`). What it did not have is a *payload-free catalog* of
 candidate deltas you can query and choose among before hydrating any heavy
 tensor, plus the custody accounting that proves the compact route lost nothing
 and that the applied delta rolled back bit-exactly.
@@ -26,7 +26,7 @@ Adapter-neutral: the same card drives a decoder (add to ``hidden``) and a FLUX
 block suffix (add to ``image`` / ``text``). Nothing here is diffusion-specific
 and no private vocabulary is carried over.
 
-Relationship to :mod:`saturn_pub.program`: a ``Program`` binds *one* measured
+Relationship to :mod:`saturn.program`: a ``Program`` binds *one* measured
 arm's ordered Acts to *one* parent and replays it. This module does not repeat
 that -- it reuses ``Session``/``Act``/``Receipt`` and adds only what Program
 lacks: a payload-free catalog of *many* candidate deltas, selection before

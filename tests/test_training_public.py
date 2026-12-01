@@ -2,7 +2,7 @@ import copy
 
 import torch
 
-from saturn_pub.training import (
+from saturn.training import (
     EvaluationScores,
     PromotionObjective,
     PromotionPolicy,

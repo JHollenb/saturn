@@ -178,7 +178,7 @@ def test_measurement_that_does_not_support_fp32_then_round_stays_refused():
 
 
 def test_measure_accumulation_records_per_stage_type_and_flags_a_bad_measurement(monkeypatch):
-    from saturn_pub import numerics
+    from saturn import numerics
 
     from mdb.engine.models import tiny_model
 
@@ -195,7 +195,7 @@ def test_measure_accumulation_records_per_stage_type_and_flags_a_bad_measurement
 
 
 def test_adapter_records_the_measurement_in_its_numeric_scope(monkeypatch):
-    import saturn_pub.adapters.decoder as decoder
+    import saturn.adapters.decoder as decoder
 
     from mdb.engine.models import tiny_model
 
@@ -230,7 +230,7 @@ def test_whatif_bound_prints_the_measured_premise(debugger, monkeypatch):
 
 
 def test_truncated_layer_types_names_the_expected_length():
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     from mdb.engine.models import tiny_model
 

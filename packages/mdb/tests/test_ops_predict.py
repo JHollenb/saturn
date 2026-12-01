@@ -245,7 +245,7 @@ def test_an_interrupt_at_any_session_restore_of_a_whatif_leaves_the_session(debu
     """Ctrl-C right after each native restore a what-if makes (its excursions and its final
     restore): the session ends exactly as it was. The final restore runs with
     ``defer_interrupt``, so an interrupt there completes it before it is raised."""
-    from saturn_pub.core import Session
+    from saturn.core import Session
 
     _, cursor, address, value, op, consumer, staged = SITES[2]  # a staged edit is kept
     original = Session.restore

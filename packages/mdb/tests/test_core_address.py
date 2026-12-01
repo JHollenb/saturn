@@ -551,10 +551,10 @@ def test_value_key_and_aliases():
     assert [A.format(a) for a in A.aliases("t7.L2.p", layers=L)] == ["t7.L2.p"]
 
 
-# --------------------------------------------------------------------------- saturn_pub mapping
+# --------------------------------------------------------------------------- saturn mapping
 
 def _point(step, phase, index=None):
-    from saturn_pub.contracts import ExecutionPoint
+    from saturn.contracts import ExecutionPoint
 
     return ExecutionPoint("qwen2", step, phase, phase, index, "before", "next",
                           0 if index is None else index)
@@ -569,7 +569,7 @@ def _point_for(text, granularity="layer"):
 
 
 def test_state_address_table():
-    from saturn_pub.contracts import StateAddress
+    from saturn.contracts import StateAddress
 
     cases = [
         ("cache.L20.v[kv0,row=18]", StateAddress("values", (20, 0, 0, 18), "cache")),
@@ -628,7 +628,7 @@ def test_hidden_conversions_need_the_layer_count_and_refuse_missing_layers():
 
 
 def _state(slot, selector, **kw):
-    from saturn_pub.contracts import StateAddress
+    from saturn.contracts import StateAddress
 
     return StateAddress(slot, selector, **kw)
 
@@ -721,7 +721,7 @@ def _walk_session(family, granularity, prompt=(3, 5, 7, 9), generated=3):
     Returns the per-category counts and the values read (for the independent forward)."""
     import torch
 
-    from saturn_pub.adapters.decoder import DecoderAdapter
+    from saturn.adapters.decoder import DecoderAdapter
 
     adapter = DecoderAdapter.tiny(family, granularity=granularity)
     L, P, G = adapter.layers, len(prompt), generated

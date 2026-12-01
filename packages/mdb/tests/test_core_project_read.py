@@ -162,7 +162,7 @@ def test_the_session_graph_seals_and_verifies_from_its_own_snapshot(project):
 
 @needs_fixture
 def test_a_record_the_graph_cannot_place_is_left_out_and_reported(project):
-    from saturn_pub.values import digest
+    from saturn.values import digest
 
     reader = ProjectReader(project)
     before = reader.session_graph("tiny")
@@ -183,7 +183,7 @@ def test_a_record_the_graph_cannot_place_is_left_out_and_reported(project):
 
 @needs_fixture
 def test_a_record_referring_to_a_left_out_record_is_left_out_in_turn(project):
-    from saturn_pub.values import digest
+    from saturn.values import digest
 
     db = sqlite3.connect(project / "project.sqlite")
     arm = json.loads(db.execute("select body from circuit_records where kind='comparison-arm' "

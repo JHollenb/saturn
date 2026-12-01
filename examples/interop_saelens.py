@@ -39,10 +39,10 @@ os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 import torch  # noqa: E402
 
-from saturn_pub import Act, Session  # noqa: E402
-from saturn_pub.adapters import load as load_adapter  # noqa: E402
-from saturn_pub.investigation import Investigation  # noqa: E402
-from saturn_pub.store import LocalStore  # noqa: E402
+from saturn import Act, Session  # noqa: E402
+from saturn.adapters import load as load_adapter  # noqa: E402
+from saturn.investigation import Investigation  # noqa: E402
+from saturn.store import LocalStore  # noqa: E402
 
 # The prompt/layer below were chosen honestly from a small sweep (see the module-level
 # PROMPTS_TRIED note). GPT-2 small actually predicts " London" here; removing a single
