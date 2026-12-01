@@ -21,7 +21,7 @@ The repository is named `saturn` (`github.com/JHollenb/saturn`). The Python dist
 root is `model-runtime`, with import name `saturn` and command `saturn`; mdb's distribution is
 `model-debugger`, with import name and command `mdb`. Until 0.5.0 / 0.4.0 they were
 `saturn-pub` (import `saturn_pub`, command `saturn-pub`) and `mdb-runtime`; see the
-[changelog](CHANGELOG.md) for the migration.
+[changelog](https://github.com/JHollenb/saturn/blob/main/CHANGELOG.md) for the migration.
 
 ## Terms
 
@@ -41,7 +41,7 @@ root is `model-runtime`, with import name `saturn` and command `saturn`; mdb's d
 | Package (PyPI) | Import | Command | Location | Version |
 | --- | --- | --- | --- | --- |
 | [`model-runtime`](https://pypi.org/project/model-runtime/) | `saturn` | `saturn` | repository root | 0.5.0 |
-| [`model-debugger`](https://pypi.org/project/model-debugger/) | `mdb` | `mdb` | [`packages/mdb`](packages/mdb/README.md) | 0.4.0 |
+| [`model-debugger`](https://pypi.org/project/model-debugger/) | `mdb` | `mdb` | [`packages/mdb`](https://github.com/JHollenb/saturn/blob/main/packages/mdb/README.md) | 0.4.0 |
 
 mdb depends on `model-runtime` (`>=0.5.0,<0.6`). Its stepper drives a `saturn.Session` over
 Saturn's decoder adapter, and it reuses Saturn's sessions, cuts and value digests. Saturn does not
@@ -96,7 +96,7 @@ adds diffusers. The [mrun-pub](https://github.com/JHollenb/mrun-pub) job-schedul
 an extra (PyPI does not accept Git dependencies); the debugger itself does not need it, and
 `pip install "mrun-pub @ git+https://github.com/JHollenb/mrun-pub"` installs it. The wheel on
 PyPI carries the built web viewer; in a checkout it is not checked in and must be built with npm
-before `mdb serve` can show it. Details: [mdb installation](packages/mdb/docs/INSTALL.md).
+before `mdb serve` can show it. Details: [mdb installation](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/INSTALL.md).
 
 ## Saturn features
 
@@ -112,7 +112,7 @@ Each item names the code that implements it. Paths are under `src/saturn/`.
   `adapters/flux1.py`). Each has a `tiny()` constructor that builds a random model offline. An
   adapter refuses a model config outside its rules and names the rule.
 - Write your own adapter by subclassing `Adapter` (`core.py`); `GenericJSONAdapter`
-  (`program.py`) runs JSON-only state without PyTorch. Guide: [docs/adapters.md](docs/adapters.md).
+  (`program.py`) runs JSON-only state without PyTorch. Guide: [docs/adapters.md](https://github.com/JHollenb/saturn/blob/main/docs/adapters.md).
 - Block-streamed residency (`residency="streamed"`, `adapters/_residency.py`) keeps weights in
   host memory and copies one block at a time to the GPU, so a model larger than the card can be
   stepped. See [below](#block-streamed-residency).
@@ -153,7 +153,7 @@ Each item names the code that implements it. Paths are under `src/saturn/`.
 - `program.Program` replays measured interventions on a new recipient within declared support.
 - `route.MetadataDeltaRoute`, `DeltaCard` and `apply_delta`: a catalog of candidate deltas you
   select by tag before loading any tensor bytes, then apply, compare with native and roll back
-  exactly. Command: `saturn route validate|select|show`. Guide: [docs/route.md](docs/route.md).
+  exactly. Command: `saturn route validate|select|show`. Guide: [docs/route.md](https://github.com/JHollenb/saturn/blob/main/docs/route.md).
 - `writers.fit_low_rank_writer`: fits a small low-rank state writer from paired cuts
   (supervised fitting; its effect on the model has to be measured separately).
 
@@ -173,19 +173,19 @@ Each item names the code that implements it. Paths are under `src/saturn/`.
 - `dependencies.DependencyGraph`: the exact set of cells a change dirties, and reuse of the rest.
 - `trial.arbitrate` (Instrument Trial): grades a reading from another method (patching, probe,
   cosine, SAE) against the native continuation as agree / invert / inconclusive under a frozen
-  `DecisionRule`. Guide: [docs/trial.md](docs/trial.md).
+  `DecisionRule`. Guide: [docs/trial.md](https://github.com/JHollenb/saturn/blob/main/docs/trial.md).
 - `interop.circuit_tracer`: takes a circuit-tracer attribution graph and re-runs each selected
   edge (`native_edge_test`) and feature group (`native_group_intervention`) as a native
   intervention on the real weights, then seals an `EdgeVerdictTable` that `verify_edge_bundle`
-  can re-check offline. Guide: [docs/circuit-tracer.md](docs/circuit-tracer.md).
+  can re-check offline. Guide: [docs/circuit-tracer.md](https://github.com/JHollenb/saturn/blob/main/docs/circuit-tracer.md).
 - SAELens and TransformerLens: an example, not a library module
-  ([`examples/interop_saelens.py`](examples/interop_saelens.py), [docs/interop.md](docs/interop.md)).
+  ([`examples/interop_saelens.py`](https://github.com/JHollenb/saturn/blob/main/examples/interop_saelens.py), [docs/interop.md](https://github.com/JHollenb/saturn/blob/main/docs/interop.md)).
 
 **Train reversibly**
 
 - `training.TrainingTransaction`: run an update interval, score it, and promote or restore the
   registered state (model, optimizer, sampler cursor and caller-registered caches) under a
-  `PromotionPolicy`, with a chain of decision receipts. Guide: [docs/training.md](docs/training.md).
+  `PromotionPolicy`, with a chain of decision receipts. Guide: [docs/training.md](https://github.com/JHollenb/saturn/blob/main/docs/training.md).
 
 **Command line**
 
@@ -222,15 +222,15 @@ A step is one adapter transition; `adapter.generate` is a helper that runs a tok
 A cut holds the model identity, the execution contract and all declared continuation state.
 "Exact" means a named state boundary and numerical program, not agreement across all kernels.
 
-More offline examples are in [examples/](examples/README.md) (for instance `ar_debug.py`,
+More offline examples are in [examples/](https://github.com/JHollenb/saturn/blob/main/examples/README.md) (for instance `ar_debug.py`,
 `debugger_replay.py`, `software_debugger.py`, `debugging_repair.py`, `diffusion_debug.py`,
-`instrument_trial.py`, `reversible_training.py`) and [notebooks/](notebooks/README.md). They run
+`instrument_trial.py`, `reversible_training.py`) and [notebooks/](https://github.com/JHollenb/saturn/blob/main/notebooks/README.md). They run
 random tiny models and show mechanics only, not pretrained behavior. Output goes to `outputs/`.
 
 ## mdb features
 
 Each item names the code that implements it. Paths are under `packages/mdb/src/mdb/`. The full
-reference, with real output for every verb, is the [mdb README](packages/mdb/README.md).
+reference, with real output for every verb, is the [mdb README](https://github.com/JHollenb/saturn/blob/main/packages/mdb/README.md).
 
 **Attach**
 
@@ -388,7 +388,7 @@ print(run.restore(saved), run.edits)         # back at t3.L1.p, nothing staged
 ```
 
 Timings and results on real models (Qwen2.5-1.5B, SmolLM2-360M) are in the mdb README under
-[Measured on a real model](packages/mdb/README.md#measured-on-a-real-model).
+[Measured on a real model](https://github.com/JHollenb/saturn/blob/main/packages/mdb/README.md#measured-on-a-real-model).
 
 ## Supported models (Saturn)
 
@@ -454,7 +454,7 @@ digest is equal.
 | FLUX.2 Klein 9B-KV | — | refused with a reason | — | — | — | reference-KV trajectory ABI |
 
 Text-only, batch one; no reference images, CFG, or LoRA. See
-[FLUX diffusion families](docs/diffusion-families.md).
+[FLUX diffusion families](https://github.com/JHollenb/saturn/blob/main/docs/diffusion-families.md).
 
 ### Block-streamed residency
 
@@ -465,7 +465,7 @@ device wherever the model fits resident. Measured by the maintainers on an RTX 4
 Qwen3-8B bf16 decode peaks at 1.21 GB streamed and reproduces the 16-token greedy decode exactly.
 It is slow (0.5 tok/s for the streamed 8 B) and meant for debugging, not serving. Details, the
 measured table and the transport options (`pin_host`, `prefetch`, `host_embedding`):
-[docs/block-streamed-residency.md](docs/block-streamed-residency.md).
+[docs/block-streamed-residency.md](https://github.com/JHollenb/saturn/blob/main/docs/block-streamed-residency.md).
 
 ### circuit-tracer on gemma-2-2b
 
@@ -490,33 +490,33 @@ The research repository with the per-edge results is not published.
 
 ## Guides
 
-Start with the [documentation index](docs/README.md).
+Start with the [documentation index](https://github.com/JHollenb/saturn/blob/main/docs/README.md).
 
 mdb:
 
-- [mdb README](packages/mdb/README.md): every verb, ports, addresses, predictions, known limits
-- [Installation and extras](packages/mdb/docs/INSTALL.md), [configuration](packages/mdb/docs/CONFIG.md),
-  [releases](packages/mdb/docs/RELEASING.md)
-- [Branches, pools, holds and checkpoints](packages/mdb/docs/BRANCHES-POOLS-HOLDS.md),
-  [records](packages/mdb/docs/RECORDS.md), [interop](packages/mdb/docs/INTEROP.md),
-  [performance](packages/mdb/docs/PERFORMANCE.md)
-- [A real model on CPU](packages/mdb/docs/REAL-MODEL-CPU.md) and [examples](packages/mdb/examples/README.md)
+- [mdb README](https://github.com/JHollenb/saturn/blob/main/packages/mdb/README.md): every verb, ports, addresses, predictions, known limits
+- [Installation and extras](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/INSTALL.md), [configuration](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/CONFIG.md),
+  [releases](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/RELEASING.md)
+- [Branches, pools, holds and checkpoints](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/BRANCHES-POOLS-HOLDS.md),
+  [records](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/RECORDS.md), [interop](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/INTEROP.md),
+  [performance](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/PERFORMANCE.md)
+- [A real model on CPU](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/REAL-MODEL-CPU.md) and [examples](https://github.com/JHollenb/saturn/blob/main/packages/mdb/examples/README.md)
 
 Saturn:
 
-- [When to use each capability](docs/usage.md), [examples](examples/README.md),
-  [notebooks](notebooks/README.md)
-- [Architecture and scope](docs/architecture.md), [capabilities and numerical contracts](docs/capabilities.md),
-  [runtime and memory scope](docs/runtime-memory-scope.md)
-- [Debugger](docs/debugging.md), [symbols, provenance and debugging repair](docs/debug-symbols-paths.md)
-- [Experiments and programs](docs/experiments.md), [reversible training](docs/training.md)
-- [Write an adapter](docs/adapters.md), [pretrained model recipes](docs/pretrained.md),
-  [FLUX diffusion families](docs/diffusion-families.md), [block-streamed residency](docs/block-streamed-residency.md)
-- [SAELens and TransformerLens](docs/interop.md), [circuit-tracer](docs/circuit-tracer.md),
-  [Instrument Trial](docs/trial.md), [metadata-delta route](docs/route.md),
-  [writer demonstration](docs/writer-demo.md)
-- [Repository layout and independent builds](docs/monorepo.md), [release validation](docs/validation.md),
-  [extraction provenance](PROVENANCE.md)
+- [When to use each capability](https://github.com/JHollenb/saturn/blob/main/docs/usage.md), [examples](https://github.com/JHollenb/saturn/blob/main/examples/README.md),
+  [notebooks](https://github.com/JHollenb/saturn/blob/main/notebooks/README.md)
+- [Architecture and scope](https://github.com/JHollenb/saturn/blob/main/docs/architecture.md), [capabilities and numerical contracts](https://github.com/JHollenb/saturn/blob/main/docs/capabilities.md),
+  [runtime and memory scope](https://github.com/JHollenb/saturn/blob/main/docs/runtime-memory-scope.md)
+- [Debugger](https://github.com/JHollenb/saturn/blob/main/docs/debugging.md), [symbols, provenance and debugging repair](https://github.com/JHollenb/saturn/blob/main/docs/debug-symbols-paths.md)
+- [Experiments and programs](https://github.com/JHollenb/saturn/blob/main/docs/experiments.md), [reversible training](https://github.com/JHollenb/saturn/blob/main/docs/training.md)
+- [Write an adapter](https://github.com/JHollenb/saturn/blob/main/docs/adapters.md), [pretrained model recipes](https://github.com/JHollenb/saturn/blob/main/docs/pretrained.md),
+  [FLUX diffusion families](https://github.com/JHollenb/saturn/blob/main/docs/diffusion-families.md), [block-streamed residency](https://github.com/JHollenb/saturn/blob/main/docs/block-streamed-residency.md)
+- [SAELens and TransformerLens](https://github.com/JHollenb/saturn/blob/main/docs/interop.md), [circuit-tracer](https://github.com/JHollenb/saturn/blob/main/docs/circuit-tracer.md),
+  [Instrument Trial](https://github.com/JHollenb/saturn/blob/main/docs/trial.md), [metadata-delta route](https://github.com/JHollenb/saturn/blob/main/docs/route.md),
+  [writer demonstration](https://github.com/JHollenb/saturn/blob/main/docs/writer-demo.md)
+- [Repository layout and independent builds](https://github.com/JHollenb/saturn/blob/main/docs/monorepo.md), [release validation](https://github.com/JHollenb/saturn/blob/main/docs/validation.md),
+  [extraction provenance](https://github.com/JHollenb/saturn/blob/main/PROVENANCE.md)
 
 ## Development
 
@@ -526,8 +526,8 @@ ruff check .
 python -m build
 ```
 
-mdb has its own test suite under `packages/mdb` ([mdb installation](packages/mdb/docs/INSTALL.md#tests-and-building)).
-Before changing code, read [CONTRIBUTING.md](CONTRIBUTING.md): layout, setup, versioning and
+mdb has its own test suite under `packages/mdb` ([mdb installation](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/INSTALL.md#tests-and-building)).
+Before changing code, read [CONTRIBUTING.md](https://github.com/JHollenb/saturn/blob/main/CONTRIBUTING.md): layout, setup, versioning and
 releases, testing and bit-identity rules, adding a model family, and where to file issues.
 
 Apache 2.0. Model weights and upstream libraries keep their own licenses.

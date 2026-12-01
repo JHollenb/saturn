@@ -33,12 +33,12 @@ cd saturn
 pip install . "./packages/mdb[autoregressive]"
 ```
 
-Release tags and branches: [docs/RELEASING.md](docs/RELEASING.md).
+Release tags and branches: [docs/RELEASING.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/RELEASING.md).
 
 To edit the code instead: `pip install -e . -e "./packages/mdb[autoregressive]"`. The
 `autoregressive` extra brings torch 2.13.0, transformers 5.14.1 and accelerate; without it only
 the framework-free commands work. `serve` adds the web viewer, `interop` adds TransformerLens and
-nnsight. See [docs/INSTALL.md](docs/INSTALL.md).
+nnsight. See [docs/INSTALL.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/INSTALL.md).
 
 ## Hello world (laptop CPU, nothing downloaded)
 
@@ -95,16 +95,16 @@ t3.L1.p []
 Both were run in a fresh virtual environment after the install above (Python 3.12, macOS, CPU).
 The `cut` fingerprints differ from run to run; everything else is fixed. A longer CPU walk
 (step, set, watch, branch, symbols, forecast and verify) is
-[examples/00-hello-tiny](examples/00-hello-tiny/).
+[examples/00-hello-tiny](https://github.com/JHollenb/saturn/tree/main/packages/mdb/examples/00-hello-tiny).
 
 Except for [Measured on a real model](#measured-on-a-real-model) and the GPU examples, every
 command and code block below was run on a random tiny model on a CPU, offline, and the output
 shown is the real output. `...` marks a cut. Tags such as `{P05 P06}` name the mathematical
-identities a port or a number relies on ([docs/PROOF-IDS.md](docs/PROOF-IDS.md)). Terms are
+identities a port or a number relies on ([docs/PROOF-IDS.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/PROOF-IDS.md)). Terms are
 defined in the [Glossary](#glossary).
 
 Next, the same REPL on a small real model on CPU (Qwen3-0.6B, about 15 s and 3 GB measured on a
-laptop): [docs/REAL-MODEL-CPU.md](docs/REAL-MODEL-CPU.md).
+laptop): [docs/REAL-MODEL-CPU.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/REAL-MODEL-CPU.md).
 
 ## Quick start
 
@@ -142,7 +142,7 @@ config file sets a setting that reaches a record (model, dtype, device, session,
 SAE sources, init file, REPL defaults), every record names the file and its sha256. Python
 calls (`mdb.open_tiny`, `mdb.attach`, `mdb.engine.models.load_local`, a debugger's
 `records_to`) read the same settings for arguments
-you leave out. See [docs/CONFIG.md](docs/CONFIG.md).
+you leave out. See [docs/CONFIG.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/CONFIG.md).
 
 ## Coming from TransformerLens or nnsight
 
@@ -354,7 +354,7 @@ Hugging Face runs (on Qwen2.5-1.5B one margin moved by a bf16 step).
 The analysis library is `mdb.analysis`, in six sublayers: `numerics`, `predict`, `measure`,
 `circuits`, `symbols`, `features`. 0.3.0 moved its modules there with no aliases, so a 0.2 path
 such as `import mdb.analysis.forecast` fails with `ModuleNotFoundError`; the old to new map is
-in [CHANGELOG.md, 0.3.0, "Changed: module paths"](CHANGELOG.md#changed-module-paths)
+in [CHANGELOG.md, 0.3.0, "Changed: module paths"](https://github.com/JHollenb/saturn/blob/main/packages/mdb/CHANGELOG.md#changed-module-paths)
 (`forecast` became `predict.consumers`, `predict.rowmodel`, `predict.verify` and
 `predict.forecast`, `finite` became `numerics.finite`, ...).
 
@@ -448,7 +448,7 @@ In roughly the order you meet them.
   `bound`, `supplied`; see [Authority labels](#authority-labels).
 - **Record**: a JSON result with a content-addressed id (the sha256 of its stored form), at
   most 1 MiB, every number labelled; a table of numbers with one label is a column (`nums`).
-  Format, bounds and migrating records of mdb 0.2.1 and earlier: [docs/RECORDS.md](docs/RECORDS.md). **Sealed**: written as a record before the native value it
+  Format, bounds and migrating records of mdb 0.2.1 and earlier: [docs/RECORDS.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/RECORDS.md). **Sealed**: written as a record before the native value it
   predicts exists (`forecast`, `whatif`), so the prediction cannot be adjusted afterwards.
 - **Branch** (`dbg.branches`): named arms (edits) run from one checkpoint against one shared floor,
   with built-in null arms. **Pool** (`dbg.pool`): a sealed set of donor values over prompts, with a
@@ -466,13 +466,13 @@ In roughly the order you meet them.
   the span row the answer row's reader heads attend to most at the carrier layer (the
   `R_argmax` rule); the **carrier cell** is its value cell `cache.L<l>.v[kv<g>,row=carrier]`.
 - **Proof IDs** (`P01` to `P33`): the mathematical identities a port or a number relies on; see
-  [docs/PROOF-IDS.md](docs/PROOF-IDS.md).
+  [docs/PROOF-IDS.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/PROOF-IDS.md).
 
 ## Ports
 
 One line per port, in native execution order, generated from the port program
 (`mdb.engine.ports.program_for`); `info ports` and `list` print the same. The tables here are kept by hand. The Proofs
-column names the identities each operator relies on ([docs/PROOF-IDS.md](docs/PROOF-IDS.md)). On Qwen3, `qr` and `kr` take `qn` and `kn`. Llama and Mistral have the Qwen2 list (`info program` on `tiny:llama`: `h a q k v qr kr s p A o r n g sg u f m h_out`); a projection without bias contributes no bias term, and a config outside a family's premises (a non-silu activation, Llama `mlp_bias`) is refused by `attach`, `trace` and `program_for`. The families come from one table, `mdb.engine.ports.FAMILIES`. RoPE runs inside the native attention. Llama accepts default and `llama3`-scaled RoPE (Llama-3.x); the other families accept default RoPE only, and other scaled types are refused at `attach`. `explain` and `forecast` model the llama3 frequencies too.
+column names the identities each operator relies on ([docs/PROOF-IDS.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/PROOF-IDS.md)). On Qwen3, `qr` and `kr` take `qn` and `kn`. Llama and Mistral have the Qwen2 list (`info program` on `tiny:llama`: `h a q k v qr kr s p A o r n g sg u f m h_out`); a projection without bias contributes no bias term, and a config outside a family's premises (a non-silu activation, Llama `mlp_bias`) is refused by `attach`, `trace` and `program_for`. The families come from one table, `mdb.engine.ports.FAMILIES`. RoPE runs inside the native attention. Llama accepts default and `llama3`-scaled RoPE (Llama-3.x); the other families accept default RoPE only, and other scaled types are refused at `attach`. `explain` and `forecast` model the llama3 frequencies too.
 | Port | Read at | Operator | Proofs |
 |---|---|---|---|
 | `h` | decoder layer input | h = layer input (residual stream) | P01 |
@@ -553,7 +553,7 @@ authority if they differ. The REPL, `--json` mode, the server's `POST /api/v1/s/
 | `step` | `step [N] [port\|sublayer\|layer\|token] [budget=ROWS]` | navigate | Step one port (or N units; layer/token units enter at most `budget` rows) |
 | `sweep` | `sweep PORT [rows=R0:R1] [layers=L0:L1] = ORIGIN --consumer C [top=K] [max_calls=N] [path=true]` | navigate | Patch PORT from another run at every (row, layer) of a range, measure the consumer natively for each, restore: one table of deltas (activation patching) |
 | `symbol` | `symbol NAME = ADDR[,ADDR...] \| symbol NAME = whatif\|compare.a\|compare.b\|EACH:ITEM [role=R] [readers=K] [causal=false] \| symbol show\|delete NAME` | mutate | Declare a user symbol over cache rows, or a named symbol from a transplant result (role, source row, readers, measured effect), usable as an address |
-| `symbols` | `symbols [consumer=C] [rows=R\|A:B\|all] [min_mass=X] [offset=N] [limit=N] [...]` (further options: [docs/SYMBOL-TABLE-SCHEMA.md](docs/SYMBOL-TABLE-SCHEMA.md)) | mutate | Symbol table at the cursor: bindings with definition sites, lifetimes, readers, status and an Unbound row (stored as records with a project) |
+| `symbols` | `symbols [consumer=C] [rows=R\|A:B\|all] [min_mass=X] [offset=N] [limit=N] [...]` (further options: [docs/SYMBOL-TABLE-SCHEMA.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/SYMBOL-TABLE-SCHEMA.md)) | mutate | Symbol table at the cursor: bindings with definition sites, lifetimes, readers, status and an Unbound row (stored as records with a project) |
 | `tbreak` | `tbreak PATTERN [if CONDITION]` | mutate | Set a breakpoint that deletes itself after its first hit |
 | `undisplay` | `undisplay [ID ...]` | mutate | Remove displays (all when no ids are given) |
 | `until` | `until ADDR [budget=ROWS]` | navigate | Run to an address, stopping earlier at an armed breakpoint or watch |
@@ -826,7 +826,7 @@ compared across realisations has no such shared rounding, so its floor is wider;
 
 The noise floor says whether one realisation of a forward moved the consumer, not whether the
 verdict survives another realisation of the same forward. Measured on the developers' GPU (the run
-behind [example 02](examples/02-tl-reparametrisation-floor/)): mdb's patch effects on
+behind [example 02](https://github.com/JHollenb/saturn/tree/main/packages/mdb/examples/02-tl-reparametrisation-floor)): mdb's patch effects on
 Qwen3-0.6B-Base and Qwen2.5-0.5B (bf16), re-run through TransformerLens. Every verdict lost (sign
 reversed, or fallen to the 2-spacing floor) was within 4 floors, and none above 4 floors was lost
 on any path (0/110, 0/104). Any reordering moves 3-spacing verdicts: kernel path (TL batched vs mdb
@@ -1111,7 +1111,7 @@ run = dbg.run_from(info["state"])                   # the same by record id (or 
 fingerprints, edits and cursor (`restart(name, verify=True)` also replays the recipe once and
 records that it reaches the same fingerprint; `replay=True` replays instead). Projects written
 before checkpoints held state replay as before. See
-[Checkpoints](docs/BRANCHES-POOLS-HOLDS.md#checkpoints-enginecheckpointpy-core-files).
+[Checkpoints](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/BRANCHES-POOLS-HOLDS.md#checkpoints-enginecheckpointpy-core-files).
 The REPL's `checkpoint NAME` / `restart NAME` do the same when a project is attached:
 `checkpoint NAME` prints the record id of the stored state, `checkpoints` (or `info
 checkpoints`) lists the project's checkpoints with their record ids in any later process, and
@@ -1129,7 +1129,7 @@ Records that are sealed but not stored in the project index (a REPL `whatif`) ar
 
 ## Branches, pools, holds, checkpoints, custody
 
-Debugger objects for the loops an experiment script otherwise writes by hand (several branches from one checkpoint, sets of donor values, frozen attention, saved prefixes, provenance), all in [docs/BRANCHES-POOLS-HOLDS.md](docs/BRANCHES-POOLS-HOLDS.md):
+Debugger objects for the loops an experiment script otherwise writes by hand (several branches from one checkpoint, sets of donor values, frozen attention, saved prefixes, provenance), all in [docs/BRANCHES-POOLS-HOLDS.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/BRANCHES-POOLS-HOLDS.md):
 
 - `run.set("t5.L20.v[kv6]", donor.ref("t5.L20.v[kv6]"))` takes REPL selectors and cross-run values with their origin pointer.
 - `run.hold("t@last.L>20.p", source=base)` and `run.hold("t@last.L>20.norm_scale", source=base)` keep attention weights, norm scales or cells at a reference run's values.
@@ -1137,7 +1137,7 @@ Debugger objects for the loops an experiment script otherwise writes by hand (se
 - `dbg.pool(items, "cache.L20.v[kv6,row=@carrier]")` gives sealed value sets with a leave-one-out mean (the item excluded by construction), donor rules and matched-norm random.
 - `run.dump(path)` / `dbg.checkpoint(run, name)` save the state at the cursor (a cut inside a row too) as content-addressed tensors in a file or the project store; `dbg.run_from(path or record id)` rehydrates it in any process with no prefix recompute, bit-identical, with the source's fingerprints, so checkpoints move between the runs and `Branches`, `Pool` and `each` (`core=`) run from it. Another dtype or weights loads only as a labelled replica (`replica=True`), null-checked on load.
 - `sae.open_transcoders` and `components.transcoder_binding` handle transcoders as MLP-write component bindings.
-- `dbg.custody(script=, prereg=)` and `dbg.records_to(path)` give every sealed record custody and a sink. With no path, a directory or `{run}` in the name the sink file is unique per process and mrun job; an existing file another run wrote is refused unless `append=True`; pointer payloads with no store (a compact branches record's `arms_payload`) are written into the sink too. Records are schema `mdb-record-v3` from 0.2.2; `mdb records migrate PATH` writes the v3 twin of an older sink file with an id map ([docs/RECORDS.md](docs/RECORDS.md)).
+- `dbg.custody(script=, prereg=)` and `dbg.records_to(path)` give every sealed record custody and a sink. With no path, a directory or `{run}` in the name the sink file is unique per process and mrun job; an existing file another run wrote is refused unless `append=True`; pointer payloads with no store (a compact branches record's `arms_payload`) are written into the sink too. Records are schema `mdb-record-v3` from 0.2.2; `mdb records migrate PATH` writes the v3 twin of an older sink file with an id map ([docs/RECORDS.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/RECORDS.md)).
 - `br.run(mode="batched")` batches whole-cell and native-port arms; the default `recheck="band"` re-measures stepped only arms within `1/k..k` floors. `Branches(..., probes={...})` reads named values on every stepped arm before restore; a branches record too large for one line is sealed compact with the full rows by pointer.
 - `analysis.symbols.subspace.SubspaceBinding` names a `k`-dimensional subspace of one value cell `cache.L<l>.v[kv<g>,row=r]` by an orthonormal basis with provenance and a basis authority (`derived-exact` from `readout_subspace`, `fitted` from `from_pyvene` DAS or `class_mean_subspace`, `supplied`); `decompose()` returns a `ComponentBinding`, and `subspace.interchange` (measured) rides on `Branches`.
 - `FeatureCondition(text, contexts)` watches several feature sites at once (`features.feature_sites({layer: basis}, row=r)`), one memory per layer, hits carrying site and layer.
@@ -1167,11 +1167,11 @@ Feature component tables can link to Neuronpedia without a hand-written id map: 
 layer-bound SAE metadata or the installed SAELens registry (`pip install '.[saelens]'` from
 this directory). Explicit mappings still override both. Missing mappings stay unresolved;
 MDB never guesses a source id. The browser draws saved component tables as feature → carrier
-→ consumer graphs with clickable feature links. [Example 08](examples/08-neuronpedia-links/)
+→ consumer graphs with clickable feature links. [Example 08](https://github.com/JHollenb/saturn/tree/main/packages/mdb/examples/08-neuronpedia-links)
 walks through a model-free preview and a local-model capture.
 
-A worked example on Qwen3-1.7B-Base with Qwen-Scope SAEs: [docs/SAE-WORKED-EXAMPLE.md](docs/SAE-WORKED-EXAMPLE.md)
-and [examples/01-sae-census-qwen3-1.7b](examples/01-sae-census-qwen3-1.7b/).
+A worked example on Qwen3-1.7B-Base with Qwen-Scope SAEs: [docs/SAE-WORKED-EXAMPLE.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/SAE-WORKED-EXAMPLE.md)
+and [examples/01-sae-census-qwen3-1.7b](https://github.com/JHollenb/saturn/tree/main/packages/mdb/examples/01-sae-census-qwen3-1.7b).
 
 ## Binaries: `mdb.machines.x86`
 
@@ -1200,8 +1200,8 @@ returns a `BinRun` stopped at tick 0; motion moves a cursor over the recorded tr
 base/donor pair, pooled by `mdb.analysis.measure.donors`), `sweep` (a patch grid on lanes) and
 `symbols` (symbol-table recovery over the donors; `method_v2` is a post-hoc variant). Records:
 `machine-forecast`, `machine-verify`, `machine-whatif`, `machine-whatif-result`
-([docs/RECORDS.md](docs/RECORDS.md#machine-records-mdbmachinesx86)), and symbol tables and circuit
-maps ([docs/SYMBOL-TABLE-SCHEMA.md](docs/SYMBOL-TABLE-SCHEMA.md#machine-bindings-mdbmachines-2026-11-16)).
+([docs/RECORDS.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/RECORDS.md#machine-records-mdbmachinesx86)), and symbol tables and circuit
+maps ([docs/SYMBOL-TABLE-SCHEMA.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/SYMBOL-TABLE-SCHEMA.md#machine-bindings-mdbmachines-2026-11-16)).
 `mdb.machines.x86.mlp` reads torchx86's ALU dispatch as a gated MLP (`i<t>.mlp.up|gate|f|down`).
 
 ## Live and remote sessions: `mdb serve`
@@ -1265,7 +1265,7 @@ server); send a set with `promptset define`.
 
 ## TransformerLens and nnsight
 
-`mdb.interop` (extra `interop`) maps every port to its TransformerLens 4 bridge hook and nnsight path, imports a TL cache or nnsight saves as an origin (`tlrome:cache.L22.v[kv1,row=11]`, values labelled `supplied`), runs mdb edits batched over many prompts through nnsight, and re-measures another tool's claim with `whatif`. On Qwen2.5-1.5B every mapped port was bitwise equal across `mdb.trace`, the unprocessed bridge and nnsight (measured on the developers' GPU). See [docs/INTEROP.md](docs/INTEROP.md).
+`mdb.interop` (extra `interop`) maps every port to its TransformerLens 4 bridge hook and nnsight path, imports a TL cache or nnsight saves as an origin (`tlrome:cache.L22.v[kv1,row=11]`, values labelled `supplied`), runs mdb edits batched over many prompts through nnsight, and re-measures another tool's claim with `whatif`. On Qwen2.5-1.5B every mapped port was bitwise equal across `mdb.trace`, the unprocessed bridge and nnsight (measured on the developers' GPU). See [docs/INTEROP.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/INTEROP.md).
 
 ## Lanes
 
@@ -1387,11 +1387,11 @@ Against one full forward over the whole prompt the largest logit difference is 0
 
 What a stepped row costs and how that changed in 0.2.1 (measured on a laptop CPU and on
 Qwen2.5-1.5B on an RTX 4080), the opt-in `lookahead="auto"`, the cost of foreign forward hooks,
-and the known remaining costs with the planned fixes: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+and the known remaining costs with the planned fixes: [docs/PERFORMANCE.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/PERFORMANCE.md).
 
 ## Known limits
 
-Open issues are listed in [CHANGELOG.md](CHANGELOG.md) under "Known issues" (the latest list is
+Open issues are listed in [CHANGELOG.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/CHANGELOG.md) under "Known issues" (the latest list is
 in the 0.2.0 section; later releases add none).
 
 - `attach` needs eager attention, one sequence (batch 1) and frozen weights in eval mode;
@@ -1408,7 +1408,7 @@ in the 0.2.0 section; later releases add none).
   stepped from `h` to `h_out` made 145 calls against 13 for a plain call; `lookahead="layer"`
   makes 26, but native code then has computed ports past the cursor
   (`run.status()["computed_past_cursor"]`); `lookahead="auto"` does that only while nothing is
-  staged for the layer (see [docs/PERFORMANCE.md](docs/PERFORMANCE.md)).
+  staged for the layer (see [docs/PERFORMANCE.md](https://github.com/JHollenb/saturn/blob/main/packages/mdb/docs/PERFORMANCE.md)).
 - A stepped run equals Hugging Face's incremental program, not one full forward.
 - `circuit test` patches components at the consumer's row only: earlier rows (the cache) stay this
   run's, there is no `rows=all`, a source-row node counts as its head (`p` is not patched), and a
